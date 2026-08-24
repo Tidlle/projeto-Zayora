@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------
+   Zayora — design tokens
+   A paleta vem do logo: rosa → roxo → azul → verde sobre azul-noite.
+   --------------------------------------------------------------- */
+
+@theme {
+  --color-zy-pink: #e8459b;
+  --color-zy-magenta: #c026d3;
+  --color-zy-purple: #a855f7;
+  --color-zy-blue: #3b82f6;
+  --color-zy-cyan: #22d3ee;
+  --color-zy-green: #34d399;
+  --color-zy-ink: #2f3a4c;
+
+  --font-sans: var(--font-sans-stack);
+  --font-display: var(--font-display-stack);
+
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+}
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1017;
+  --bg-elevated: #121a24;
+  --surface: #151f2b;
+  --surface-hover: #1b2735;
+  --border: #24313f;
+  --border-strong: #33455a;
+  --fg: #eef3f8;
+  --fg-muted: #9aabbd;
+  --fg-subtle: #6b7d90;
+
+  --brand: #a855f7;
+  --brand-contrast: #ffffff;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+
+  --gradient-brand: linear-gradient(
+    100deg,
+    #e8459b 0%,
+    #a855f7 34%,
+    #3b82f6 68%,
+    #34d399 100%
+  );
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+/* Sem escolha explícita, seguimos a preferência do sistema. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --bg: #f7f8fb;
+    --bg-elevated: #ffffff;
+    --surface: #ffffff;
+    --surface-hover: #f1f4f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --fg: #1f2937;
+    --fg-muted: #5a6b7d;
+    --fg-subtle: #8494a5;
+
+    --brand: #8b3ddb;
+    --success: #0f9d68;
+    --warning: #b45309;
+    --danger: #dc2626;
+    --info: #2563eb;
+
+    --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.06),
+      0 12px 32px -18px rgb(15 23 42 / 0.35);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f7f8fb;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #f1f4f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --fg: #1f2937;
+  --fg-muted: #5a6b7d;
+  --fg-subtle: #8494a5;
+
+  --brand: #8b3ddb;
+  --brand-contrast: #ffffff;
+  --success: #0f9d68;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --info: #2563eb;
+
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -18px rgb(15 23 42 / 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-brand: var(--brand);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 40%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input,
+  textarea,
+  select {
+    color-scheme: inherit;
+  }
+}
+
+@utility gradient-brand {
+  background-image: var(--gradient-brand);
+}
+
+@utility text-gradient-brand {
+  background-image: var(--gradient-brand);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Borda em gradiente: usada nos cards de destaque e no selo de IA. */
+@utility ring-gradient {
+  position: relative;
+  isolation: isolate;
+}
+
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+@layer components {
+  /* Ícone do botão de tema: quem decide é o CSS, não o JavaScript. */
+  .theme-action-light {
+    display: block;
+  }
+  .theme-action-dark {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) .theme-action-light {
+      display: none;
+    }
+    :root:not([data-theme]) .theme-action-dark {
+      display: block;
+    }
+  }
+
+  :root[data-theme="light"] .theme-action-light {
+    display: none;
+  }
+  :root[data-theme="light"] .theme-action-dark {
+    display: block;
+  }
+
+  .ring-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-brand);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

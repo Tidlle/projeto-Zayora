@@ -1,0 +1,231 @@
+/**
+ * Vocabulário de domínio do Zayora.
+ * SQLite não tem enums, então os estados vivem aqui como uniões tipadas + rótulos.
+ */
+
+/** Taxa da plataforma cobrada do vendedor sobre o valor do anúncio. */
+export const PLATFORM_FEE_RATE = 0.03;
+
+/** Fatia da taxa repassada a quem indicou o comprador. */
+export const REFERRAL_SHARE_RATE = 0.2;
+
+export type Role = "USER" | "ADMIN";
+
+export type EventCategory =
+  | "FESTIVAL"
+  | "SHOW"
+  | "FESTA"
+  | "TEATRO"
+  | "ESPORTE"
+  | "OUTROS";
+
+export const EVENT_CATEGORIES: { value: EventCategory; label: string }[] = [
+  { value: "FESTIVAL", label: "Festival" },
+  { value: "SHOW", label: "Show" },
+  { value: "FESTA", label: "Festa / Club" },
+  { value: "TEATRO", label: "Teatro" },
+  { value: "ESPORTE", label: "Esporte" },
+  { value: "OUTROS", label: "Outros" },
+];
+
+export type TicketType = "INTEIRA" | "MEIA" | "SOLIDARIA" | "VIP" | "CAMAROTE";
+
+export const TICKET_TYPES: { value: TicketType; label: string }[] = [
+  { value: "INTEIRA", label: "Inteira" },
+  { value: "MEIA", label: "Meia" },
+  { value: "SOLIDARIA", label: "Solidária" },
+  { value: "VIP", label: "VIP" },
+  { value: "CAMAROTE", label: "Camarote" },
+];
+
+export type DeliveryMethod = "TRANSFERENCIA" | "PDF" | "LOGIN" | "FISICO";
+
+export const DELIVERY_METHODS: {
+  value: DeliveryMethod;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "TRANSFERENCIA",
+    label: "Transferência na plataforma oficial",
+    hint: "Você transfere a titularidade do ingresso no site da bilheteria.",
+  },
+  {
+    value: "PDF",
+    label: "Envio de PDF / QR Code",
+    hint: "Você envia o arquivo do ingresso pelo Zayora.",
+  },
+  {
+    value: "LOGIN",
+    label: "Compartilhamento de acesso",
+    hint: "Você compartilha o login da conta onde o ingresso está.",
+  },
+  {
+    value: "FISICO",
+    label: "Ingresso físico",
+    hint: "Entrega combinada presencialmente, com confirmação na plataforma.",
+  },
+];
+
+export type ListingStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "SOLD"
+  | "CANCELLED";
+
+export const LISTING_STATUS_LABEL: Record<ListingStatus, string> = {
+  PENDING: "Em análise",
+  APPROVED: "Publicado",
+  REJECTED: "Recusado",
+  SOLD: "Vendido",
+  CANCELLED: "Cancelado",
+};
+
+export type OrderStatus =
+  | "AGUARDANDO_PAGAMENTO"
+  | "EM_CUSTODIA"
+  | "ENTREGUE"
+  | "CONCLUIDO"
+  | "EM_DISPUTA"
+  | "CANCELADO"
+  | "REEMBOLSADO";
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  AGUARDANDO_PAGAMENTO: "Aguardando pagamento",
+  EM_CUSTODIA: "Pago — em custódia",
+  ENTREGUE: "Ingresso enviado",
+  CONCLUIDO: "Concluído",
+  EM_DISPUTA: "Em disputa",
+  CANCELADO: "Cancelado",
+  REEMBOLSADO: "Reembolsado",
+};
+
+export const ORDER_STATUS_HINT: Record<OrderStatus, string> = {
+  AGUARDANDO_PAGAMENTO: "Finalize o pagamento para reservar o ingresso.",
+  EM_CUSTODIA:
+    "Seu dinheiro está retido pelo Zayora. O vendedor foi avisado e precisa enviar o ingresso.",
+  ENTREGUE:
+    "O vendedor enviou o ingresso. Confirme o recebimento para liberar o pagamento.",
+  CONCLUIDO: "Pagamento liberado para o vendedor. Bom evento!",
+  EM_DISPUTA: "Nossa equipe está analisando o caso com base nas evidências.",
+  CANCELADO: "Este pedido foi cancelado.",
+  REEMBOLSADO: "O valor foi devolvido ao comprador.",
+};
+
+/** Cor semântica usada nos badges de status. */
+export const ORDER_STATUS_TONE: Record<
+  OrderStatus,
+  "neutral" | "info" | "warn" | "success" | "danger"
+> = {
+  AGUARDANDO_PAGAMENTO: "warn",
+  EM_CUSTODIA: "info",
+  ENTREGUE: "info",
+  CONCLUIDO: "success",
+  EM_DISPUTA: "danger",
+  CANCELADO: "neutral",
+  REEMBOLSADO: "neutral",
+};
+
+export type DisputeReason =
+  | "NAO_RECEBI"
+  | "INGRESSO_INVALIDO"
+  | "DIVERGENTE"
+  | "OUTRO";
+
+export const DISPUTE_REASONS: { value: DisputeReason; label: string }[] = [
+  { value: "NAO_RECEBI", label: "Não recebi o ingresso" },
+  { value: "INGRESSO_INVALIDO", label: "O ingresso não funcionou na entrada" },
+  { value: "DIVERGENTE", label: "O ingresso é diferente do anunciado" },
+  { value: "OUTRO", label: "Outro motivo" },
+];
+
+export type DisputeStatus =
+  | "ABERTA"
+  | "EM_ANALISE"
+  | "RESOLVIDA_COMPRADOR"
+  | "RESOLVIDA_VENDEDOR"
+  | "CANCELADA";
+
+export const DISPUTE_STATUS_LABEL: Record<DisputeStatus, string> = {
+  ABERTA: "Aberta",
+  EM_ANALISE: "Em análise",
+  RESOLVIDA_COMPRADOR: "Resolvida a favor do comprador",
+  RESOLVIDA_VENDEDOR: "Resolvida a favor do vendedor",
+  CANCELADA: "Cancelada",
+};
+
+/**
+ * Quebra do valor de um pedido. A taxa sai do vendedor: o comprador paga
+ * exatamente o preço anunciado.
+ */
+export function calcOrderAmounts(unitPriceCents: number, quantity: number) {
+  const subtotalCents = unitPriceCents * quantity;
+  const feeCents = Math.round(subtotalCents * PLATFORM_FEE_RATE);
+  return {
+    subtotalCents,
+    feeCents,
+    totalCents: subtotalCents,
+    sellerPayoutCents: subtotalCents - feeCents,
+  };
+}
+
+/* ---------------------------------------------------------------------------
+ * Prazos da custódia
+ *
+ * Sem prazo, um pedido fica preso para sempre: o vendedor some e o dinheiro do
+ * comprador não volta; o comprador nunca confirma e o vendedor não recebe.
+ * As três janelas abaixo fecham esses buracos.
+ * ------------------------------------------------------------------------- */
+
+/** Pedido criado e não pago vira abóbora depois disso. */
+export const UNPAID_ORDER_EXPIRES_HOURS = 24;
+
+/** Janela mínima de entrega, mesmo em evento de última hora. */
+export const MIN_DELIVERY_WINDOW_HOURS = 6;
+
+/** Janela máxima de entrega para eventos distantes. */
+export const MAX_DELIVERY_WINDOW_HOURS = 72;
+
+/** O ingresso precisa chegar com folga antes do evento. */
+export const DELIVERY_CUTOFF_BEFORE_EVENT_HOURS = 12;
+
+/** Depois do evento, o silêncio do comprador vale como confirmação. */
+export const AUTO_RELEASE_AFTER_EVENT_HOURS = 24;
+
+/** Mesmo em entrega atrasada, o comprador tem esse tempo para reclamar. */
+export const BUYER_REVIEW_WINDOW_HOURS = 48;
+
+const hours = (amount: number) => amount * 60 * 60 * 1000;
+
+/** Quando um pedido `AGUARDANDO_PAGAMENTO` é cancelado sozinho. */
+export function unpaidOrderExpiresAt(createdAt: Date) {
+  return new Date(createdAt.getTime() + hours(UNPAID_ORDER_EXPIRES_HOURS));
+}
+
+/**
+ * Até quando o vendedor precisa registrar a entrega de um pedido em custódia.
+ * Depois disso o comprador é reembolsado automaticamente.
+ */
+export function deliveryDeadlineAt(paidAt: Date, eventDate: Date) {
+  const latest = Math.min(
+    paidAt.getTime() + hours(MAX_DELIVERY_WINDOW_HOURS),
+    eventDate.getTime() - hours(DELIVERY_CUTOFF_BEFORE_EVENT_HOURS),
+  );
+  return new Date(
+    Math.max(paidAt.getTime() + hours(MIN_DELIVERY_WINDOW_HOURS), latest),
+  );
+}
+
+/**
+ * Quando o pagamento de um pedido `ENTREGUE` é liberado sem a confirmação do
+ * comprador. Só depois do evento: é na portaria que o ingresso prova que vale.
+ */
+export function autoReleaseAt(deliveredAt: Date, eventDate: Date) {
+  return new Date(
+    Math.max(
+      eventDate.getTime() + hours(AUTO_RELEASE_AFTER_EVENT_HOURS),
+      deliveredAt.getTime() + hours(BUYER_REVIEW_WINDOW_HOURS),
+    ),
+  );
+}

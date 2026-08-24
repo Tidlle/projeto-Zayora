@@ -1,0 +1,276 @@
+// Zayora — marketplace de revenda de ingressos com custódia (escrow)
+// SQLite não suporta enums: campos de estado são String com uniões tipadas em src/lib/enums.ts
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  document     String?
+  avatarUrl    String?
+  bio          String?
+  role         String   @default("USER") // USER | ADMIN
+  verified     Boolean  @default(false)
+  balanceCents Int      @default(0)
+  pixKey       String?
+  referralCode String   @unique
+  referredById String?
+  createdAt    DateTime @default(now())
+
+  referredBy    User?          @relation("Referrals", fields: [referredById], references: [id])
+  referrals     User[]         @relation("Referrals")
+  listings      Listing[]
+  offers        Offer[]
+  purchases     Order[]        @relation("Purchases")
+  sales         Order[]        @relation("Sales")
+  comments      Comment[]
+  priceAlerts   PriceAlert[]
+  interests     Interest[]
+  notifications Notification[]
+  disputes      Dispute[]
+  commissions   Commission[]
+  eventsCreated Event[]
+
+  @@index([referredById])
+}
+
+model Venue {
+  id      String  @id @default(cuid())
+  name    String
+  slug    String  @unique
+  city    String
+  state   String
+  address String?
+  events  Event[]
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String?
+  date        DateTime
+  doorsAt     DateTime?
+  category    String   @default("OUTROS") // FESTIVAL | SHOW | FESTA | TEATRO | ESPORTE | OUTROS
+  imageUrl    String?
+  city        String
+  state       String
+  venueId     String?
+  boxOffice   String? // bilheteria oficial de origem
+  status      String   @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  venue       Venue?       @relation(fields: [venueId], references: [id])
+  createdBy   User?        @relation(fields: [createdById], references: [id])
+  listings    Listing[]
+  orders      Order[]
+  comments    Comment[]
+  priceAlerts PriceAlert[]
+  interests   Interest[]
+
+  @@index([date])
+  @@index([city])
+  @@index([category])
+}
+
+model Listing {
+  id               String   @id @default(cuid())
+  eventId          String
+  sellerId         String
+  quantity         Int      @default(1)
+  priceCents       Int
+  ticketType       String   @default("INTEIRA") // INTEIRA | MEIA | SOLIDARIA | VIP | CAMAROTE
+  sector           String?
+  acceptsOffers    Boolean  @default(false)
+  deliveryMethod   String   @default("TRANSFERENCIA") // TRANSFERENCIA | PDF | LOGIN | FISICO
+  proofUrl         String?
+  notes            String?
+  status           String   @default("PENDING") // PENDING | APPROVED | REJECTED | SOLD | CANCELLED
+  moderationNote   String?
+  aiRiskScore      Int? // 0-100, quanto maior mais suspeito
+  aiRiskReason     String?
+  aiFairPriceCents Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seller User    @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  offers Offer[]
+  orders Order[]
+
+  @@index([eventId, status])
+  @@index([sellerId])
+}
+
+model Offer {
+  id         String   @id @default(cuid())
+  listingId  String
+  buyerId    String
+  amountCents Int
+  message    String?
+  status     String   @default("PENDING") // PENDING | ACCEPTED | REJECTED | EXPIRED
+  createdAt  DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer   User    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, status])
+  @@index([buyerId])
+}
+
+model Order {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  listingId         String
+  eventId           String
+  buyerId           String
+  sellerId          String
+  quantity          Int
+  unitPriceCents    Int
+  subtotalCents     Int
+  feeCents          Int
+  totalCents        Int
+  sellerPayoutCents Int
+  status            String    @default("AGUARDANDO_PAGAMENTO")
+  // AGUARDANDO_PAGAMENTO | EM_CUSTODIA | ENTREGUE | CONCLUIDO | EM_DISPUTA | CANCELADO | REEMBOLSADO
+  paymentMethod     String? // PIX | CARTAO
+  deliveryNote      String?
+  deliveryFileUrl   String?
+  paidAt            DateTime?
+  deliveredAt       DateTime?
+  confirmedAt       DateTime?
+  releasedAt        DateTime?
+  cancelledAt       DateTime?
+  createdAt         DateTime  @default(now())
+
+  listing     Listing      @relation(fields: [listingId], references: [id])
+  event       Event        @relation(fields: [eventId], references: [id])
+  buyer       User         @relation("Purchases", fields: [buyerId], references: [id])
+  seller      User         @relation("Sales", fields: [sellerId], references: [id])
+  dispute     Dispute?
+  timeline    OrderEvent[]
+  commissions Commission[]
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  type      String
+  message   String
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Dispute {
+  id          String    @id @default(cuid())
+  orderId     String    @unique
+  openedById  String
+  reason      String // NAO_RECEBI | INGRESSO_INVALIDO | DIVERGENTE | OUTRO
+  description String
+  status      String    @default("ABERTA") // ABERTA | EM_ANALISE | RESOLVIDA_COMPRADOR | RESOLVIDA_VENDEDOR | CANCELADA
+  aiSummary   String?
+  resolution  String?
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  order    Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  openedBy User  @relation(fields: [openedById], references: [id])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+}
+
+model PriceAlert {
+  id            String   @id @default(cuid())
+  eventId       String
+  userId        String
+  maxPriceCents Int?
+  quantity      Int      @default(1)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+/// Sinal de demanda usado no gráfico de tendências (oferta x demanda)
+model Interest {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String?
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model Commission {
+  id          String   @id @default(cuid())
+  userId      String
+  orderId     String
+  amountCents Int
+  status      String   @default("PENDENTE") // PENDENTE | PAGA
+  createdAt   DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Partner {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  logoUrl     String?
+  url         String?
+  featured    Boolean @default(false)
+}
