@@ -2,10 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, MapPin, Store, Ticket } from "lucide-react";
+import {
+  CalendarDays,
+  Flame,
+  MapPin,
+  Store,
+  Ticket,
+  Users,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { ai } from "@/lib/ai";
+import { findBoxOfficeGuide } from "@/lib/box-offices";
+import { TICKET_TYPES } from "@/lib/domain";
 import { availableListingWhere } from "@/lib/queries";
 import {
   daysUntil,
@@ -35,12 +44,13 @@ async function loadEvent(slug: string) {
       venue: true,
       listings: {
         where: availableListingWhere,
-        orderBy: { priceCents: "asc" },
+        orderBy: [{ priceCents: "asc" }, { absorbsBuyerFee: "desc" }],
         include: {
           seller: {
             select: {
               id: true,
               name: true,
+              verified: true,
               _count: { select: { sales: { where: { status: "CONCLUIDO" } } } },
             },
           },
@@ -113,6 +123,12 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
     ? searchParams.aba[0]
     : searchParams.aba;
   const tab = TABS.some((item) => item.key === rawTab) ? rawTab! : "ingressos";
+  const selectedType = Array.isArray(searchParams.tipo)
+    ? searchParams.tipo[0]
+    : searchParams.tipo;
+  const selectedSector = Array.isArray(searchParams.setor)
+    ? searchParams.setor[0]
+    : searchParams.setor;
 
   const [event, user] = await Promise.all([loadEvent(slug), getCurrentUser()]);
   if (!event) notFound();
@@ -134,14 +150,34 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
         marketPricesCents: marketPrices,
         askingPriceCents: listing.priceCents,
       });
+      let parsedDates: string[] = [];
+      if (listing.eventDates) {
+        try {
+          const arr = JSON.parse(listing.eventDates);
+          if (Array.isArray(arr)) parsedDates = arr;
+        } catch {
+          parsedDates = [];
+        }
+      }
+
       return {
         id: listing.id,
+        sellerId: listing.seller.id,
+        sellerVerified: listing.seller.verified,
         quantity: listing.quantity,
         priceCents: listing.priceCents,
+        previousPriceCents: listing.previousPriceCents,
+        originalPriceCents: listing.originalPriceCents,
         ticketType: listing.ticketType,
         sector: listing.sector,
+        eventDates: parsedDates,
         acceptsOffers: listing.acceptsOffers,
+        hasAutoAccept: listing.autoAcceptMinCents !== null,
+        sellTogether: listing.sellTogether,
+        absorbsBuyerFee: listing.absorbsBuyerFee,
         deliveryMethod: listing.deliveryMethod,
+        physicalCity: listing.physicalCity,
+        physicalState: listing.physicalState,
         notes: listing.notes,
         sellerName: publicName(listing.seller.name),
         sellerSales: listing.seller._count.sales,
@@ -152,20 +188,55 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
     }),
   );
 
-  const [comments, alert, trend] = await Promise.all([
-    prisma.comment.findMany({
-      where: { eventId: event.id },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: { user: { select: { name: true } } },
-    }),
-    user
-      ? prisma.priceAlert.findUnique({
-          where: { eventId_userId: { eventId: event.id, userId: user.id } },
-        })
-      : null,
-    buildTrend(event.id),
-  ]);
+  const [comments, alert, trend, interestedCount, recentSale] =
+    await Promise.all([
+      prisma.comment.findMany({
+        where: { eventId: event.id },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: { user: { select: { name: true } } },
+      }),
+      user
+        ? prisma.priceAlert.findUnique({
+            where: { eventId_userId: { eventId: event.id, userId: user.id } },
+          })
+        : null,
+      buildTrend(event.id),
+      prisma.interest.count({ where: { eventId: event.id } }),
+      prisma.order.findFirst({
+        where: {
+          eventId: event.id,
+          status: { in: ["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO"] },
+        },
+        orderBy: { paidAt: "desc" },
+        include: { buyer: { select: { name: true } } },
+      }),
+    ]);
+
+  const boxOfficeGuide = findBoxOfficeGuide(event.boxOffice);
+  const typeGroups = Array.from(
+    listings.reduce((map, item) => {
+      const current = map.get(item.ticketType);
+      if (!current || item.priceCents < current.minPrice) {
+        map.set(item.ticketType, {
+          minPrice: item.priceCents,
+          count: (current?.count ?? 0) + item.quantity,
+        });
+      } else {
+        current.count += item.quantity;
+      }
+      return map;
+    }, new Map<string, { minPrice: number; count: number }>()),
+  );
+  const sectors = Array.from(
+    new Set(listings.map((item) => item.sector).filter(Boolean) as string[]),
+  );
+
+  const visibleListings = listings.filter((item) => {
+    if (selectedType && item.ticketType !== selectedType) return false;
+    if (selectedSector && item.sector !== selectedSector) return false;
+    return true;
+  });
 
   function tabHref(key: string) {
     return key === "ingressos"
@@ -184,6 +255,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
               alt=""
               fill
               priority
+              unoptimized={event.imageUrl.startsWith("/api/")}
               sizes="(max-width: 1024px) 100vw, 1024px"
               className="object-cover"
             />
@@ -221,7 +293,23 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
           {event.boxOffice && (
             <span className="flex items-center gap-2">
               <Store className="h-4 w-4" aria-hidden />
-              Bilheteria oficial: {event.boxOffice}
+              Bilheteria oficial:{" "}
+              {boxOfficeGuide ? (
+                <Link
+                  href={`/bilheterias/${boxOfficeGuide.slug}`}
+                  className="font-medium text-[color:var(--brand)] hover:underline"
+                >
+                  {event.boxOffice}
+                </Link>
+              ) : (
+                event.boxOffice
+              )}
+            </span>
+          )}
+          {interestedCount > 0 && (
+            <span className="flex items-center gap-1.5 text-[color:var(--brand)]">
+              <Users className="h-4 w-4" aria-hidden />
+              {interestedCount} procurando
             </span>
           )}
         </div>
@@ -274,17 +362,97 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
                 </ButtonLink>
               </div>
 
-              {listings.length ? (
+              <p className="mb-4 text-xs text-fg-subtle">
+                Plataforma independente de revenda entre pessoas físicas — não
+                somos a bilheteria oficial do evento. Os preços são definidos
+                livremente pelos vendedores, com pagamento protegido em custódia.
+              </p>
+
+              {recentSale && recentSale.paidAt && (
+                <p className="mb-4 flex items-center gap-2 rounded-xl border border-border bg-bg-elevated px-3.5 py-2 text-xs text-fg-muted">
+                  <Flame
+                    className="h-3.5 w-3.5 shrink-0 text-[color:var(--brand)]"
+                    aria-hidden
+                  />
+                  <span>
+                    <strong className="text-fg">
+                      {publicName(recentSale.buyer.name)}
+                    </strong>{" "}
+                    comprou {recentSale.quantity} ingresso(s){" "}
+                    {relativeTime(recentSale.paidAt)}
+                  </span>
+                </p>
+              )}
+
+              {(typeGroups.length > 1 || sectors.length > 1) && (
+                <div className="mb-5 flex flex-wrap gap-2">
+                  <Link
+                    href={`/eventos/${slug}`}
+                    className={cn(
+                      "rounded-pill border px-3 py-1 text-xs font-medium transition",
+                      !selectedType && !selectedSector
+                        ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] text-fg"
+                        : "border-border text-fg-muted hover:text-fg",
+                    )}
+                  >
+                    Todos ({totalTickets})
+                  </Link>
+                  {typeGroups.map(([typeKey, info]) => {
+                    const label =
+                      TICKET_TYPES.find((t) => t.value === typeKey)?.label ??
+                      typeKey;
+                    const active = selectedType === typeKey;
+                    return (
+                      <Link
+                        key={typeKey}
+                        href={
+                          active
+                            ? `/eventos/${slug}`
+                            : `/eventos/${slug}?tipo=${encodeURIComponent(typeKey)}`
+                        }
+                        className={cn(
+                          "rounded-pill border px-3 py-1 text-xs font-medium transition",
+                          active
+                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] text-fg"
+                            : "border-border text-fg-muted hover:text-fg",
+                        )}
+                      >
+                        {label} · {formatBRL(info.minPrice)}
+                      </Link>
+                    );
+                  })}
+                  {sectors.map((sec) => {
+                    const active = selectedSector === sec;
+                    return (
+                      <Link
+                        key={sec}
+                        href={
+                          active
+                            ? `/eventos/${slug}`
+                            : `/eventos/${slug}?setor=${encodeURIComponent(sec)}`
+                        }
+                        className={cn(
+                          "rounded-pill border px-3 py-1 text-xs font-medium transition",
+                          active
+                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] text-fg"
+                            : "border-border text-fg-muted hover:text-fg",
+                        )}
+                      >
+                        {sec}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+
+              {visibleListings.length ? (
                 <ul className="space-y-4">
-                  {listings.map((listing) => (
+                  {visibleListings.map((listing) => (
                     <ListingCard
                       key={listing.id}
                       listing={listing}
                       slug={slug}
-                      isOwn={
-                        event.listings.find((item) => item.id === listing.id)
-                          ?.sellerId === user?.id
-                      }
+                      isOwn={listing.sellerId === user?.id}
                     />
                   ))}
                 </ul>

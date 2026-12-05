@@ -79,7 +79,21 @@ export async function getSession(): Promise<SessionPayload | null> {
 export async function getCurrentUser() {
   const session = await getSession();
   if (!session) return null;
-  return prisma.user.findUnique({ where: { id: session.userId } });
+  const user = await prisma.user.findUnique({ where: { id: session.userId } });
+  if (!user) return null;
+
+  // Atualiza "último acesso" no máximo a cada 5 minutos para não pesar em leitura.
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+  if (!user.lastSeenAt || user.lastSeenAt.getTime() < fiveMinAgo) {
+    prisma.user
+      .update({
+        where: { id: user.id },
+        data: { lastSeenAt: new Date() },
+      })
+      .catch(() => undefined);
+  }
+
+  return user;
 }
 
 export async function requireUser(redirectTo = "/entrar") {

@@ -12,7 +12,7 @@ import { CopyLink } from "./copy-link";
 export const metadata: Metadata = {
   title: "Indique e ganhe",
   description:
-    "Compartilhe seu link do Zayora e ganhe comissão sobre as transações de quem você indicar.",
+    "Compartilhe seu link do Zayora e ganhe comissão em cada compra concluída por quem você indicar.",
 };
 
 const steps = [
@@ -41,7 +41,7 @@ export default async function ReferralPage() {
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <SectionTitle
           title="Indique e ganhe"
-          description="Compartilhe o Zayora e receba parte da nossa taxa em cada transação dos seus indicados."
+          description="Compartilhe o Zayora e receba parte da nossa taxa em cada compra concluída pelos seus indicados."
         />
         <div className="grid gap-4 sm:grid-cols-3">
           {steps.map(({ icon: Icon, title, text }) => (

@@ -27,10 +27,12 @@ export type AggregateOffer = {
 }
 
 export type OfferAvgAggregateOutputType = {
+  quantity: number | null
   amountCents: number | null
 }
 
 export type OfferSumAggregateOutputType = {
+  quantity: number | null
   amountCents: number | null
 }
 
@@ -38,6 +40,7 @@ export type OfferMinAggregateOutputType = {
   id: string | null
   listingId: string | null
   buyerId: string | null
+  quantity: number | null
   amountCents: number | null
   message: string | null
   status: string | null
@@ -48,6 +51,7 @@ export type OfferMaxAggregateOutputType = {
   id: string | null
   listingId: string | null
   buyerId: string | null
+  quantity: number | null
   amountCents: number | null
   message: string | null
   status: string | null
@@ -58,6 +62,7 @@ export type OfferCountAggregateOutputType = {
   id: number
   listingId: number
   buyerId: number
+  quantity: number
   amountCents: number
   message: number
   status: number
@@ -67,10 +72,12 @@ export type OfferCountAggregateOutputType = {
 
 
 export type OfferAvgAggregateInputType = {
+  quantity?: true
   amountCents?: true
 }
 
 export type OfferSumAggregateInputType = {
+  quantity?: true
   amountCents?: true
 }
 
@@ -78,6 +85,7 @@ export type OfferMinAggregateInputType = {
   id?: true
   listingId?: true
   buyerId?: true
+  quantity?: true
   amountCents?: true
   message?: true
   status?: true
@@ -88,6 +96,7 @@ export type OfferMaxAggregateInputType = {
   id?: true
   listingId?: true
   buyerId?: true
+  quantity?: true
   amountCents?: true
   message?: true
   status?: true
@@ -98,6 +107,7 @@ export type OfferCountAggregateInputType = {
   id?: true
   listingId?: true
   buyerId?: true
+  quantity?: true
   amountCents?: true
   message?: true
   status?: true
@@ -195,6 +205,7 @@ export type OfferGroupByOutputType = {
   id: string
   listingId: string
   buyerId: string
+  quantity: number
   amountCents: number
   message: string | null
   status: string
@@ -228,6 +239,7 @@ export type OfferWhereInput = {
   id?: Prisma.StringFilter<"Offer"> | string
   listingId?: Prisma.StringFilter<"Offer"> | string
   buyerId?: Prisma.StringFilter<"Offer"> | string
+  quantity?: Prisma.IntFilter<"Offer"> | number
   amountCents?: Prisma.IntFilter<"Offer"> | number
   message?: Prisma.StringNullableFilter<"Offer"> | string | null
   status?: Prisma.StringFilter<"Offer"> | string
@@ -240,6 +252,7 @@ export type OfferOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   buyerId?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -255,6 +268,7 @@ export type OfferWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OfferWhereInput | Prisma.OfferWhereInput[]
   listingId?: Prisma.StringFilter<"Offer"> | string
   buyerId?: Prisma.StringFilter<"Offer"> | string
+  quantity?: Prisma.IntFilter<"Offer"> | number
   amountCents?: Prisma.IntFilter<"Offer"> | number
   message?: Prisma.StringNullableFilter<"Offer"> | string | null
   status?: Prisma.StringFilter<"Offer"> | string
@@ -267,6 +281,7 @@ export type OfferOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   buyerId?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -285,6 +300,7 @@ export type OfferScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Offer"> | string
   listingId?: Prisma.StringWithAggregatesFilter<"Offer"> | string
   buyerId?: Prisma.StringWithAggregatesFilter<"Offer"> | string
+  quantity?: Prisma.IntWithAggregatesFilter<"Offer"> | number
   amountCents?: Prisma.IntWithAggregatesFilter<"Offer"> | number
   message?: Prisma.StringNullableWithAggregatesFilter<"Offer"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Offer"> | string
@@ -293,6 +309,7 @@ export type OfferScalarWhereWithAggregatesInput = {
 
 export type OfferCreateInput = {
   id?: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -305,6 +322,7 @@ export type OfferUncheckedCreateInput = {
   id?: string
   listingId: string
   buyerId: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -313,6 +331,7 @@ export type OfferUncheckedCreateInput = {
 
 export type OfferUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -325,6 +344,7 @@ export type OfferUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -335,6 +355,7 @@ export type OfferCreateManyInput = {
   id?: string
   listingId: string
   buyerId: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -343,6 +364,7 @@ export type OfferCreateManyInput = {
 
 export type OfferUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -353,6 +375,7 @@ export type OfferUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
   buyerId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -373,6 +396,7 @@ export type OfferCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   buyerId?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -380,6 +404,7 @@ export type OfferCountOrderByAggregateInput = {
 }
 
 export type OfferAvgOrderByAggregateInput = {
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
 }
 
@@ -387,6 +412,7 @@ export type OfferMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   buyerId?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -397,6 +423,7 @@ export type OfferMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   listingId?: Prisma.SortOrder
   buyerId?: Prisma.SortOrder
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -404,6 +431,7 @@ export type OfferMinOrderByAggregateInput = {
 }
 
 export type OfferSumOrderByAggregateInput = {
+  quantity?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
 }
 
@@ -493,6 +521,7 @@ export type OfferUncheckedUpdateManyWithoutListingNestedInput = {
 
 export type OfferCreateWithoutBuyerInput = {
   id?: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -503,6 +532,7 @@ export type OfferCreateWithoutBuyerInput = {
 export type OfferUncheckedCreateWithoutBuyerInput = {
   id?: string
   listingId: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -541,6 +571,7 @@ export type OfferScalarWhereInput = {
   id?: Prisma.StringFilter<"Offer"> | string
   listingId?: Prisma.StringFilter<"Offer"> | string
   buyerId?: Prisma.StringFilter<"Offer"> | string
+  quantity?: Prisma.IntFilter<"Offer"> | number
   amountCents?: Prisma.IntFilter<"Offer"> | number
   message?: Prisma.StringNullableFilter<"Offer"> | string | null
   status?: Prisma.StringFilter<"Offer"> | string
@@ -549,6 +580,7 @@ export type OfferScalarWhereInput = {
 
 export type OfferCreateWithoutListingInput = {
   id?: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -559,6 +591,7 @@ export type OfferCreateWithoutListingInput = {
 export type OfferUncheckedCreateWithoutListingInput = {
   id?: string
   buyerId: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -593,6 +626,7 @@ export type OfferUpdateManyWithWhereWithoutListingInput = {
 export type OfferCreateManyBuyerInput = {
   id?: string
   listingId: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -601,6 +635,7 @@ export type OfferCreateManyBuyerInput = {
 
 export type OfferUpdateWithoutBuyerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -611,6 +646,7 @@ export type OfferUpdateWithoutBuyerInput = {
 export type OfferUncheckedUpdateWithoutBuyerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -620,6 +656,7 @@ export type OfferUncheckedUpdateWithoutBuyerInput = {
 export type OfferUncheckedUpdateManyWithoutBuyerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -629,6 +666,7 @@ export type OfferUncheckedUpdateManyWithoutBuyerInput = {
 export type OfferCreateManyListingInput = {
   id?: string
   buyerId: string
+  quantity?: number
   amountCents: number
   message?: string | null
   status?: string
@@ -637,6 +675,7 @@ export type OfferCreateManyListingInput = {
 
 export type OfferUpdateWithoutListingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -647,6 +686,7 @@ export type OfferUpdateWithoutListingInput = {
 export type OfferUncheckedUpdateWithoutListingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   buyerId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -656,6 +696,7 @@ export type OfferUncheckedUpdateWithoutListingInput = {
 export type OfferUncheckedUpdateManyWithoutListingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   buyerId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -668,6 +709,7 @@ export type OfferSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   listingId?: boolean
   buyerId?: boolean
+  quantity?: boolean
   amountCents?: boolean
   message?: boolean
   status?: boolean
@@ -680,6 +722,7 @@ export type OfferSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   listingId?: boolean
   buyerId?: boolean
+  quantity?: boolean
   amountCents?: boolean
   message?: boolean
   status?: boolean
@@ -692,6 +735,7 @@ export type OfferSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   listingId?: boolean
   buyerId?: boolean
+  quantity?: boolean
   amountCents?: boolean
   message?: boolean
   status?: boolean
@@ -704,13 +748,14 @@ export type OfferSelectScalar = {
   id?: boolean
   listingId?: boolean
   buyerId?: boolean
+  quantity?: boolean
   amountCents?: boolean
   message?: boolean
   status?: boolean
   createdAt?: boolean
 }
 
-export type OfferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "buyerId" | "amountCents" | "message" | "status" | "createdAt", ExtArgs["result"]["offer"]>
+export type OfferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "listingId" | "buyerId" | "quantity" | "amountCents" | "message" | "status" | "createdAt", ExtArgs["result"]["offer"]>
 export type OfferInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   buyer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -734,6 +779,7 @@ export type $OfferPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     listingId: string
     buyerId: string
+    quantity: number
     amountCents: number
     message: string | null
     status: string
@@ -1166,6 +1212,7 @@ export interface OfferFieldRefs {
   readonly id: Prisma.FieldRef<"Offer", 'String'>
   readonly listingId: Prisma.FieldRef<"Offer", 'String'>
   readonly buyerId: Prisma.FieldRef<"Offer", 'String'>
+  readonly quantity: Prisma.FieldRef<"Offer", 'Int'>
   readonly amountCents: Prisma.FieldRef<"Offer", 'Int'>
   readonly message: Prisma.FieldRef<"Offer", 'String'>
   readonly status: Prisma.FieldRef<"Offer", 'String'>

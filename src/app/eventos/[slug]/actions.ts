@@ -6,9 +6,13 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
+import { calcOrderAmounts } from "@/lib/domain";
+import { generateOrderCode } from "@/lib/orders";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
 
-export type ActionState = { error?: string; success?: string } | undefined;
+export type ActionState =
+  | { error?: string; success?: string; orderCode?: string }
+  | undefined;
 
 async function requireUserOrRedirect(slug: string) {
   const user = await getCurrentUser();
@@ -75,7 +79,6 @@ export async function savePriceAlert(
     },
   });
 
-  // O alerta também é o sinal de demanda que alimenta o gráfico de tendências.
   await prisma.interest.create({
     data: { eventId: event.id, userId: user.id },
   });
@@ -111,7 +114,9 @@ export async function makeOffer(
 
   const listingId = String(formData.get("listingId"));
   const amountCents = parseBRLToCents(String(formData.get("amount") ?? ""));
-  if (!amountCents) return { error: "Informe um valor válido para a proposta." };
+  if (!amountCents || amountCents < 500) {
+    return { error: "Informe um valor válido para a proposta (mínimo R$ 5,00)." };
+  }
 
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
@@ -121,8 +126,8 @@ export async function makeOffer(
   if (!listing || listing.status !== "APPROVED") {
     return { error: "Este anúncio não está mais disponível." };
   }
-  if (!listing.acceptsOffers) {
-    return { error: "Este vendedor não aceita propostas." };
+  if (!listing.acceptsOffers || listing.sellTogether) {
+    return { error: "Este anúncio não aceita propostas." };
   }
   if (listing.sellerId === user.id) {
     return { error: "Você não pode fazer proposta no seu próprio anúncio." };
@@ -133,12 +138,91 @@ export async function makeOffer(
     };
   }
 
+  const rawQty = Math.max(1, Number(formData.get("quantity") ?? 1) || 1);
+  const quantity = Math.min(listing.quantity, rawQty);
+  const message = String(formData.get("message") ?? "").trim() || null;
+
+  // Aceite automático imediato se atingir o piso configurado pelo vendedor!
+  if (
+    listing.autoAcceptMinCents !== null &&
+    amountCents >= listing.autoAcceptMinCents
+  ) {
+    const amounts = calcOrderAmounts(
+      amountCents,
+      quantity,
+      0,
+      listing.absorbsBuyerFee,
+    );
+    const code = generateOrderCode();
+
+    const order = await prisma.$transaction(async (tx) => {
+      await tx.offer.create({
+        data: {
+          listingId,
+          buyerId: user.id,
+          quantity,
+          amountCents,
+          message,
+          status: "ACCEPTED",
+        },
+      });
+
+      const created = await tx.order.create({
+        data: {
+          code,
+          listingId: listing.id,
+          eventId: listing.eventId,
+          buyerId: user.id,
+          sellerId: listing.sellerId,
+          quantity,
+          unitPriceCents: amountCents,
+          ...amounts,
+          status: "AGUARDANDO_PAGAMENTO",
+        },
+      });
+
+      await tx.orderEvent.create({
+        data: {
+          orderId: created.id,
+          type: "CRIADO",
+          message: `Proposta de ${formatBRL(amountCents)} (${quantity} un.) aceita automaticamente pelo piso do vendedor.`,
+        },
+      });
+
+      return created;
+    });
+
+    await Promise.all([
+      notify({
+        userId: user.id,
+        type: "OFFER_ACCEPTED",
+        title: "Proposta aceita na hora!",
+        body: `${listing.event.title}: finalize o pagamento para garantir seus ingressos.`,
+        link: `/pedidos/${order.code}`,
+      }),
+      notify({
+        userId: listing.sellerId,
+        type: "OFFER_ACCEPTED",
+        title: "Proposta aceita automaticamente",
+        body: `Uma proposta de ${formatBRL(amountCents)} (${quantity} un.) atingiu seu valor mínimo e gerou o pedido ${order.code}.`,
+        link: `/pedidos/${order.code}`,
+      }),
+    ]);
+
+    revalidatePath(`/eventos/${slug}`);
+    return {
+      success: "Proposta aceita na hora! Redirecionando para o pedido...",
+      orderCode: order.code,
+    };
+  }
+
   await prisma.offer.create({
     data: {
       listingId,
       buyerId: user.id,
+      quantity,
       amountCents,
-      message: String(formData.get("message") ?? "").trim() || null,
+      message,
     },
   });
 
@@ -146,7 +230,7 @@ export async function makeOffer(
     userId: listing.sellerId,
     type: "OFFER",
     title: "Nova proposta no seu anúncio",
-    body: `Você recebeu uma proposta de ${formatBRL(amountCents)} para ${listing.event.title}.`,
+    body: `Você recebeu uma proposta de ${formatBRL(amountCents)} por ingresso (${quantity} un.) para ${listing.event.title}.`,
     link: "/conta/anuncios",
   });
 

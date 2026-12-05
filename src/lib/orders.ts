@@ -3,7 +3,12 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notifications";
 import { formatBRL } from "@/lib/format";
-import { REFERRAL_SHARE_RATE, type OrderStatus } from "@/lib/domain";
+import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
+import {
+  calcOrderAmounts,
+  REFERRAL_SHARE_RATE,
+  type OrderStatus,
+} from "@/lib/domain";
 
 /**
  * Operações de liquidação de um pedido.
@@ -184,4 +189,121 @@ export async function refundBuyer(
       link: `/pedidos/${order.code}`,
     });
   }
+}
+
+/**
+ * Confirma de forma atômica e idempotente o pagamento de um pedido
+ * (chamado tanto no modo simulado imediato quanto pelo webhook do Asaas).
+ */
+export async function confirmOrderPayment(params: {
+  orderId: string;
+  method: "PIX" | "CARTAO";
+  provider: "SIMULADO" | "ASAAS";
+  externalPaymentId?: string | null;
+  paymentFeeCents: number;
+  totalCents: number;
+}): Promise<{ ok: true; alreadyPaid?: boolean } | { ok: false; error: string }> {
+  const order = await prisma.order.findUnique({
+    where: { id: params.orderId },
+    include: {
+      listing: {
+        select: { status: true, absorbsBuyerFee: true, sector: true },
+      },
+      event: { select: { id: true, title: true, slug: true } },
+    },
+  });
+  if (!order) return { ok: false, error: "Pedido não encontrado." };
+
+  if (order.status !== "AGUARDANDO_PAGAMENTO") {
+    if (["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO"].includes(order.status)) {
+      return { ok: true, alreadyPaid: true };
+    }
+    return { ok: false, error: "Este pedido não está mais aguardando pagamento." };
+  }
+
+  const recalculated = calcOrderAmounts(
+    order.unitPriceCents,
+    order.quantity,
+    params.paymentFeeCents,
+    order.listing.absorbsBuyerFee,
+  );
+
+  const now = new Date();
+  const paid = await prisma.$transaction(async (tx) => {
+    if (!order.reservedUntil) {
+      const decremented = await tx.listing.updateMany({
+        where: {
+          id: order.listingId,
+          status: "APPROVED",
+          quantity: { gte: order.quantity },
+        },
+        data: { quantity: { decrement: order.quantity } },
+      });
+      if (decremented.count === 0) return false;
+
+      const updatedListing = await tx.listing.findUnique({
+        where: { id: order.listingId },
+        select: { quantity: true },
+      });
+      if (updatedListing && updatedListing.quantity === 0) {
+        await tx.listing.update({
+          where: { id: order.listingId },
+          data: { status: "SOLD" },
+        });
+      }
+    }
+
+    const updatedOrder = await tx.order.updateMany({
+      where: { id: order.id, status: "AGUARDANDO_PAGAMENTO" },
+      data: {
+        status: "EM_CUSTODIA" satisfies OrderStatus,
+        paymentMethod: params.method,
+        paymentProvider: params.provider,
+        ...(params.externalPaymentId
+          ? { externalPaymentId: params.externalPaymentId }
+          : {}),
+        paymentFeeCents: recalculated.paymentFeeCents,
+        totalCents: recalculated.totalCents,
+        sellerPayoutCents: recalculated.sellerPayoutCents,
+        paidAt: now,
+        reservedUntil: null,
+      },
+    });
+
+    return updatedOrder.count > 0;
+  });
+
+  if (!paid) {
+    return {
+      ok: false,
+      error: "O vendedor não tem mais essa quantidade disponível.",
+    };
+  }
+
+  await logOrderEvent(
+    order.id,
+    "PAGO",
+    `Pagamento de ${formatBRL(recalculated.totalCents)} confirmado via ${params.method}. Valor retido em custódia.`,
+  );
+
+  await notify({
+    userId: order.sellerId,
+    type: "ORDER_PAID",
+    title: "Ingresso vendido — envie agora",
+    body: `O comprador pagou pelo ingresso (${formatBRL(recalculated.sellerPayoutCents)} líquidos para você). Envie pela plataforma para liberar seu pagamento.`,
+    link: `/pedidos/${order.code}`,
+  });
+
+  await triggerCompetitorReactions({
+    eventId: order.event.id,
+    eventTitle: order.event.title,
+    eventSlug: order.event.slug,
+    excludeListingId: order.listingId,
+    excludeSellerId: order.sellerId,
+    sector: order.listing.sector,
+    priceCents: order.unitPriceCents,
+    moment: "SALE",
+  });
+
+  return { ok: true };
 }

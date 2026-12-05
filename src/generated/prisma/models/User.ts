@@ -41,6 +41,7 @@ export type UserMinAggregateOutputType = {
   passwordHash: string | null
   phone: string | null
   document: string | null
+  googleId: string | null
   avatarUrl: string | null
   bio: string | null
   role: string | null
@@ -49,6 +50,7 @@ export type UserMinAggregateOutputType = {
   pixKey: string | null
   referralCode: string | null
   referredById: string | null
+  lastSeenAt: Date | null
   createdAt: Date | null
 }
 
@@ -59,6 +61,7 @@ export type UserMaxAggregateOutputType = {
   passwordHash: string | null
   phone: string | null
   document: string | null
+  googleId: string | null
   avatarUrl: string | null
   bio: string | null
   role: string | null
@@ -67,6 +70,7 @@ export type UserMaxAggregateOutputType = {
   pixKey: string | null
   referralCode: string | null
   referredById: string | null
+  lastSeenAt: Date | null
   createdAt: Date | null
 }
 
@@ -77,6 +81,7 @@ export type UserCountAggregateOutputType = {
   passwordHash: number
   phone: number
   document: number
+  googleId: number
   avatarUrl: number
   bio: number
   role: number
@@ -85,6 +90,7 @@ export type UserCountAggregateOutputType = {
   pixKey: number
   referralCode: number
   referredById: number
+  lastSeenAt: number
   createdAt: number
   _all: number
 }
@@ -105,6 +111,7 @@ export type UserMinAggregateInputType = {
   passwordHash?: true
   phone?: true
   document?: true
+  googleId?: true
   avatarUrl?: true
   bio?: true
   role?: true
@@ -113,6 +120,7 @@ export type UserMinAggregateInputType = {
   pixKey?: true
   referralCode?: true
   referredById?: true
+  lastSeenAt?: true
   createdAt?: true
 }
 
@@ -123,6 +131,7 @@ export type UserMaxAggregateInputType = {
   passwordHash?: true
   phone?: true
   document?: true
+  googleId?: true
   avatarUrl?: true
   bio?: true
   role?: true
@@ -131,6 +140,7 @@ export type UserMaxAggregateInputType = {
   pixKey?: true
   referralCode?: true
   referredById?: true
+  lastSeenAt?: true
   createdAt?: true
 }
 
@@ -141,6 +151,7 @@ export type UserCountAggregateInputType = {
   passwordHash?: true
   phone?: true
   document?: true
+  googleId?: true
   avatarUrl?: true
   bio?: true
   role?: true
@@ -149,6 +160,7 @@ export type UserCountAggregateInputType = {
   pixKey?: true
   referralCode?: true
   referredById?: true
+  lastSeenAt?: true
   createdAt?: true
   _all?: true
 }
@@ -246,6 +258,7 @@ export type UserGroupByOutputType = {
   passwordHash: string
   phone: string | null
   document: string | null
+  googleId: string | null
   avatarUrl: string | null
   bio: string | null
   role: string
@@ -254,6 +267,7 @@ export type UserGroupByOutputType = {
   pixKey: string | null
   referralCode: string
   referredById: string | null
+  lastSeenAt: Date | null
   createdAt: Date
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
@@ -287,6 +301,7 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   document?: Prisma.StringNullableFilter<"User"> | string | null
+  googleId?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
@@ -295,6 +310,7 @@ export type UserWhereInput = {
   pixKey?: Prisma.StringNullableFilter<"User"> | string | null
   referralCode?: Prisma.StringFilter<"User"> | string
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   referrals?: Prisma.UserListRelationFilter
@@ -309,6 +325,9 @@ export type UserWhereInput = {
   disputes?: Prisma.DisputeListRelationFilter
   commissions?: Prisma.CommissionListRelationFilter
   eventsCreated?: Prisma.EventListRelationFilter
+  orderMessages?: Prisma.OrderMessageListRelationFilter
+  withdrawals?: Prisma.WithdrawalListRelationFilter
+  passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -318,6 +337,7 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.SortOrderInput | Prisma.SortOrder
+  googleId?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -326,6 +346,7 @@ export type UserOrderByWithRelationInput = {
   pixKey?: Prisma.SortOrderInput | Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   referredBy?: Prisma.UserOrderByWithRelationInput
   referrals?: Prisma.UserOrderByRelationAggregateInput
@@ -340,11 +361,16 @@ export type UserOrderByWithRelationInput = {
   disputes?: Prisma.DisputeOrderByRelationAggregateInput
   commissions?: Prisma.CommissionOrderByRelationAggregateInput
   eventsCreated?: Prisma.EventOrderByRelationAggregateInput
+  orderMessages?: Prisma.OrderMessageOrderByRelationAggregateInput
+  withdrawals?: Prisma.WithdrawalOrderByRelationAggregateInput
+  passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   email?: string
+  document?: string
+  googleId?: string
   referralCode?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
@@ -352,7 +378,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
   phone?: Prisma.StringNullableFilter<"User"> | string | null
-  document?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
@@ -360,6 +385,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   balanceCents?: Prisma.IntFilter<"User"> | number
   pixKey?: Prisma.StringNullableFilter<"User"> | string | null
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   referredBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   referrals?: Prisma.UserListRelationFilter
@@ -374,7 +400,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   disputes?: Prisma.DisputeListRelationFilter
   commissions?: Prisma.CommissionListRelationFilter
   eventsCreated?: Prisma.EventListRelationFilter
-}, "id" | "email" | "referralCode">
+  orderMessages?: Prisma.OrderMessageListRelationFilter
+  withdrawals?: Prisma.WithdrawalListRelationFilter
+  passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+}, "id" | "email" | "document" | "googleId" | "referralCode">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -383,6 +412,7 @@ export type UserOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   document?: Prisma.SortOrderInput | Prisma.SortOrder
+  googleId?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -391,6 +421,7 @@ export type UserOrderByWithAggregationInput = {
   pixKey?: Prisma.SortOrderInput | Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
@@ -409,6 +440,7 @@ export type UserScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   document?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  googleId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   bio?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -417,6 +449,7 @@ export type UserScalarWhereWithAggregatesInput = {
   pixKey?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   referralCode?: Prisma.StringWithAggregatesFilter<"User"> | string
   referredById?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
@@ -427,6 +460,7 @@ export type UserCreateInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -434,6 +468,7 @@ export type UserCreateInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -448,6 +483,9 @@ export type UserCreateInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -457,6 +495,7 @@ export type UserUncheckedCreateInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -465,6 +504,7 @@ export type UserUncheckedCreateInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -478,6 +518,9 @@ export type UserUncheckedCreateInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -487,6 +530,7 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -494,6 +538,7 @@ export type UserUpdateInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -508,6 +553,9 @@ export type UserUpdateInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -517,6 +565,7 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -525,6 +574,7 @@ export type UserUncheckedUpdateInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -538,6 +588,9 @@ export type UserUncheckedUpdateInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -547,6 +600,7 @@ export type UserCreateManyInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -555,6 +609,7 @@ export type UserCreateManyInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -565,6 +620,7 @@ export type UserUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -572,6 +628,7 @@ export type UserUpdateManyMutationInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -582,6 +639,7 @@ export type UserUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -590,6 +648,7 @@ export type UserUncheckedUpdateManyInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -615,6 +674,7 @@ export type UserCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   document?: Prisma.SortOrder
+  googleId?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -623,6 +683,7 @@ export type UserCountOrderByAggregateInput = {
   pixKey?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -637,6 +698,7 @@ export type UserMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   document?: Prisma.SortOrder
+  googleId?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -645,6 +707,7 @@ export type UserMaxOrderByAggregateInput = {
   pixKey?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -655,6 +718,7 @@ export type UserMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   document?: Prisma.SortOrder
+  googleId?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -663,6 +727,7 @@ export type UserMinOrderByAggregateInput = {
   pixKey?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrder
+  lastSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -713,6 +778,10 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -829,6 +898,20 @@ export type UserUpdateOneRequiredWithoutSalesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSalesInput, Prisma.UserUpdateWithoutSalesInput>, Prisma.UserUncheckedUpdateWithoutSalesInput>
 }
 
+export type UserCreateNestedOneWithoutOrderMessagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesInput, Prisma.UserUncheckedCreateWithoutOrderMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrderMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOrderMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesInput, Prisma.UserUncheckedCreateWithoutOrderMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrderMessagesInput
+  upsert?: Prisma.UserUpsertWithoutOrderMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrderMessagesInput, Prisma.UserUpdateWithoutOrderMessagesInput>, Prisma.UserUncheckedUpdateWithoutOrderMessagesInput>
+}
+
 export type UserCreateNestedOneWithoutDisputesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutDisputesInput, Prisma.UserUncheckedCreateWithoutDisputesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutDisputesInput
@@ -915,6 +998,34 @@ export type UserUpdateOneRequiredWithoutCommissionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommissionsInput, Prisma.UserUpdateWithoutCommissionsInput>, Prisma.UserUncheckedUpdateWithoutCommissionsInput>
 }
 
+export type UserCreateNestedOneWithoutWithdrawalsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWithdrawalsInput, Prisma.UserUncheckedCreateWithoutWithdrawalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWithdrawalsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWithdrawalsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWithdrawalsInput, Prisma.UserUncheckedCreateWithoutWithdrawalsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWithdrawalsInput
+  upsert?: Prisma.UserUpsertWithoutWithdrawalsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWithdrawalsInput, Prisma.UserUpdateWithoutWithdrawalsInput>, Prisma.UserUncheckedUpdateWithoutWithdrawalsInput>
+}
+
+export type UserCreateNestedOneWithoutPasswordResetTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPasswordResetTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetTokensInput
+  upsert?: Prisma.UserUpsertWithoutPasswordResetTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetTokensInput, Prisma.UserUpdateWithoutPasswordResetTokensInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+}
+
 export type UserCreateWithoutReferralsInput = {
   id?: string
   name: string
@@ -922,6 +1033,7 @@ export type UserCreateWithoutReferralsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -929,6 +1041,7 @@ export type UserCreateWithoutReferralsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   listings?: Prisma.ListingCreateNestedManyWithoutSellerInput
@@ -942,6 +1055,9 @@ export type UserCreateWithoutReferralsInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReferralsInput = {
@@ -951,6 +1067,7 @@ export type UserUncheckedCreateWithoutReferralsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -959,6 +1076,7 @@ export type UserUncheckedCreateWithoutReferralsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutBuyerInput
@@ -971,6 +1089,9 @@ export type UserUncheckedCreateWithoutReferralsInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReferralsInput = {
@@ -985,6 +1106,7 @@ export type UserCreateWithoutReferredByInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -992,6 +1114,7 @@ export type UserCreateWithoutReferredByInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingCreateNestedManyWithoutSellerInput
@@ -1005,6 +1128,9 @@ export type UserCreateWithoutReferredByInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReferredByInput = {
@@ -1014,6 +1140,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1021,6 +1148,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1034,6 +1162,9 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReferredByInput = {
@@ -1063,6 +1194,7 @@ export type UserUpdateWithoutReferralsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1070,6 +1202,7 @@ export type UserUpdateWithoutReferralsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   listings?: Prisma.ListingUpdateManyWithoutSellerNestedInput
@@ -1083,6 +1216,9 @@ export type UserUpdateWithoutReferralsInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferralsInput = {
@@ -1092,6 +1228,7 @@ export type UserUncheckedUpdateWithoutReferralsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1100,6 +1237,7 @@ export type UserUncheckedUpdateWithoutReferralsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutBuyerNestedInput
@@ -1112,6 +1250,9 @@ export type UserUncheckedUpdateWithoutReferralsInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutReferredByInput = {
@@ -1140,6 +1281,7 @@ export type UserScalarWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   document?: Prisma.StringNullableFilter<"User"> | string | null
+  googleId?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
@@ -1148,6 +1290,7 @@ export type UserScalarWhereInput = {
   pixKey?: Prisma.StringNullableFilter<"User"> | string | null
   referralCode?: Prisma.StringFilter<"User"> | string
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
+  lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
 
@@ -1158,6 +1301,7 @@ export type UserCreateWithoutEventsCreatedInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1165,6 +1309,7 @@ export type UserCreateWithoutEventsCreatedInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1178,6 +1323,9 @@ export type UserCreateWithoutEventsCreatedInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEventsCreatedInput = {
@@ -1187,6 +1335,7 @@ export type UserUncheckedCreateWithoutEventsCreatedInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1195,6 +1344,7 @@ export type UserUncheckedCreateWithoutEventsCreatedInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1207,6 +1357,9 @@ export type UserUncheckedCreateWithoutEventsCreatedInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEventsCreatedInput = {
@@ -1232,6 +1385,7 @@ export type UserUpdateWithoutEventsCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1239,6 +1393,7 @@ export type UserUpdateWithoutEventsCreatedInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -1252,6 +1407,9 @@ export type UserUpdateWithoutEventsCreatedInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEventsCreatedInput = {
@@ -1261,6 +1419,7 @@ export type UserUncheckedUpdateWithoutEventsCreatedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1269,6 +1428,7 @@ export type UserUncheckedUpdateWithoutEventsCreatedInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -1281,6 +1441,9 @@ export type UserUncheckedUpdateWithoutEventsCreatedInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutListingsInput = {
@@ -1290,6 +1453,7 @@ export type UserCreateWithoutListingsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1297,6 +1461,7 @@ export type UserCreateWithoutListingsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1310,6 +1475,9 @@ export type UserCreateWithoutListingsInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutListingsInput = {
@@ -1319,6 +1487,7 @@ export type UserUncheckedCreateWithoutListingsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1327,6 +1496,7 @@ export type UserUncheckedCreateWithoutListingsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   offers?: Prisma.OfferUncheckedCreateNestedManyWithoutBuyerInput
@@ -1339,6 +1509,9 @@ export type UserUncheckedCreateWithoutListingsInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutListingsInput = {
@@ -1364,6 +1537,7 @@ export type UserUpdateWithoutListingsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1371,6 +1545,7 @@ export type UserUpdateWithoutListingsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -1384,6 +1559,9 @@ export type UserUpdateWithoutListingsInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutListingsInput = {
@@ -1393,6 +1571,7 @@ export type UserUncheckedUpdateWithoutListingsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1401,6 +1580,7 @@ export type UserUncheckedUpdateWithoutListingsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   offers?: Prisma.OfferUncheckedUpdateManyWithoutBuyerNestedInput
@@ -1413,6 +1593,9 @@ export type UserUncheckedUpdateWithoutListingsInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOffersInput = {
@@ -1422,6 +1605,7 @@ export type UserCreateWithoutOffersInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1429,6 +1613,7 @@ export type UserCreateWithoutOffersInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1442,6 +1627,9 @@ export type UserCreateWithoutOffersInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOffersInput = {
@@ -1451,6 +1639,7 @@ export type UserUncheckedCreateWithoutOffersInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1459,6 +1648,7 @@ export type UserUncheckedCreateWithoutOffersInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1471,6 +1661,9 @@ export type UserUncheckedCreateWithoutOffersInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOffersInput = {
@@ -1496,6 +1689,7 @@ export type UserUpdateWithoutOffersInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1503,6 +1697,7 @@ export type UserUpdateWithoutOffersInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -1516,6 +1711,9 @@ export type UserUpdateWithoutOffersInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOffersInput = {
@@ -1525,6 +1723,7 @@ export type UserUncheckedUpdateWithoutOffersInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1533,6 +1732,7 @@ export type UserUncheckedUpdateWithoutOffersInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -1545,6 +1745,9 @@ export type UserUncheckedUpdateWithoutOffersInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPurchasesInput = {
@@ -1554,6 +1757,7 @@ export type UserCreateWithoutPurchasesInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1561,6 +1765,7 @@ export type UserCreateWithoutPurchasesInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1574,6 +1779,9 @@ export type UserCreateWithoutPurchasesInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPurchasesInput = {
@@ -1583,6 +1791,7 @@ export type UserUncheckedCreateWithoutPurchasesInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1591,6 +1800,7 @@ export type UserUncheckedCreateWithoutPurchasesInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1603,6 +1813,9 @@ export type UserUncheckedCreateWithoutPurchasesInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPurchasesInput = {
@@ -1617,6 +1830,7 @@ export type UserCreateWithoutSalesInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1624,6 +1838,7 @@ export type UserCreateWithoutSalesInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1637,6 +1852,9 @@ export type UserCreateWithoutSalesInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSalesInput = {
@@ -1646,6 +1864,7 @@ export type UserUncheckedCreateWithoutSalesInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1654,6 +1873,7 @@ export type UserUncheckedCreateWithoutSalesInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1666,6 +1886,9 @@ export type UserUncheckedCreateWithoutSalesInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSalesInput = {
@@ -1691,6 +1914,7 @@ export type UserUpdateWithoutPurchasesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1698,6 +1922,7 @@ export type UserUpdateWithoutPurchasesInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -1711,6 +1936,9 @@ export type UserUpdateWithoutPurchasesInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchasesInput = {
@@ -1720,6 +1948,7 @@ export type UserUncheckedUpdateWithoutPurchasesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1728,6 +1957,7 @@ export type UserUncheckedUpdateWithoutPurchasesInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -1740,6 +1970,9 @@ export type UserUncheckedUpdateWithoutPurchasesInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutSalesInput = {
@@ -1760,6 +1993,7 @@ export type UserUpdateWithoutSalesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1767,6 +2001,7 @@ export type UserUpdateWithoutSalesInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -1780,6 +2015,9 @@ export type UserUpdateWithoutSalesInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesInput = {
@@ -1789,6 +2027,7 @@ export type UserUncheckedUpdateWithoutSalesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1797,6 +2036,7 @@ export type UserUncheckedUpdateWithoutSalesInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -1809,6 +2049,161 @@ export type UserUncheckedUpdateWithoutSalesInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutOrderMessagesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  document?: string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  role?: string
+  verified?: boolean
+  balanceCents?: number
+  pixKey?: string | null
+  referralCode: string
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  listings?: Prisma.ListingCreateNestedManyWithoutSellerInput
+  offers?: Prisma.OfferCreateNestedManyWithoutBuyerInput
+  purchases?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  sales?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  priceAlerts?: Prisma.PriceAlertCreateNestedManyWithoutUserInput
+  interests?: Prisma.InterestCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
+  commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
+  eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutOrderMessagesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  document?: string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  role?: string
+  verified?: boolean
+  balanceCents?: number
+  pixKey?: string | null
+  referralCode: string
+  referredById?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutBuyerInput
+  purchases?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  sales?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  priceAlerts?: Prisma.PriceAlertUncheckedCreateNestedManyWithoutUserInput
+  interests?: Prisma.InterestUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
+  eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutOrderMessagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesInput, Prisma.UserUncheckedCreateWithoutOrderMessagesInput>
+}
+
+export type UserUpsertWithoutOrderMessagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOrderMessagesInput, Prisma.UserUncheckedUpdateWithoutOrderMessagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesInput, Prisma.UserUncheckedCreateWithoutOrderMessagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOrderMessagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOrderMessagesInput, Prisma.UserUncheckedUpdateWithoutOrderMessagesInput>
+}
+
+export type UserUpdateWithoutOrderMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutSellerNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutBuyerNestedInput
+  purchases?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  sales?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  priceAlerts?: Prisma.PriceAlertUpdateManyWithoutUserNestedInput
+  interests?: Prisma.InterestUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
+  commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
+  eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOrderMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutBuyerNestedInput
+  purchases?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  sales?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  priceAlerts?: Prisma.PriceAlertUncheckedUpdateManyWithoutUserNestedInput
+  interests?: Prisma.InterestUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
+  eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDisputesInput = {
@@ -1818,6 +2213,7 @@ export type UserCreateWithoutDisputesInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1825,6 +2221,7 @@ export type UserCreateWithoutDisputesInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1838,6 +2235,9 @@ export type UserCreateWithoutDisputesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDisputesInput = {
@@ -1847,6 +2247,7 @@ export type UserUncheckedCreateWithoutDisputesInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1855,6 +2256,7 @@ export type UserUncheckedCreateWithoutDisputesInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1867,6 +2269,9 @@ export type UserUncheckedCreateWithoutDisputesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDisputesInput = {
@@ -1892,6 +2297,7 @@ export type UserUpdateWithoutDisputesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1899,6 +2305,7 @@ export type UserUpdateWithoutDisputesInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -1912,6 +2319,9 @@ export type UserUpdateWithoutDisputesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDisputesInput = {
@@ -1921,6 +2331,7 @@ export type UserUncheckedUpdateWithoutDisputesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1929,6 +2340,7 @@ export type UserUncheckedUpdateWithoutDisputesInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -1941,6 +2353,9 @@ export type UserUncheckedUpdateWithoutDisputesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -1950,6 +2365,7 @@ export type UserCreateWithoutCommentsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1957,6 +2373,7 @@ export type UserCreateWithoutCommentsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -1970,6 +2387,9 @@ export type UserCreateWithoutCommentsInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -1979,6 +2399,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -1987,6 +2408,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -1999,6 +2421,9 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -2024,6 +2449,7 @@ export type UserUpdateWithoutCommentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2031,6 +2457,7 @@ export type UserUpdateWithoutCommentsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -2044,6 +2471,9 @@ export type UserUpdateWithoutCommentsInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -2053,6 +2483,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2061,6 +2492,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -2073,6 +2505,9 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPriceAlertsInput = {
@@ -2082,6 +2517,7 @@ export type UserCreateWithoutPriceAlertsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2089,6 +2525,7 @@ export type UserCreateWithoutPriceAlertsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -2102,6 +2539,9 @@ export type UserCreateWithoutPriceAlertsInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPriceAlertsInput = {
@@ -2111,6 +2551,7 @@ export type UserUncheckedCreateWithoutPriceAlertsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2119,6 +2560,7 @@ export type UserUncheckedCreateWithoutPriceAlertsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -2131,6 +2573,9 @@ export type UserUncheckedCreateWithoutPriceAlertsInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPriceAlertsInput = {
@@ -2156,6 +2601,7 @@ export type UserUpdateWithoutPriceAlertsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2163,6 +2609,7 @@ export type UserUpdateWithoutPriceAlertsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -2176,6 +2623,9 @@ export type UserUpdateWithoutPriceAlertsInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPriceAlertsInput = {
@@ -2185,6 +2635,7 @@ export type UserUncheckedUpdateWithoutPriceAlertsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2193,6 +2644,7 @@ export type UserUncheckedUpdateWithoutPriceAlertsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -2205,6 +2657,9 @@ export type UserUncheckedUpdateWithoutPriceAlertsInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInterestsInput = {
@@ -2214,6 +2669,7 @@ export type UserCreateWithoutInterestsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2221,6 +2677,7 @@ export type UserCreateWithoutInterestsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -2234,6 +2691,9 @@ export type UserCreateWithoutInterestsInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInterestsInput = {
@@ -2243,6 +2703,7 @@ export type UserUncheckedCreateWithoutInterestsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2251,6 +2712,7 @@ export type UserUncheckedCreateWithoutInterestsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -2263,6 +2725,9 @@ export type UserUncheckedCreateWithoutInterestsInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInterestsInput = {
@@ -2288,6 +2753,7 @@ export type UserUpdateWithoutInterestsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2295,6 +2761,7 @@ export type UserUpdateWithoutInterestsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -2308,6 +2775,9 @@ export type UserUpdateWithoutInterestsInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInterestsInput = {
@@ -2317,6 +2787,7 @@ export type UserUncheckedUpdateWithoutInterestsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2325,6 +2796,7 @@ export type UserUncheckedUpdateWithoutInterestsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -2337,6 +2809,9 @@ export type UserUncheckedUpdateWithoutInterestsInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2346,6 +2821,7 @@ export type UserCreateWithoutNotificationsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2353,6 +2829,7 @@ export type UserCreateWithoutNotificationsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -2366,6 +2843,9 @@ export type UserCreateWithoutNotificationsInput = {
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2375,6 +2855,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2383,6 +2864,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -2395,6 +2877,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -2420,6 +2905,7 @@ export type UserUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2427,6 +2913,7 @@ export type UserUpdateWithoutNotificationsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -2440,6 +2927,9 @@ export type UserUpdateWithoutNotificationsInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -2449,6 +2939,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2457,6 +2948,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -2469,6 +2961,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommissionsInput = {
@@ -2478,6 +2973,7 @@ export type UserCreateWithoutCommissionsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2485,6 +2981,7 @@ export type UserCreateWithoutCommissionsInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
   referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
@@ -2498,6 +2995,9 @@ export type UserCreateWithoutCommissionsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
   eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommissionsInput = {
@@ -2507,6 +3007,7 @@ export type UserUncheckedCreateWithoutCommissionsInput = {
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2515,6 +3016,7 @@ export type UserUncheckedCreateWithoutCommissionsInput = {
   pixKey?: string | null
   referralCode: string
   referredById?: string | null
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
   referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
   listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
@@ -2527,6 +3029,9 @@ export type UserUncheckedCreateWithoutCommissionsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
   eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommissionsInput = {
@@ -2552,6 +3057,7 @@ export type UserUpdateWithoutCommissionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2559,6 +3065,7 @@ export type UserUpdateWithoutCommissionsInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
@@ -2572,6 +3079,9 @@ export type UserUpdateWithoutCommissionsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommissionsInput = {
@@ -2581,6 +3091,7 @@ export type UserUncheckedUpdateWithoutCommissionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2589,6 +3100,7 @@ export type UserUncheckedUpdateWithoutCommissionsInput = {
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -2601,15 +3113,19 @@ export type UserUncheckedUpdateWithoutCommissionsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateManyReferredByInput = {
+export type UserCreateWithoutWithdrawalsInput = {
   id?: string
   name: string
   email: string
   passwordHash: string
   phone?: string | null
   document?: string | null
+  googleId?: string | null
   avatarUrl?: string | null
   bio?: string | null
   role?: string
@@ -2617,16 +3133,83 @@ export type UserCreateManyReferredByInput = {
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
+  lastSeenAt?: Date | string | null
   createdAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  listings?: Prisma.ListingCreateNestedManyWithoutSellerInput
+  offers?: Prisma.OfferCreateNestedManyWithoutBuyerInput
+  purchases?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  sales?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  priceAlerts?: Prisma.PriceAlertCreateNestedManyWithoutUserInput
+  interests?: Prisma.InterestCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
+  commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
+  eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
-export type UserUpdateWithoutReferredByInput = {
+export type UserUncheckedCreateWithoutWithdrawalsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  document?: string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  role?: string
+  verified?: boolean
+  balanceCents?: number
+  pixKey?: string | null
+  referralCode: string
+  referredById?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutBuyerInput
+  purchases?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  sales?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  priceAlerts?: Prisma.PriceAlertUncheckedCreateNestedManyWithoutUserInput
+  interests?: Prisma.InterestUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
+  eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWithdrawalsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWithdrawalsInput, Prisma.UserUncheckedCreateWithoutWithdrawalsInput>
+}
+
+export type UserUpsertWithoutWithdrawalsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWithdrawalsInput, Prisma.UserUncheckedUpdateWithoutWithdrawalsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWithdrawalsInput, Prisma.UserUncheckedCreateWithoutWithdrawalsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWithdrawalsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWithdrawalsInput, Prisma.UserUncheckedUpdateWithoutWithdrawalsInput>
+}
+
+export type UserUpdateWithoutWithdrawalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2634,7 +3217,9 @@ export type UserUpdateWithoutReferredByInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
   referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUpdateManyWithoutSellerNestedInput
   offers?: Prisma.OfferUpdateManyWithoutBuyerNestedInput
@@ -2647,15 +3232,18 @@ export type UserUpdateWithoutReferredByInput = {
   disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
-export type UserUncheckedUpdateWithoutReferredByInput = {
+export type UserUncheckedUpdateWithoutWithdrawalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2663,6 +3251,8 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
   listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
@@ -2676,6 +3266,247 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
   eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPasswordResetTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  document?: string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  role?: string
+  verified?: boolean
+  balanceCents?: number
+  pixKey?: string | null
+  referralCode: string
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  referredBy?: Prisma.UserCreateNestedOneWithoutReferralsInput
+  referrals?: Prisma.UserCreateNestedManyWithoutReferredByInput
+  listings?: Prisma.ListingCreateNestedManyWithoutSellerInput
+  offers?: Prisma.OfferCreateNestedManyWithoutBuyerInput
+  purchases?: Prisma.OrderCreateNestedManyWithoutBuyerInput
+  sales?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  priceAlerts?: Prisma.PriceAlertCreateNestedManyWithoutUserInput
+  interests?: Prisma.InterestCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  disputes?: Prisma.DisputeCreateNestedManyWithoutOpenedByInput
+  commissions?: Prisma.CommissionCreateNestedManyWithoutUserInput
+  eventsCreated?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  document?: string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  role?: string
+  verified?: boolean
+  balanceCents?: number
+  pixKey?: string | null
+  referralCode: string
+  referredById?: string | null
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  referrals?: Prisma.UserUncheckedCreateNestedManyWithoutReferredByInput
+  listings?: Prisma.ListingUncheckedCreateNestedManyWithoutSellerInput
+  offers?: Prisma.OfferUncheckedCreateNestedManyWithoutBuyerInput
+  purchases?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerInput
+  sales?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  priceAlerts?: Prisma.PriceAlertUncheckedCreateNestedManyWithoutUserInput
+  interests?: Prisma.InterestUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  disputes?: Prisma.DisputeUncheckedCreateNestedManyWithoutOpenedByInput
+  commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutUserInput
+  eventsCreated?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  orderMessages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+}
+
+export type UserUpsertWithoutPasswordResetTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetTokensInput, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPasswordResetTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetTokensInput, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+}
+
+export type UserUpdateWithoutPasswordResetTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredBy?: Prisma.UserUpdateOneWithoutReferralsNestedInput
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutSellerNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutBuyerNestedInput
+  purchases?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  sales?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  priceAlerts?: Prisma.PriceAlertUpdateManyWithoutUserNestedInput
+  interests?: Prisma.InterestUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
+  commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
+  eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutBuyerNestedInput
+  purchases?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  sales?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  priceAlerts?: Prisma.PriceAlertUncheckedUpdateManyWithoutUserNestedInput
+  interests?: Prisma.InterestUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
+  eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateManyReferredByInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  document?: string | null
+  googleId?: string | null
+  avatarUrl?: string | null
+  bio?: string | null
+  role?: string
+  verified?: boolean
+  balanceCents?: number
+  pixKey?: string | null
+  referralCode: string
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type UserUpdateWithoutReferredByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUpdateManyWithoutReferredByNestedInput
+  listings?: Prisma.ListingUpdateManyWithoutSellerNestedInput
+  offers?: Prisma.OfferUpdateManyWithoutBuyerNestedInput
+  purchases?: Prisma.OrderUpdateManyWithoutBuyerNestedInput
+  sales?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  priceAlerts?: Prisma.PriceAlertUpdateManyWithoutUserNestedInput
+  interests?: Prisma.InterestUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  disputes?: Prisma.DisputeUpdateManyWithoutOpenedByNestedInput
+  commissions?: Prisma.CommissionUpdateManyWithoutUserNestedInput
+  eventsCreated?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReferredByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referrals?: Prisma.UserUncheckedUpdateManyWithoutReferredByNestedInput
+  listings?: Prisma.ListingUncheckedUpdateManyWithoutSellerNestedInput
+  offers?: Prisma.OfferUncheckedUpdateManyWithoutBuyerNestedInput
+  purchases?: Prisma.OrderUncheckedUpdateManyWithoutBuyerNestedInput
+  sales?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  priceAlerts?: Prisma.PriceAlertUncheckedUpdateManyWithoutUserNestedInput
+  interests?: Prisma.InterestUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  disputes?: Prisma.DisputeUncheckedUpdateManyWithoutOpenedByNestedInput
+  commissions?: Prisma.CommissionUncheckedUpdateManyWithoutUserNestedInput
+  eventsCreated?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderMessages?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutReferredByInput = {
@@ -2685,6 +3516,7 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   document?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2692,6 +3524,7 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -2713,6 +3546,9 @@ export type UserCountOutputType = {
   disputes: number
   commissions: number
   eventsCreated: number
+  orderMessages: number
+  withdrawals: number
+  passwordResetTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2728,6 +3564,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   disputes?: boolean | UserCountOutputTypeCountDisputesArgs
   commissions?: boolean | UserCountOutputTypeCountCommissionsArgs
   eventsCreated?: boolean | UserCountOutputTypeCountEventsCreatedArgs
+  orderMessages?: boolean | UserCountOutputTypeCountOrderMessagesArgs
+  withdrawals?: boolean | UserCountOutputTypeCountWithdrawalsArgs
+  passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
 }
 
 /**
@@ -2824,6 +3663,27 @@ export type UserCountOutputTypeCountEventsCreatedArgs<ExtArgs extends runtime.Ty
   where?: Prisma.EventWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOrderMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderMessageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWithdrawalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WithdrawalWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPasswordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PasswordResetTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2832,6 +3692,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   phone?: boolean
   document?: boolean
+  googleId?: boolean
   avatarUrl?: boolean
   bio?: boolean
   role?: boolean
@@ -2840,6 +3701,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   pixKey?: boolean
   referralCode?: boolean
   referredById?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   referrals?: boolean | Prisma.User$referralsArgs<ExtArgs>
@@ -2854,6 +3716,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   disputes?: boolean | Prisma.User$disputesArgs<ExtArgs>
   commissions?: boolean | Prisma.User$commissionsArgs<ExtArgs>
   eventsCreated?: boolean | Prisma.User$eventsCreatedArgs<ExtArgs>
+  orderMessages?: boolean | Prisma.User$orderMessagesArgs<ExtArgs>
+  withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
+  passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2864,6 +3729,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   phone?: boolean
   document?: boolean
+  googleId?: boolean
   avatarUrl?: boolean
   bio?: boolean
   role?: boolean
@@ -2872,6 +3738,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   pixKey?: boolean
   referralCode?: boolean
   referredById?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -2883,6 +3750,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   phone?: boolean
   document?: boolean
+  googleId?: boolean
   avatarUrl?: boolean
   bio?: boolean
   role?: boolean
@@ -2891,6 +3759,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   pixKey?: boolean
   referralCode?: boolean
   referredById?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -2902,6 +3771,7 @@ export type UserSelectScalar = {
   passwordHash?: boolean
   phone?: boolean
   document?: boolean
+  googleId?: boolean
   avatarUrl?: boolean
   bio?: boolean
   role?: boolean
@@ -2910,10 +3780,11 @@ export type UserSelectScalar = {
   pixKey?: boolean
   referralCode?: boolean
   referredById?: boolean
+  lastSeenAt?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "document" | "avatarUrl" | "bio" | "role" | "verified" | "balanceCents" | "pixKey" | "referralCode" | "referredById" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "document" | "googleId" | "avatarUrl" | "bio" | "role" | "verified" | "balanceCents" | "pixKey" | "referralCode" | "referredById" | "lastSeenAt" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   referrals?: boolean | Prisma.User$referralsArgs<ExtArgs>
@@ -2928,6 +3799,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   disputes?: boolean | Prisma.User$disputesArgs<ExtArgs>
   commissions?: boolean | Prisma.User$commissionsArgs<ExtArgs>
   eventsCreated?: boolean | Prisma.User$eventsCreatedArgs<ExtArgs>
+  orderMessages?: boolean | Prisma.User$orderMessagesArgs<ExtArgs>
+  withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
+  passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2953,6 +3827,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     disputes: Prisma.$DisputePayload<ExtArgs>[]
     commissions: Prisma.$CommissionPayload<ExtArgs>[]
     eventsCreated: Prisma.$EventPayload<ExtArgs>[]
+    orderMessages: Prisma.$OrderMessagePayload<ExtArgs>[]
+    withdrawals: Prisma.$WithdrawalPayload<ExtArgs>[]
+    passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2961,6 +3838,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordHash: string
     phone: string | null
     document: string | null
+    googleId: string | null
     avatarUrl: string | null
     bio: string | null
     role: string
@@ -2969,6 +3847,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     pixKey: string | null
     referralCode: string
     referredById: string | null
+    lastSeenAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -3377,6 +4256,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   disputes<T extends Prisma.User$disputesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$disputesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DisputePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   commissions<T extends Prisma.User$commissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   eventsCreated<T extends Prisma.User$eventsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$eventsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orderMessages<T extends Prisma.User$orderMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orderMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  withdrawals<T extends Prisma.User$withdrawalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$withdrawalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WithdrawalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3412,6 +4294,7 @@ export interface UserFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly document: Prisma.FieldRef<"User", 'String'>
+  readonly googleId: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly bio: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'String'>
@@ -3420,6 +4303,7 @@ export interface UserFieldRefs {
   readonly pixKey: Prisma.FieldRef<"User", 'String'>
   readonly referralCode: Prisma.FieldRef<"User", 'String'>
   readonly referredById: Prisma.FieldRef<"User", 'String'>
+  readonly lastSeenAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
@@ -4124,6 +5008,78 @@ export type User$eventsCreatedArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.EventScalarFieldEnum | Prisma.EventScalarFieldEnum[]
+}
+
+/**
+ * User.orderMessages
+ */
+export type User$orderMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderMessage
+   */
+  select?: Prisma.OrderMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderMessage
+   */
+  omit?: Prisma.OrderMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderMessageInclude<ExtArgs> | null
+  where?: Prisma.OrderMessageWhereInput
+  orderBy?: Prisma.OrderMessageOrderByWithRelationInput | Prisma.OrderMessageOrderByWithRelationInput[]
+  cursor?: Prisma.OrderMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderMessageScalarFieldEnum | Prisma.OrderMessageScalarFieldEnum[]
+}
+
+/**
+ * User.withdrawals
+ */
+export type User$withdrawalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Withdrawal
+   */
+  select?: Prisma.WithdrawalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Withdrawal
+   */
+  omit?: Prisma.WithdrawalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WithdrawalInclude<ExtArgs> | null
+  where?: Prisma.WithdrawalWhereInput
+  orderBy?: Prisma.WithdrawalOrderByWithRelationInput | Prisma.WithdrawalOrderByWithRelationInput[]
+  cursor?: Prisma.WithdrawalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WithdrawalScalarFieldEnum | Prisma.WithdrawalScalarFieldEnum[]
+}
+
+/**
+ * User.passwordResetTokens
+ */
+export type User$passwordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PasswordResetToken
+   */
+  select?: Prisma.PasswordResetTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PasswordResetToken
+   */
+  omit?: Prisma.PasswordResetTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PasswordResetTokenInclude<ExtArgs> | null
+  where?: Prisma.PasswordResetTokenWhereInput
+  orderBy?: Prisma.PasswordResetTokenOrderByWithRelationInput | Prisma.PasswordResetTokenOrderByWithRelationInput[]
+  cursor?: Prisma.PasswordResetTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PasswordResetTokenScalarFieldEnum | Prisma.PasswordResetTokenScalarFieldEnum[]
 }
 
 /**

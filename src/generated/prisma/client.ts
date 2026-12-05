@@ -77,6 +77,11 @@ export type Order = Prisma.OrderModel
  */
 export type OrderEvent = Prisma.OrderEventModel
 /**
+ * Model OrderMessage
+ * 
+ */
+export type OrderMessage = Prisma.OrderMessageModel
+/**
  * Model Dispute
  * 
  */
@@ -106,6 +111,16 @@ export type Notification = Prisma.NotificationModel
  * 
  */
 export type Commission = Prisma.CommissionModel
+/**
+ * Model Withdrawal
+ * 
+ */
+export type Withdrawal = Prisma.WithdrawalModel
+/**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
  * Model Partner
  * 

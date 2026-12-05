@@ -57,9 +57,11 @@ export async function Header() {
                 aria-label={`Notificações${unreadCount ? ` (${unreadCount} não lidas)` : ""}`}
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-fg-muted transition hover:bg-surface-hover hover:text-fg"
               >
-                <Bell className="h-[18px] w-[18px]" />
+                <Bell
+                  className={`h-[18px] w-[18px] ${unreadCount > 0 ? "animate-bell-ring text-fg" : ""}`}
+                />
                 {unreadCount > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--danger)] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--danger)] px-1 text-[10px] font-bold text-white shadow-sm">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}

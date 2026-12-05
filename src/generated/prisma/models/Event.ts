@@ -30,6 +30,7 @@ export type EventMinAggregateOutputType = {
   title: string | null
   description: string | null
   date: Date | null
+  extraDates: string | null
   doorsAt: Date | null
   category: string | null
   imageUrl: string | null
@@ -48,6 +49,7 @@ export type EventMaxAggregateOutputType = {
   title: string | null
   description: string | null
   date: Date | null
+  extraDates: string | null
   doorsAt: Date | null
   category: string | null
   imageUrl: string | null
@@ -66,6 +68,7 @@ export type EventCountAggregateOutputType = {
   title: number
   description: number
   date: number
+  extraDates: number
   doorsAt: number
   category: number
   imageUrl: number
@@ -86,6 +89,7 @@ export type EventMinAggregateInputType = {
   title?: true
   description?: true
   date?: true
+  extraDates?: true
   doorsAt?: true
   category?: true
   imageUrl?: true
@@ -104,6 +108,7 @@ export type EventMaxAggregateInputType = {
   title?: true
   description?: true
   date?: true
+  extraDates?: true
   doorsAt?: true
   category?: true
   imageUrl?: true
@@ -122,6 +127,7 @@ export type EventCountAggregateInputType = {
   title?: true
   description?: true
   date?: true
+  extraDates?: true
   doorsAt?: true
   category?: true
   imageUrl?: true
@@ -213,6 +219,7 @@ export type EventGroupByOutputType = {
   title: string
   description: string | null
   date: Date
+  extraDates: string | null
   doorsAt: Date | null
   category: string
   imageUrl: string | null
@@ -252,6 +259,7 @@ export type EventWhereInput = {
   title?: Prisma.StringFilter<"Event"> | string
   description?: Prisma.StringNullableFilter<"Event"> | string | null
   date?: Prisma.DateTimeFilter<"Event"> | Date | string
+  extraDates?: Prisma.StringNullableFilter<"Event"> | string | null
   doorsAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   category?: Prisma.StringFilter<"Event"> | string
   imageUrl?: Prisma.StringNullableFilter<"Event"> | string | null
@@ -277,6 +285,7 @@ export type EventOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
+  extraDates?: Prisma.SortOrderInput | Prisma.SortOrder
   doorsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -305,6 +314,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Event"> | string
   description?: Prisma.StringNullableFilter<"Event"> | string | null
   date?: Prisma.DateTimeFilter<"Event"> | Date | string
+  extraDates?: Prisma.StringNullableFilter<"Event"> | string | null
   doorsAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   category?: Prisma.StringFilter<"Event"> | string
   imageUrl?: Prisma.StringNullableFilter<"Event"> | string | null
@@ -330,6 +340,7 @@ export type EventOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
+  extraDates?: Prisma.SortOrderInput | Prisma.SortOrder
   doorsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -354,6 +365,7 @@ export type EventScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Event"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   date?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
+  extraDates?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   doorsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   category?: Prisma.StringWithAggregatesFilter<"Event"> | string
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
@@ -372,6 +384,7 @@ export type EventCreateInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -395,6 +408,7 @@ export type EventUncheckedCreateInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -418,6 +432,7 @@ export type EventUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -441,6 +456,7 @@ export type EventUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -464,6 +480,7 @@ export type EventCreateManyInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -482,6 +499,7 @@ export type EventUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -498,6 +516,7 @@ export type EventUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -526,6 +545,7 @@ export type EventCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  extraDates?: Prisma.SortOrder
   doorsAt?: Prisma.SortOrder
   category?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
@@ -544,6 +564,7 @@ export type EventMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  extraDates?: Prisma.SortOrder
   doorsAt?: Prisma.SortOrder
   category?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
@@ -562,6 +583,7 @@ export type EventMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  extraDates?: Prisma.SortOrder
   doorsAt?: Prisma.SortOrder
   category?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
@@ -663,10 +685,6 @@ export type EventUncheckedUpdateManyWithoutVenueNestedInput = {
   deleteMany?: Prisma.EventScalarWhereInput | Prisma.EventScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type EventCreateNestedOneWithoutListingsInput = {
   create?: Prisma.XOR<Prisma.EventCreateWithoutListingsInput, Prisma.EventUncheckedCreateWithoutListingsInput>
   connectOrCreate?: Prisma.EventCreateOrConnectWithoutListingsInput
@@ -743,6 +761,7 @@ export type EventCreateWithoutCreatedByInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -765,6 +784,7 @@ export type EventUncheckedCreateWithoutCreatedByInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -815,6 +835,7 @@ export type EventScalarWhereInput = {
   title?: Prisma.StringFilter<"Event"> | string
   description?: Prisma.StringNullableFilter<"Event"> | string | null
   date?: Prisma.DateTimeFilter<"Event"> | Date | string
+  extraDates?: Prisma.StringNullableFilter<"Event"> | string | null
   doorsAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   category?: Prisma.StringFilter<"Event"> | string
   imageUrl?: Prisma.StringNullableFilter<"Event"> | string | null
@@ -833,6 +854,7 @@ export type EventCreateWithoutVenueInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -855,6 +877,7 @@ export type EventUncheckedCreateWithoutVenueInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -902,6 +925,7 @@ export type EventCreateWithoutListingsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -924,6 +948,7 @@ export type EventUncheckedCreateWithoutListingsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -962,6 +987,7 @@ export type EventUpdateWithoutListingsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -984,6 +1010,7 @@ export type EventUncheckedUpdateWithoutListingsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1006,6 +1033,7 @@ export type EventCreateWithoutOrdersInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1028,6 +1056,7 @@ export type EventUncheckedCreateWithoutOrdersInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1066,6 +1095,7 @@ export type EventUpdateWithoutOrdersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1088,6 +1118,7 @@ export type EventUncheckedUpdateWithoutOrdersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1110,6 +1141,7 @@ export type EventCreateWithoutCommentsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1132,6 +1164,7 @@ export type EventUncheckedCreateWithoutCommentsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1170,6 +1203,7 @@ export type EventUpdateWithoutCommentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1192,6 +1226,7 @@ export type EventUncheckedUpdateWithoutCommentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1214,6 +1249,7 @@ export type EventCreateWithoutPriceAlertsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1236,6 +1272,7 @@ export type EventUncheckedCreateWithoutPriceAlertsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1274,6 +1311,7 @@ export type EventUpdateWithoutPriceAlertsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1296,6 +1334,7 @@ export type EventUncheckedUpdateWithoutPriceAlertsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1318,6 +1357,7 @@ export type EventCreateWithoutInterestsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1340,6 +1380,7 @@ export type EventUncheckedCreateWithoutInterestsInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1378,6 +1419,7 @@ export type EventUpdateWithoutInterestsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1400,6 +1442,7 @@ export type EventUncheckedUpdateWithoutInterestsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1422,6 +1465,7 @@ export type EventCreateManyCreatedByInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1439,6 +1483,7 @@ export type EventUpdateWithoutCreatedByInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1461,6 +1506,7 @@ export type EventUncheckedUpdateWithoutCreatedByInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1483,6 +1529,7 @@ export type EventUncheckedUpdateManyWithoutCreatedByInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1500,6 +1547,7 @@ export type EventCreateManyVenueInput = {
   title: string
   description?: string | null
   date: Date | string
+  extraDates?: string | null
   doorsAt?: Date | string | null
   category?: string
   imageUrl?: string | null
@@ -1517,6 +1565,7 @@ export type EventUpdateWithoutVenueInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1539,6 +1588,7 @@ export type EventUncheckedUpdateWithoutVenueInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1561,6 +1611,7 @@ export type EventUncheckedUpdateManyWithoutVenueInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doorsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1645,6 +1696,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   title?: boolean
   description?: boolean
   date?: boolean
+  extraDates?: boolean
   doorsAt?: boolean
   category?: boolean
   imageUrl?: boolean
@@ -1671,6 +1723,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   description?: boolean
   date?: boolean
+  extraDates?: boolean
   doorsAt?: boolean
   category?: boolean
   imageUrl?: boolean
@@ -1691,6 +1744,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   description?: boolean
   date?: boolean
+  extraDates?: boolean
   doorsAt?: boolean
   category?: boolean
   imageUrl?: boolean
@@ -1711,6 +1765,7 @@ export type EventSelectScalar = {
   title?: boolean
   description?: boolean
   date?: boolean
+  extraDates?: boolean
   doorsAt?: boolean
   category?: boolean
   imageUrl?: boolean
@@ -1723,7 +1778,7 @@ export type EventSelectScalar = {
   createdAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "description" | "date" | "doorsAt" | "category" | "imageUrl" | "city" | "state" | "venueId" | "boxOffice" | "status" | "createdById" | "createdAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "description" | "date" | "extraDates" | "doorsAt" | "category" | "imageUrl" | "city" | "state" | "venueId" | "boxOffice" | "status" | "createdById" | "createdAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   venue?: boolean | Prisma.Event$venueArgs<ExtArgs>
   createdBy?: boolean | Prisma.Event$createdByArgs<ExtArgs>
@@ -1760,6 +1815,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     title: string
     description: string | null
     date: Date
+    extraDates: string | null
     doorsAt: Date | null
     category: string
     imageUrl: string | null
@@ -2205,6 +2261,7 @@ export interface EventFieldRefs {
   readonly title: Prisma.FieldRef<"Event", 'String'>
   readonly description: Prisma.FieldRef<"Event", 'String'>
   readonly date: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly extraDates: Prisma.FieldRef<"Event", 'String'>
   readonly doorsAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly category: Prisma.FieldRef<"Event", 'String'>
   readonly imageUrl: Prisma.FieldRef<"Event", 'String'>

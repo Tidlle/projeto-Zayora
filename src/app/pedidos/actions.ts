@@ -8,8 +8,17 @@ import { getCurrentUser } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
 import { ai } from "@/lib/ai";
 import { formatBRL } from "@/lib/format";
-import { calcOrderAmounts, type OrderStatus } from "@/lib/domain";
+import { saveUpload } from "@/lib/uploads";
+import { payments } from "@/lib/payments";
 import {
+  calcOrderAmounts,
+  calcPaymentFeeCents,
+  checkoutReservationExpiresAt,
+  isSafeFileUrl,
+  type OrderStatus,
+} from "@/lib/domain";
+import {
+  confirmOrderPayment,
   generateOrderCode,
   logOrderEvent,
   refundBuyer,
@@ -60,31 +69,64 @@ export async function startPurchase(formData: FormData) {
     redirect(`/eventos/${slug}?erro=proprio-anuncio`);
   }
 
-  const quantity = Math.min(
-    listing.quantity,
-    Math.max(1, Number(formData.get("quantity") ?? 1) || 1),
-  );
+  const requestedQty = Math.max(1, Number(formData.get("quantity") ?? 1) || 1);
+  const quantity = listing.sellTogether
+    ? listing.quantity
+    : Math.min(listing.quantity, requestedQty);
 
   const amounts = calcOrderAmounts(listing.priceCents, quantity);
+  const now = new Date();
+  const reservedUntil = checkoutReservationExpiresAt(now);
 
-  const order = await prisma.order.create({
-    data: {
-      code: generateOrderCode(),
-      listingId: listing.id,
-      eventId: listing.eventId,
-      buyerId: user.id,
-      sellerId: listing.sellerId,
-      quantity,
-      unitPriceCents: listing.priceCents,
-      ...amounts,
-      status: "AGUARDANDO_PAGAMENTO",
-    },
+  // Reserva atômica: evita que dois compradores paguem pelo mesmo ingresso.
+  const order = await prisma.$transaction(async (tx) => {
+    const reserved = await tx.listing.updateMany({
+      where: {
+        id: listing.id,
+        status: "APPROVED",
+        quantity: { gte: quantity },
+      },
+      data: { quantity: { decrement: quantity } },
+    });
+
+    if (reserved.count === 0) return null;
+
+    const updatedListing = await tx.listing.findUnique({
+      where: { id: listing.id },
+      select: { quantity: true },
+    });
+
+    if (updatedListing && updatedListing.quantity === 0) {
+      await tx.listing.update({
+        where: { id: listing.id },
+        data: { status: "SOLD" },
+      });
+    }
+
+    return tx.order.create({
+      data: {
+        code: generateOrderCode(),
+        listingId: listing.id,
+        eventId: listing.eventId,
+        buyerId: user.id,
+        sellerId: listing.sellerId,
+        quantity,
+        unitPriceCents: listing.priceCents,
+        ...amounts,
+        status: "AGUARDANDO_PAGAMENTO",
+        reservedUntil,
+      },
+    });
   });
+
+  if (!order) {
+    redirect(`/eventos/${slug}?erro=indisponivel`);
+  }
 
   await logOrderEvent(
     order.id,
     "CRIADO",
-    `Pedido aberto para ${quantity} ingresso(s) de ${listing.event.title}.`,
+    `Pedido aberto para ${quantity} ingresso(s) de ${listing.event.title}. Estoque reservado por 15 minutos.`,
   );
 
   // O interesse de compra alimenta o gráfico de tendências do evento.
@@ -100,58 +142,112 @@ export async function payOrder(
   formData: FormData,
 ): Promise<ActionState> {
   const orderId = String(formData.get("orderId"));
-  const method = String(formData.get("method") ?? "PIX");
+  const method = formData.get("method") === "CARTAO" ? "CARTAO" : "PIX";
   const loaded = await loadOrderFor(orderId, "buyer");
   if ("error" in loaded) return loaded;
 
-  const { order } = loaded;
+  const { order, user } = loaded;
   if (order.status !== "AGUARDANDO_PAGAMENTO") {
     return { error: "Este pedido não está aguardando pagamento." };
   }
 
-  const listing = await prisma.listing.findUnique({
-    where: { id: order.listingId },
-  });
-  if (!listing || listing.quantity < order.quantity) {
-    return { error: "O vendedor não tem mais essa quantidade disponível." };
+  const now = new Date();
+  if (order.reservedUntil && order.reservedUntil < now) {
+    await prisma.$transaction(async (tx) => {
+      const expired = await tx.order.updateMany({
+        where: { id: order.id, status: "AGUARDANDO_PAGAMENTO" },
+        data: { status: "CANCELADO", cancelledAt: now },
+      });
+      if (expired.count === 0) return;
+      await tx.listing.update({
+        where: { id: order.listingId },
+        data: {
+          quantity: { increment: order.quantity },
+          ...(order.listing.status === "SOLD" ? { status: "APPROVED" } : {}),
+        },
+      });
+    });
+    await logOrderEvent(
+      order.id,
+      "CANCELADO",
+      "A reserva de 15 minutos venceu antes do pagamento.",
+    );
+    revalidatePath(`/pedidos/${order.code}`);
+    return {
+      error:
+        "O tempo de reserva expirou. Volte ao evento e inicie uma nova compra.",
+    };
   }
 
-  const remaining = listing.quantity - order.quantity;
+  const paymentFeeCents = calcPaymentFeeCents(order.subtotalCents, method);
+  const amounts = calcOrderAmounts(
+    order.unitPriceCents,
+    order.quantity,
+    paymentFeeCents,
+    order.listing.absorbsBuyerFee,
+  );
+  const totalCents = amounts.totalCents;
 
-  await prisma.$transaction([
-    prisma.order.update({
-      where: { id: order.id },
-      data: {
-        status: "EM_CUSTODIA" satisfies OrderStatus,
-        paymentMethod: method,
-        paidAt: new Date(),
-      },
-    }),
-    prisma.listing.update({
-      where: { id: listing.id },
-      data: {
-        quantity: remaining,
-        status: remaining === 0 ? "SOLD" : "APPROVED",
-      },
-    }),
-  ]);
+  const charge = await payments().createCharge({
+    orderCode: order.code,
+    description: `Ingresso(s) ${order.event.title} (${order.code})`,
+    totalCents,
+    method,
+    buyer: {
+      name: user.name,
+      email: user.email,
+      document: user.document,
+      phone: user.phone,
+    },
+  });
+
+  if (!charge.ok) return { error: charge.error };
+
+  if (charge.status === "CONFIRMED") {
+    const confirmed = await confirmOrderPayment({
+      orderId: order.id,
+      method,
+      provider: charge.provider,
+      externalPaymentId: charge.externalPaymentId,
+      paymentFeeCents,
+      totalCents,
+    });
+    if (!confirmed.ok) return { error: confirmed.error };
+
+    revalidatePath(`/pedidos/${order.code}`);
+    return { success: "Pagamento confirmado. O valor está em custódia." };
+  }
+
+  // Cobrança real gerada no Asaas aguardando pagamento/webhook (30 min de janela).
+  await prisma.order.update({
+    where: { id: order.id },
+    data: {
+      paymentMethod: method,
+      paymentProvider: charge.provider,
+      externalPaymentId: charge.externalPaymentId,
+      paymentFeeCents,
+      totalCents,
+      sellerPayoutCents: amounts.sellerPayoutCents,
+      pixQrCode: charge.pixQrCode ?? null,
+      pixCopyPaste: charge.pixCopyPaste ?? null,
+      paymentUrl: charge.paymentUrl ?? null,
+      reservedUntil: new Date(now.getTime() + 30 * 60 * 1000),
+    },
+  });
 
   await logOrderEvent(
     order.id,
-    "PAGO",
-    `Pagamento de ${formatBRL(order.totalCents)} confirmado via ${method}. Valor retido em custódia.`,
+    "COBRANCA_GERADA",
+    `Cobrança de ${formatBRL(totalCents)} gerada via Asaas (${method}). Aguardando confirmação.`,
   );
 
-  await notify({
-    userId: order.sellerId,
-    type: "ORDER_PAID",
-    title: "Ingresso vendido — envie agora",
-    body: `O comprador pagou ${formatBRL(order.totalCents)}. Envie o ingresso pela plataforma para liberar seu pagamento.`,
-    link: `/pedidos/${order.code}`,
-  });
-
   revalidatePath(`/pedidos/${order.code}`);
-  return { success: "Pagamento confirmado. O valor está em custódia." };
+  return {
+    success:
+      method === "PIX"
+        ? "QR Code Pix gerado! Pague no app do seu banco — a página atualiza automaticamente."
+        : "Cobrança gerada! Conclua o pagamento na fatura segura do Asaas.",
+  };
 }
 
 export async function markDelivered(
@@ -176,13 +272,29 @@ export async function markDelivered(
     .safeParse(formData.get("note"));
   if (!note.success) return { error: note.error.issues[0].message };
 
+  let deliveryFileUrl: string | null = null;
+  const uploadedFile = formData.get("file");
+  if (uploadedFile instanceof File && uploadedFile.size > 0) {
+    const upload = await saveUpload(uploadedFile, "ingressos");
+    if (!upload.ok) return { error: upload.error };
+    deliveryFileUrl = upload.url;
+  } else {
+    const rawUrl = String(formData.get("fileUrl") ?? "").trim();
+    if (rawUrl) {
+      if (!isSafeFileUrl(rawUrl)) {
+        return { error: "Informe um link HTTPS válido para o ingresso." };
+      }
+      deliveryFileUrl = rawUrl;
+    }
+  }
+
   await prisma.order.update({
     where: { id: order.id },
     data: {
       status: "ENTREGUE" satisfies OrderStatus,
       deliveredAt: new Date(),
       deliveryNote: note.data,
-      deliveryFileUrl: String(formData.get("fileUrl") ?? "").trim() || null,
+      deliveryFileUrl,
     },
   });
 
@@ -236,25 +348,46 @@ export async function cancelOrder(
   const loaded = await loadOrderFor(orderId, "any");
   if ("error" in loaded) return loaded;
 
-  const { order, isBuyer } = loaded;
+  const { order, isBuyer, user } = loaded;
   const who = isBuyer ? "comprador" : "vendedor";
 
   if (order.status === "AGUARDANDO_PAGAMENTO") {
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "CANCELADO", cancelledAt: new Date() },
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.order.updateMany({
+        where: { id: order.id, status: "AGUARDANDO_PAGAMENTO" },
+        data: { status: "CANCELADO", cancelledAt: new Date() },
+      });
+      if (updated.count === 0) return;
+
+      if (order.reservedUntil) {
+        await tx.listing.update({
+          where: { id: order.listingId },
+          data: {
+            quantity: { increment: order.quantity },
+            ...(order.listing.status === "SOLD" ? { status: "APPROVED" } : {}),
+          },
+        });
+      }
     });
+
     await logOrderEvent(
       order.id,
       "CANCELADO",
       `Pedido cancelado pelo ${who} antes do pagamento.`,
     );
   } else if (order.status === "EM_CUSTODIA") {
+    if (!isBuyer && user.role !== "ADMIN") {
+      return {
+        error:
+          "Após o pagamento, o vendedor não pode cancelar unilateralmente. Se houver impedimento, abra uma disputa.",
+      };
+    }
+
     await refundBuyer(order, {
       timelineType: "REEMBOLSADO",
       timelineMessage: `Pedido cancelado pelo ${who}. Valor devolvido ao comprador.`,
       buyerNotice: `O pedido ${order.code} foi cancelado e o valor devolvido a você.`,
-      sellerNotice: `O pedido ${order.code} foi cancelado e o valor devolvido ao comprador.`,
+      sellerNotice: `O pedido ${order.code} foi cancelado pelo comprador e o valor devolvido.`,
     });
   } else {
     return {
@@ -265,6 +398,59 @@ export async function cancelOrder(
 
   revalidatePath(`/pedidos/${order.code}`);
   return { success: "Pedido cancelado." };
+}
+
+export async function sendOrderMessage(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const orderId = String(formData.get("orderId"));
+  const loaded = await loadOrderFor(orderId, "any");
+  if ("error" in loaded) return loaded;
+
+  const { order, user, isBuyer } = loaded;
+  if (["CANCELADO", "REEMBOLSADO"].includes(order.status)) {
+    return { error: "Não é possível enviar mensagens em um pedido encerrado." };
+  }
+
+  const parsed = z
+    .string()
+    .trim()
+    .min(1, "Escreva uma mensagem.")
+    .max(1500, "A mensagem pode ter no máximo 1500 caracteres.")
+    .safeParse(formData.get("body"));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  let attachmentUrl: string | null = null;
+  const attachment = formData.get("attachment");
+  if (attachment instanceof File && attachment.size > 0) {
+    const upload = await saveUpload(attachment, "ingressos");
+    if (!upload.ok) return { error: upload.error };
+    attachmentUrl = upload.url;
+  }
+
+  await prisma.orderMessage.create({
+    data: {
+      orderId: order.id,
+      senderId: user.id,
+      body: parsed.data,
+      attachmentUrl,
+    },
+  });
+
+  const recipientId = isBuyer ? order.sellerId : order.buyerId;
+  if (recipientId !== user.id) {
+    await notify({
+      userId: recipientId,
+      type: "ORDER_MESSAGE",
+      title: `Nova mensagem no pedido ${order.code}`,
+      body: parsed.data.slice(0, 120),
+      link: `/pedidos/${order.code}`,
+    });
+  }
+
+  revalidatePath(`/pedidos/${order.code}`);
+  return { success: "Mensagem enviada." };
 }
 
 export async function openDispute(

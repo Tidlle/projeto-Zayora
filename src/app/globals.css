@@ -212,6 +212,199 @@
     pointer-events: none;
     z-index: -1;
   }
+
+  /* Fundo Grade Viva: malha geométrica com máscara radial suave */
+  .bg-live-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+    animation: zy-grid-drift 18s linear infinite;
+  }
+
+  /* Card Holofote: luz suave que segue o cursor via --spot-x e --spot-y */
+  .spotlight-card {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--brand) 15%, transparent),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 250ms ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+
+  /* Card Holográfico para ingressos VIP / Camarote */
+  .card-holographic {
+    position: relative;
+    isolation: isolate;
+    background-image: linear-gradient(
+      125deg,
+      color-mix(in srgb, #e8459b 8%, var(--surface)) 0%,
+      var(--surface) 38%,
+      color-mix(in srgb, #3b82f6 9%, var(--surface)) 68%,
+      color-mix(in srgb, #34d399 8%, var(--surface)) 100%
+    );
+  }
+  .card-holographic::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      115deg,
+      #e8459b,
+      #a855f7,
+      #22d3ee,
+      #34d399,
+      #e8459b
+    );
+    background-size: 220% 220%;
+    animation: zy-holo-shift 6s ease infinite;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Esteira infinita (Parceiros / Depoimentos) */
+  .mask-fade-edges {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 8%,
+      #000 92%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 8%,
+      #000 92%,
+      transparent 100%
+    );
+  }
+
+  .animate-marquee {
+    animation: zy-marquee 34s linear infinite;
+  }
+  .animate-marquee-reverse {
+    animation: zy-marquee-reverse 38s linear infinite;
+  }
+  .marquee-group:hover .animate-marquee,
+  .marquee-group:hover .animate-marquee-reverse {
+    animation-play-state: paused;
+  }
+
+  /* Feixe de luz percorrendo a linha do tempo da custódia */
+  .beam-line {
+    position: relative;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .beam-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 45%;
+    background: var(--gradient-brand);
+    border-radius: 999px;
+    animation: zy-beam-drop 3.4s ease-in-out infinite;
+  }
+
+  .animate-bell-ring {
+    transform-origin: top center;
+    animation: zy-bell 3.5s ease-in-out infinite;
+  }
+}
+
+@keyframes zy-grid-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 40px 40px;
+  }
+}
+
+@keyframes zy-holo-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes zy-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes zy-marquee-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes zy-beam-drop {
+  0% {
+    top: -45%;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    top: 105%;
+    opacity: 0.2;
+  }
+}
+
+@keyframes zy-bell {
+  0%,
+  82%,
+  100% {
+    transform: rotate(0deg);
+  }
+  86% {
+    transform: rotate(12deg);
+  }
+  90% {
+    transform: rotate(-10deg);
+  }
+  94% {
+    transform: rotate(7deg);
+  }
+  97% {
+    transform: rotate(-4deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -58,12 +58,15 @@ export const ModelName = {
   Offer: 'Offer',
   Order: 'Order',
   OrderEvent: 'OrderEvent',
+  OrderMessage: 'OrderMessage',
   Dispute: 'Dispute',
   Comment: 'Comment',
   PriceAlert: 'PriceAlert',
   Interest: 'Interest',
   Notification: 'Notification',
   Commission: 'Commission',
+  Withdrawal: 'Withdrawal',
+  PasswordResetToken: 'PasswordResetToken',
   Partner: 'Partner'
 } as const
 
@@ -87,6 +90,7 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   phone: 'phone',
   document: 'document',
+  googleId: 'googleId',
   avatarUrl: 'avatarUrl',
   bio: 'bio',
   role: 'role',
@@ -95,6 +99,7 @@ export const UserScalarFieldEnum = {
   pixKey: 'pixKey',
   referralCode: 'referralCode',
   referredById: 'referredById',
+  lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt'
 } as const
 
@@ -119,6 +124,7 @@ export const EventScalarFieldEnum = {
   title: 'title',
   description: 'description',
   date: 'date',
+  extraDates: 'extraDates',
   doorsAt: 'doorsAt',
   category: 'category',
   imageUrl: 'imageUrl',
@@ -140,10 +146,20 @@ export const ListingScalarFieldEnum = {
   sellerId: 'sellerId',
   quantity: 'quantity',
   priceCents: 'priceCents',
+  previousPriceCents: 'previousPriceCents',
+  originalPriceCents: 'originalPriceCents',
   ticketType: 'ticketType',
   sector: 'sector',
+  eventDates: 'eventDates',
   acceptsOffers: 'acceptsOffers',
+  autoAcceptMinCents: 'autoAcceptMinCents',
+  sellTogether: 'sellTogether',
+  absorbsBuyerFee: 'absorbsBuyerFee',
+  competitorRule: 'competitorRule',
+  minPriceCents: 'minPriceCents',
   deliveryMethod: 'deliveryMethod',
+  physicalState: 'physicalState',
+  physicalCity: 'physicalCity',
   proofUrl: 'proofUrl',
   notes: 'notes',
   status: 'status',
@@ -162,6 +178,7 @@ export const OfferScalarFieldEnum = {
   id: 'id',
   listingId: 'listingId',
   buyerId: 'buyerId',
+  quantity: 'quantity',
   amountCents: 'amountCents',
   message: 'message',
   status: 'status',
@@ -182,10 +199,16 @@ export const OrderScalarFieldEnum = {
   unitPriceCents: 'unitPriceCents',
   subtotalCents: 'subtotalCents',
   feeCents: 'feeCents',
+  paymentFeeCents: 'paymentFeeCents',
   totalCents: 'totalCents',
   sellerPayoutCents: 'sellerPayoutCents',
   status: 'status',
   paymentMethod: 'paymentMethod',
+  paymentProvider: 'paymentProvider',
+  externalPaymentId: 'externalPaymentId',
+  pixQrCode: 'pixQrCode',
+  pixCopyPaste: 'pixCopyPaste',
+  paymentUrl: 'paymentUrl',
   deliveryNote: 'deliveryNote',
   deliveryFileUrl: 'deliveryFileUrl',
   paidAt: 'paidAt',
@@ -193,6 +216,7 @@ export const OrderScalarFieldEnum = {
   confirmedAt: 'confirmedAt',
   releasedAt: 'releasedAt',
   cancelledAt: 'cancelledAt',
+  reservedUntil: 'reservedUntil',
   createdAt: 'createdAt'
 } as const
 
@@ -208,6 +232,18 @@ export const OrderEventScalarFieldEnum = {
 } as const
 
 export type OrderEventScalarFieldEnum = (typeof OrderEventScalarFieldEnum)[keyof typeof OrderEventScalarFieldEnum]
+
+
+export const OrderMessageScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  senderId: 'senderId',
+  body: 'body',
+  attachmentUrl: 'attachmentUrl',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderMessageScalarFieldEnum = (typeof OrderMessageScalarFieldEnum)[keyof typeof OrderMessageScalarFieldEnum]
 
 
 export const DisputeScalarFieldEnum = {
@@ -284,6 +320,33 @@ export const CommissionScalarFieldEnum = {
 } as const
 
 export type CommissionScalarFieldEnum = (typeof CommissionScalarFieldEnum)[keyof typeof CommissionScalarFieldEnum]
+
+
+export const WithdrawalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  amountCents: 'amountCents',
+  pixKey: 'pixKey',
+  status: 'status',
+  externalTransferId: 'externalTransferId',
+  failureReason: 'failureReason',
+  createdAt: 'createdAt',
+  processedAt: 'processedAt'
+} as const
+
+export type WithdrawalScalarFieldEnum = (typeof WithdrawalScalarFieldEnum)[keyof typeof WithdrawalScalarFieldEnum]
+
+
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
 export const PartnerScalarFieldEnum = {

@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { RegisterForm } from "../auth-form";
 
 export const metadata: Metadata = { title: "Criar conta" };
 
 export default async function RegisterPage(props: PageProps<"/cadastro">) {
-  if (await getSession()) redirect("/conta/compras");
+  // Ver o comentário em /entrar: cookie válido + usuário inexistente = loop.
+  if (await getCurrentUser()) redirect("/conta/compras");
 
   const { ref } = await props.searchParams;
   const referral = typeof ref === "string" ? ref.toUpperCase() : undefined;
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+  );
 
   return (
     <>
@@ -19,7 +23,7 @@ export default async function RegisterPage(props: PageProps<"/cadastro">) {
       <p className="mb-6 mt-1 text-sm text-fg-muted">
         Leva menos de um minuto. Sem mensalidade — só 3% por venda concluída.
       </p>
-      <RegisterForm referral={referral} />
+      <RegisterForm referral={referral} googleEnabled={googleEnabled} />
     </>
   );
 }

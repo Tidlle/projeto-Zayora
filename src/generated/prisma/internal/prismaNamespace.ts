@@ -404,12 +404,15 @@ export const ModelName = {
   Offer: 'Offer',
   Order: 'Order',
   OrderEvent: 'OrderEvent',
+  OrderMessage: 'OrderMessage',
   Dispute: 'Dispute',
   Comment: 'Comment',
   PriceAlert: 'PriceAlert',
   Interest: 'Interest',
   Notification: 'Notification',
   Commission: 'Commission',
+  Withdrawal: 'Withdrawal',
+  PasswordResetToken: 'PasswordResetToken',
   Partner: 'Partner'
 } as const
 
@@ -426,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "venue" | "event" | "listing" | "offer" | "order" | "orderEvent" | "dispute" | "comment" | "priceAlert" | "interest" | "notification" | "commission" | "partner"
+    modelProps: "user" | "venue" | "event" | "listing" | "offer" | "order" | "orderEvent" | "orderMessage" | "dispute" | "comment" | "priceAlert" | "interest" | "notification" | "commission" | "withdrawal" | "passwordResetToken" | "partner"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -948,6 +951,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OrderMessage: {
+      payload: Prisma.$OrderMessagePayload<ExtArgs>
+      fields: Prisma.OrderMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrderMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrderMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.OrderMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrderMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        findMany: {
+          args: Prisma.OrderMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>[]
+        }
+        create: {
+          args: Prisma.OrderMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        createMany: {
+          args: Prisma.OrderMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrderMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.OrderMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        update: {
+          args: Prisma.OrderMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.OrderMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrderMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrderMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.OrderMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.OrderMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrderMessage>
+        }
+        groupBy: {
+          args: Prisma.OrderMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrderMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderMessageCountAggregateOutputType> | number
+        }
+      }
+    }
     Dispute: {
       payload: Prisma.$DisputePayload<ExtArgs>
       fields: Prisma.DisputeFieldRefs
@@ -1392,6 +1469,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Withdrawal: {
+      payload: Prisma.$WithdrawalPayload<ExtArgs>
+      fields: Prisma.WithdrawalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WithdrawalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WithdrawalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>
+        }
+        findFirst: {
+          args: Prisma.WithdrawalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WithdrawalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>
+        }
+        findMany: {
+          args: Prisma.WithdrawalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>[]
+        }
+        create: {
+          args: Prisma.WithdrawalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>
+        }
+        createMany: {
+          args: Prisma.WithdrawalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WithdrawalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>[]
+        }
+        delete: {
+          args: Prisma.WithdrawalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>
+        }
+        update: {
+          args: Prisma.WithdrawalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>
+        }
+        deleteMany: {
+          args: Prisma.WithdrawalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WithdrawalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WithdrawalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>[]
+        }
+        upsert: {
+          args: Prisma.WithdrawalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WithdrawalPayload>
+        }
+        aggregate: {
+          args: Prisma.WithdrawalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWithdrawal>
+        }
+        groupBy: {
+          args: Prisma.WithdrawalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WithdrawalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WithdrawalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WithdrawalCountAggregateOutputType> | number
+        }
+      }
+    }
+    PasswordResetToken: {
+      payload: Prisma.$PasswordResetTokenPayload<ExtArgs>
+      fields: Prisma.PasswordResetTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PasswordResetTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PasswordResetTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.PasswordResetTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PasswordResetTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>
+        }
+        findMany: {
+          args: Prisma.PasswordResetTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>[]
+        }
+        create: {
+          args: Prisma.PasswordResetTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>
+        }
+        createMany: {
+          args: Prisma.PasswordResetTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PasswordResetTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.PasswordResetTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>
+        }
+        update: {
+          args: Prisma.PasswordResetTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.PasswordResetTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PasswordResetTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PasswordResetTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.PasswordResetTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.PasswordResetTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePasswordResetToken>
+        }
+        groupBy: {
+          args: Prisma.PasswordResetTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PasswordResetTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PasswordResetTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PasswordResetTokenCountAggregateOutputType> | number
+        }
+      }
+    }
     Partner: {
       payload: Prisma.$PartnerPayload<ExtArgs>
       fields: Prisma.PartnerFieldRefs
@@ -1509,6 +1734,7 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   phone: 'phone',
   document: 'document',
+  googleId: 'googleId',
   avatarUrl: 'avatarUrl',
   bio: 'bio',
   role: 'role',
@@ -1517,6 +1743,7 @@ export const UserScalarFieldEnum = {
   pixKey: 'pixKey',
   referralCode: 'referralCode',
   referredById: 'referredById',
+  lastSeenAt: 'lastSeenAt',
   createdAt: 'createdAt'
 } as const
 
@@ -1541,6 +1768,7 @@ export const EventScalarFieldEnum = {
   title: 'title',
   description: 'description',
   date: 'date',
+  extraDates: 'extraDates',
   doorsAt: 'doorsAt',
   category: 'category',
   imageUrl: 'imageUrl',
@@ -1562,10 +1790,20 @@ export const ListingScalarFieldEnum = {
   sellerId: 'sellerId',
   quantity: 'quantity',
   priceCents: 'priceCents',
+  previousPriceCents: 'previousPriceCents',
+  originalPriceCents: 'originalPriceCents',
   ticketType: 'ticketType',
   sector: 'sector',
+  eventDates: 'eventDates',
   acceptsOffers: 'acceptsOffers',
+  autoAcceptMinCents: 'autoAcceptMinCents',
+  sellTogether: 'sellTogether',
+  absorbsBuyerFee: 'absorbsBuyerFee',
+  competitorRule: 'competitorRule',
+  minPriceCents: 'minPriceCents',
   deliveryMethod: 'deliveryMethod',
+  physicalState: 'physicalState',
+  physicalCity: 'physicalCity',
   proofUrl: 'proofUrl',
   notes: 'notes',
   status: 'status',
@@ -1584,6 +1822,7 @@ export const OfferScalarFieldEnum = {
   id: 'id',
   listingId: 'listingId',
   buyerId: 'buyerId',
+  quantity: 'quantity',
   amountCents: 'amountCents',
   message: 'message',
   status: 'status',
@@ -1604,10 +1843,16 @@ export const OrderScalarFieldEnum = {
   unitPriceCents: 'unitPriceCents',
   subtotalCents: 'subtotalCents',
   feeCents: 'feeCents',
+  paymentFeeCents: 'paymentFeeCents',
   totalCents: 'totalCents',
   sellerPayoutCents: 'sellerPayoutCents',
   status: 'status',
   paymentMethod: 'paymentMethod',
+  paymentProvider: 'paymentProvider',
+  externalPaymentId: 'externalPaymentId',
+  pixQrCode: 'pixQrCode',
+  pixCopyPaste: 'pixCopyPaste',
+  paymentUrl: 'paymentUrl',
   deliveryNote: 'deliveryNote',
   deliveryFileUrl: 'deliveryFileUrl',
   paidAt: 'paidAt',
@@ -1615,6 +1860,7 @@ export const OrderScalarFieldEnum = {
   confirmedAt: 'confirmedAt',
   releasedAt: 'releasedAt',
   cancelledAt: 'cancelledAt',
+  reservedUntil: 'reservedUntil',
   createdAt: 'createdAt'
 } as const
 
@@ -1630,6 +1876,18 @@ export const OrderEventScalarFieldEnum = {
 } as const
 
 export type OrderEventScalarFieldEnum = (typeof OrderEventScalarFieldEnum)[keyof typeof OrderEventScalarFieldEnum]
+
+
+export const OrderMessageScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  senderId: 'senderId',
+  body: 'body',
+  attachmentUrl: 'attachmentUrl',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderMessageScalarFieldEnum = (typeof OrderMessageScalarFieldEnum)[keyof typeof OrderMessageScalarFieldEnum]
 
 
 export const DisputeScalarFieldEnum = {
@@ -1706,6 +1964,33 @@ export const CommissionScalarFieldEnum = {
 } as const
 
 export type CommissionScalarFieldEnum = (typeof CommissionScalarFieldEnum)[keyof typeof CommissionScalarFieldEnum]
+
+
+export const WithdrawalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  amountCents: 'amountCents',
+  pixKey: 'pixKey',
+  status: 'status',
+  externalTransferId: 'externalTransferId',
+  failureReason: 'failureReason',
+  createdAt: 'createdAt',
+  processedAt: 'processedAt'
+} as const
+
+export type WithdrawalScalarFieldEnum = (typeof WithdrawalScalarFieldEnum)[keyof typeof WithdrawalScalarFieldEnum]
+
+
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
 export const PartnerScalarFieldEnum = {
@@ -1935,12 +2220,15 @@ export type GlobalOmitConfig = {
   offer?: Prisma.OfferOmit
   order?: Prisma.OrderOmit
   orderEvent?: Prisma.OrderEventOmit
+  orderMessage?: Prisma.OrderMessageOmit
   dispute?: Prisma.DisputeOmit
   comment?: Prisma.CommentOmit
   priceAlert?: Prisma.PriceAlertOmit
   interest?: Prisma.InterestOmit
   notification?: Prisma.NotificationOmit
   commission?: Prisma.CommissionOmit
+  withdrawal?: Prisma.WithdrawalOmit
+  passwordResetToken?: Prisma.PasswordResetTokenOmit
   partner?: Prisma.PartnerOmit
 }
 

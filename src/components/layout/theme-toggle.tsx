@@ -27,10 +27,16 @@ export function ThemeToggle() {
       onClick={toggle}
       title="Alternar entre modo claro e escuro"
       aria-label="Alternar entre modo claro e escuro"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-fg-muted transition hover:bg-surface-hover hover:text-fg"
+      className="group inline-flex h-9 w-9 items-center justify-center rounded-full text-fg-muted transition hover:bg-surface-hover hover:text-fg active:scale-90"
     >
-      <Sun className="theme-action-light h-[18px] w-[18px]" aria-hidden />
-      <Moon className="theme-action-dark h-[18px] w-[18px]" aria-hidden />
+      <Sun
+        className="theme-action-light h-[18px] w-[18px] transition-transform duration-300 group-hover:rotate-45"
+        aria-hidden
+      />
+      <Moon
+        className="theme-action-dark h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-12"
+        aria-hidden
+      />
     </button>
   );
 }

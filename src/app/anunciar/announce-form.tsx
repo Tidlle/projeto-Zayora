@@ -1,18 +1,49 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
-import { BellRing, ImageUp, Loader2, Tag } from "lucide-react";
+import { useActionState, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  BellRing,
+  ChevronDown,
+  Flame,
+  Info,
+  Loader2,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Truck,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AiBadge,
+  Badge,
+  Card,
   Field,
   Input,
   Select,
   Textarea,
 } from "@/components/ui/primitives";
-import { DELIVERY_METHODS, TICKET_TYPES } from "@/lib/domain";
+import {
+  ConfirmModal,
+  FileDropzone,
+  useToast,
+} from "@/components/ui/interactive";
+import {
+  calcOrderAmounts,
+  calcPaymentFeeCents,
+  DEFAULT_TICKET_CATEGORIES,
+  DELIVERY_METHODS,
+  formatTicketCategory,
+} from "@/lib/domain";
+import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
+import { formatBRL, parseBRLToCents } from "@/lib/format";
+import { formatCPF, formatPhone } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 import { EventPicker, type EventOption } from "./event-picker";
+import { completeSellerKyc, type AccountState } from "@/app/conta/actions";
 import {
   createListing,
   createWantedAlert,
@@ -32,6 +63,28 @@ type Extraction = {
   matchedEventTitle: string | null;
 };
 
+function formatIsoDayLabel(iso: string): string {
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  const dayMonth = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+  }).format(d);
+  const weekday = new Intl.DateTimeFormat("pt-BR", { weekday: "short" })
+    .format(d)
+    .replace(".", "");
+  return `${dayMonth} · ${weekday}`;
+}
+
+function medianCents(values: number[]): number {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[mid]
+    : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
 function Feedback({ state }: { state: ListingState }) {
   if (!state?.error) return null;
   return (
@@ -46,9 +99,9 @@ function ScreenshotReader({
 }: {
   onResult: (result: Extraction) => void;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   async function upload(file: File) {
     setLoading(true);
@@ -63,6 +116,11 @@ function ScreenshotReader({
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Falha ao ler a imagem.");
       onResult(data as Extraction);
+      toast({
+        title: "Print analisado!",
+        description: "Confira os campos preenchidos antes de publicar.",
+        tone: "success",
+      });
     } catch (caught) {
       setError((caught as Error).message);
     } finally {
@@ -71,54 +129,249 @@ function ScreenshotReader({
   }
 
   return (
-    <div className="ring-gradient rounded-xl bg-bg p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="ring-gradient space-y-3 rounded-xl bg-bg p-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-fg">
             <AiBadge /> Preencher a partir de um print
           </p>
           <p className="mt-1 text-xs text-fg-muted">
-            Envie o print do ingresso ou do evento e completamos os campos para
+            Arraste ou envie o print do ingresso e completamos os campos para
             você conferir.
           </p>
         </div>
+        {loading && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:var(--brand)]">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Lendo...
+          </span>
+        )}
+      </div>
+
+      <FileDropzone
+        accept="image/png,image/jpeg,image/webp"
+        compact
+        disabled={loading}
+        label="Arraste o print do ingresso aqui ou clique para enviar"
+        hint="PNG, JPG ou WebP até 8 MB"
+        onFileSelect={(file) => upload(file)}
+      />
+
+      {error && <p className="text-xs text-[color:var(--danger)]">{error}</p>}
+    </div>
+  );
+}
+
+function SellerKycCard({
+  defaultDocument,
+  defaultPhone,
+}: {
+  defaultDocument: string | null;
+  defaultPhone: string | null;
+}) {
+  const [state, action, pending] = useActionState<AccountState, FormData>(
+    completeSellerKyc,
+    undefined,
+  );
+
+  return (
+    <Card className="ring-gradient space-y-5 p-6">
+      <div>
+        <p className="flex items-center gap-2 font-medium text-fg">
+          <ShieldCheck
+            className="h-5 w-5 text-[color:var(--success)]"
+            aria-hidden
+          />
+          Confirme sua identidade para anunciar
+        </p>
+        <p className="mt-1 text-sm text-fg-muted">
+          Para evitar contas falsas, exigimos CPF único e WhatsApp válido. Assim
+          que preencher abaixo, o formulário de anúncio abre imediatamente.
+        </p>
+      </div>
+
+      <form action={action} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="CPF" required>
+            <Input
+              name="document"
+              inputMode="numeric"
+              required
+              readOnly={Boolean(defaultDocument)}
+              defaultValue={defaultDocument ? formatCPF(defaultDocument) : ""}
+              placeholder="000.000.000-00"
+            />
+          </Field>
+
+          <Field label="WhatsApp com DDD" required>
+            <Input
+              name="phone"
+              inputMode="tel"
+              required
+              defaultValue={defaultPhone ? formatPhone(defaultPhone) : ""}
+              placeholder="(11) 90000-0000"
+            />
+          </Field>
+        </div>
+
+        {state?.error && (
+          <p className="text-sm text-[color:var(--danger)]">{state.error}</p>
+        )}
+        {state?.success && (
+          <p className="text-sm text-[color:var(--success)]">{state.success}</p>
+        )}
+
+        <Button type="submit" disabled={pending}>
+          {pending ? "Verificando..." : "Verificar e liberar anúncio"}
+        </Button>
+
+        <p className="text-[11px] leading-relaxed text-fg-subtle">
+          Protegido pela LGPD: seu CPF e WhatsApp são usados exclusivamente para
+          unicidade cadastral, prevenção a fraudes, repasses via Pix e avisos do
+          pedido — nunca aparecem publicamente.
+        </p>
+      </form>
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Termômetro de Preço ao Vivo (Passo 2)
+ * ------------------------------------------------------------------------- */
+
+function PriceThermometer({
+  askingCents,
+  samplesCents,
+  onApplyPrice,
+}: {
+  askingCents: number;
+  samplesCents: number[];
+  onApplyPrice: (cents: number) => void;
+}) {
+  const [infoOpen, setInfoOpen] = useState(false);
+
+  const avg = useMemo(() => medianCents(samplesCents), [samplesCents]);
+  if (!avg || askingCents <= 0) return null;
+
+  const fastCents = Math.max(500, Math.round(avg * 0.9));
+  const highCents = Math.round(avg * 1.08);
+  const sliderMin = Math.max(500, Math.round(avg * 0.6));
+  const sliderMax = Math.max(highCents + 1000, Math.round(avg * 1.45));
+
+  const zone =
+    askingCents <= fastCents
+      ? "rapido"
+      : askingCents <= highCents
+        ? "justo"
+        : "alto";
+
+  const badgeProps =
+    zone === "rapido"
+      ? { tone: "success" as const, label: "Alta chance de venda" }
+      : zone === "justo"
+        ? { tone: "info" as const, label: "Chance média de venda" }
+        : { tone: "warn" as const, label: "Baixa chance de venda" };
+
+  const extremeLowPct =
+    askingCents < avg * 0.45 ? Math.round((1 - askingCents / avg) * 100) : 0;
+
+  return (
+    <div className="rounded-xl border border-border bg-bg p-4 space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <AiBadge label="Termômetro de preço" />
+          <button
+            type="button"
+            onClick={() => setInfoOpen(true)}
+            aria-label="Como funciona o termômetro de preço"
+            className="rounded-full p-1 text-fg-subtle transition hover:bg-surface-hover hover:text-fg"
+          >
+            <Info className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </div>
+        <Badge tone={badgeProps.tone}>{badgeProps.label}</Badge>
+      </div>
+
+      {extremeLowPct > 0 && (
+        <p className="flex items-start gap-2 rounded-lg border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] px-3 py-2 text-xs text-[color:var(--warning)]">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          Esse preço está {extremeLowPct}% abaixo da média deste evento. Confira
+          se digitou o valor certo.
+        </p>
+      )}
+
+      <div>
+        <div className="mb-1.5 flex justify-between text-[11px] font-medium text-fg-subtle">
+          <span className={cn(zone === "rapido" && "text-[color:var(--success)]")}>
+            Rápido
+          </span>
+          <span className={cn(zone === "justo" && "text-[color:var(--info)]")}>
+            Justo
+          </span>
+          <span className={cn(zone === "alto" && "text-[color:var(--warning)]")}>
+            Alto
+          </span>
+        </div>
+
+        <input
+          type="range"
+          min={sliderMin}
+          max={sliderMax}
+          step={100}
+          value={Math.min(sliderMax, Math.max(sliderMin, askingCents))}
+          onChange={(e) => onApplyPrice(Number(e.target.value))}
+          aria-label="Ajustar seu preço no termômetro"
+          className="h-2 w-full cursor-pointer accent-[color:var(--brand)]"
+        />
+
+        <div className="mt-1 flex justify-between text-[11px] text-fg-subtle">
+          <span>{formatBRL(fastCents)}</span>
+          <span>Média {formatBRL(avg)}</span>
+          <span>{formatBRL(highCents)}</span>
+        </div>
+      </div>
+
+      {askingCents > fastCents && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs">
+          <span className="flex items-center gap-1.5 text-fg-muted">
+            <Flame className="h-3.5 w-3.5 text-[color:var(--brand)]" aria-hidden />
+            <strong className="uppercase tracking-wide text-fg">
+              Vender mais rápido:
+            </strong>{" "}
+            {formatBRL(fastCents)}
+          </span>
+          <button
+            type="button"
+            onClick={() => onApplyPrice(fastCents)}
+            className="rounded-pill gradient-brand px-3 py-1 font-semibold text-white transition hover:brightness-110"
+          >
+            Usar {formatBRL(fastCents)}
+          </button>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        title="Termômetro de preço do Zayora"
+        description="O termômetro analisa os valores praticados nos ingressos similares deste evento (disponíveis e já vendidos) para indicar sua velocidade estimada de venda. Arraste a barra ou toque na sugestão para ajustar seu valor."
+      >
         <Button
           type="button"
           variant="secondary"
           size="sm"
-          disabled={loading}
-          onClick={() => inputRef.current?.click()}
+          className="w-full"
+          onClick={() => setInfoOpen(false)}
         >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Lendo...
-            </>
-          ) : (
-            <>
-              <ImageUp className="h-4 w-4" aria-hidden /> Enviar print
-            </>
-          )}
+          Entendi
         </Button>
-      </div>
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) upload(file);
-          event.target.value = "";
-        }}
-      />
-
-      {error && (
-        <p className="mt-3 text-xs text-[color:var(--danger)]">{error}</p>
-      )}
+      </ConfirmModal>
     </div>
   );
 }
+
+/* ---------------------------------------------------------------------------
+ * Formulário Completo em 3 Etapas (Vender)
+ * ------------------------------------------------------------------------- */
 
 function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
   const [state, action, pending] = useActionState<ListingState, FormData>(
@@ -126,158 +379,1127 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     undefined,
   );
   const [extraction, setExtraction] = useState<Extraction | null>(null);
-  // Trocar a key remonta o picker com os dados lidos pela IA.
   const [pickerKey, setPickerKey] = useState(0);
 
-  const selected: EventOption | null =
-    extraction?.matchedEventId && extraction.matchedEventTitle
-      ? {
-          id: extraction.matchedEventId,
-          slug: "",
-          title: extraction.matchedEventTitle,
-          subtitle: "Identificado a partir do seu print",
-        }
-      : initialEvent;
+  // Passo 1 — Evento, Datas, Setor/Tipo e Categoria
+  const [activeEvent, setActiveEvent] = useState<EventOption | null>(
+    initialEvent,
+  );
+  const [creatingNewEvent, setCreatingNewEvent] = useState(false);
+
+  const initialDates = initialEvent?.dates?.length ? initialEvent.dates : [];
+  const [selectedDates, setSelectedDates] = useState<string[]>(
+    initialDates.length ? [initialDates[0]] : [],
+  );
+  const [addedDates, setAddedDates] = useState<string[]>([]);
+  const [addingDateOpen, setAddingDateOpen] = useState(false);
+  const [newExtraDate, setNewExtraDate] = useState("");
+
+  const [sector, setSector] = useState<string>(
+    initialEvent?.sectors?.[0] ?? "Pista",
+  );
+  const [customSectorMode, setCustomSectorMode] = useState(false);
+
+  const [category, setCategory] = useState<string>("INTEIRA");
+  const [customCategoryMode, setCustomCategoryMode] = useState(false);
+
+  // Passo 2 — Preço, Quantidade, Lote e Ingresso Físico
+  const [rawPrice, setRawPrice] = useState("");
+  const [quantity, setQuantity] = useState<number>(1);
+  const [sellTogether, setSellTogether] = useState(false);
+  const [bundleModalOpen, setBundleModalOpen] = useState(false);
+
+  const [isPhysical, setIsPhysical] = useState(false);
+  const [physicalInfoOpen, setPhysicalInfoOpen] = useState(false);
+  const [physicalUf, setPhysicalUf] = useState("SP");
+  const [physicalCity, setPhysicalCity] = useState("São Paulo");
+  const [customPhysCity, setCustomPhysCity] = useState(false);
+
+  // Passo 3 — Opções de Venda (Negociação, Concorrência, Taxas, Referência)
+  const [optionsExpanded, setOptionsExpanded] = useState(false);
+  const [acceptsOffers, setAcceptsOffers] = useState(false);
+  const [autoAcceptMin, setAutoAcceptMin] = useState("");
+
+  const [reactCompetitor, setReactCompetitor] = useState(false);
+  const [competitorWhen, setCompetitorWhen] = useState<"PUBLISH" | "SALE">(
+    "PUBLISH",
+  );
+  const [competitorAction, setCompetitorAction] = useState<
+    "NOTIFY" | "UNDERCUT"
+  >("NOTIFY");
+  const [minPrice, setMinPrice] = useState("");
+
+  const [absorbsBuyerFee, setAbsorbsBuyerFee] = useState(false);
+  const [originalPrice, setOriginalPrice] = useState("");
+
+  const priceCents = parseBRLToCents(rawPrice) ?? 0;
+  const hasEventReady = Boolean(activeEvent || creatingNewEvent);
+
+  const currentStep = !hasEventReady
+    ? 1
+    : priceCents < 500
+      ? 2
+      : 3;
+
+  const availableDates = useMemo(() => {
+    const base = activeEvent?.dates ?? [];
+    return Array.from(new Set([...base, ...addedDates])).sort();
+  }, [activeEvent, addedDates]);
+
+  const sectorChoices = useMemo(() => {
+    return activeEvent?.sectors?.length
+      ? activeEvent.sectors
+      : ["Pista", "Pista Premium", "VIP", "Camarote"];
+  }, [activeEvent]);
+
+  const categoryChoices = useMemo(() => {
+    const codes = activeEvent?.categories?.length
+      ? activeEvent.categories
+      : DEFAULT_TICKET_CATEGORIES.map((c) => c.value);
+    return Array.from(new Set(codes));
+  }, [activeEvent]);
+
+  const thermometerSamples = useMemo(() => {
+    if (!activeEvent?.marketPrices?.length) return [];
+    const bySector = activeEvent.marketPrices.filter(
+      (m) =>
+        m.sector &&
+        sector &&
+        m.sector.toLowerCase() === sector.trim().toLowerCase(),
+    );
+    const source = bySector.length ? bySector : activeEvent.marketPrices;
+    return source.map((m) => m.priceCents);
+  }, [activeEvent, sector]);
+
+  const computedCompetitorRule = !reactCompetitor
+    ? "OFF"
+    : `${competitorAction}_ON_${competitorWhen}`;
+
+  const optionsSummary = useMemo(() => {
+    const parts: string[] = [];
+    if (!sellTogether && acceptsOffers) {
+      parts.push(
+        autoAcceptMin.trim() ? "Propostas automáticas" : "Propostas ligadas",
+      );
+    }
+    if (reactCompetitor) {
+      parts.push(
+        competitorAction === "UNDERCUT"
+          ? "Sempre o mais barato"
+          : "Aviso de ingresso mais barato",
+      );
+    }
+    if (absorbsBuyerFee) {
+      parts.push("Sem taxa para o comprador");
+    }
+    return parts.length ? parts.join(" · ") : "Propostas e automações desligadas";
+  }, [
+    sellTogether,
+    acceptsOffers,
+    autoAcceptMin,
+    reactCompetitor,
+    competitorAction,
+    absorbsBuyerFee,
+  ]);
+
+  const netPreview = useMemo(() => {
+    if (priceCents < 500) return null;
+    const pixFee = calcPaymentFeeCents(priceCents * quantity, "PIX");
+    return calcOrderAmounts(priceCents, quantity, pixFee, absorbsBuyerFee);
+  }, [priceCents, quantity, absorbsBuyerFee]);
+
+  function handleEventChange(
+    ev: EventOption | null,
+    isNew: boolean,
+    newDateVal?: string,
+  ) {
+    setActiveEvent(ev);
+    setCreatingNewEvent(isNew);
+    setAddedDates([]);
+    if (ev) {
+      const evDates = ev.dates ?? [];
+      setSelectedDates(evDates.length ? [evDates[0]] : []);
+      const firstSec = ev.sectors?.[0] ?? "Pista";
+      setSector(firstSec);
+      setCustomSectorMode(false);
+    } else if (isNew) {
+      setSelectedDates(newDateVal ? [newDateVal] : []);
+      setSector("Pista");
+    } else {
+      setSelectedDates([]);
+    }
+  }
+
+  function toggleDate(iso: string) {
+    setSelectedDates((prev) => {
+      if (prev.includes(iso)) {
+        return prev.length > 1 ? prev.filter((d) => d !== iso) : prev;
+      }
+      return [...prev, iso].sort();
+    });
+  }
+
+  function addCustomDate() {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(newExtraDate)) return;
+    setAddedDates((prev) => Array.from(new Set([...prev, newExtraDate])).sort());
+    setSelectedDates((prev) =>
+      Array.from(new Set([...prev, newExtraDate])).sort(),
+    );
+    setNewExtraDate("");
+    setAddingDateOpen(false);
+  }
+
+  const physCities = citiesForState(physicalUf);
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="space-y-8">
+      {/* Hidden state sync fields */}
+      <input
+        type="hidden"
+        name="selectedDates"
+        value={JSON.stringify(selectedDates)}
+      />
+      <input
+        type="hidden"
+        name="addedDates"
+        value={JSON.stringify(addedDates)}
+      />
+      <input type="hidden" name="sector" value={sector} />
+      <input type="hidden" name="ticketType" value={category} />
+      <input type="hidden" name="quantity" value={quantity} />
+      {sellTogether && quantity > 1 && (
+        <input type="hidden" name="sellTogether" value="on" />
+      )}
+      {isPhysical && <input type="hidden" name="isPhysical" value="on" />}
+      {!sellTogether && acceptsOffers && (
+        <input type="hidden" name="acceptsOffers" value="on" />
+      )}
+      <input
+        type="hidden"
+        name="competitorRule"
+        value={computedCompetitorRule}
+      />
+      {absorbsBuyerFee && (
+        <input type="hidden" name="absorbsBuyerFee" value="on" />
+      )}
+
+      {/* Barra de Progresso 1 a 3 */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs font-medium">
+          <span className="text-[color:var(--brand)]">
+            Passo {currentStep} de 3
+          </span>
+          <span className="text-fg-subtle">
+            {currentStep === 1
+              ? "Escolha o evento e o ingresso"
+              : currentStep === 2
+                ? "Defina o preço e a quantidade"
+                : "Pronto para publicar ou ajustar opções"}
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={3}
+          aria-valuenow={currentStep}
+          className="grid grid-cols-3 gap-1.5"
+        >
+          {[1, 2, 3].map((step) => (
+            <div
+              key={step}
+              className={cn(
+                "h-1.5 rounded-full transition-colors duration-300",
+                step <= currentStep ? "gradient-brand" : "bg-border",
+              )}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Leitor de Print IA */}
       <ScreenshotReader
         onResult={(result) => {
           setExtraction(result);
+          if (result.quantity && result.quantity > 0) {
+            setQuantity(Math.min(20, result.quantity));
+          }
+          if (result.priceCents && result.priceCents > 0) {
+            setRawPrice((result.priceCents / 100).toFixed(2).replace(".", ","));
+          }
+          if (result.sector) {
+            setSector(result.sector);
+            setCustomSectorMode(true);
+          }
+          if (result.ticketType) {
+            setCategory(result.ticketType);
+          }
+          if (result.matchedEventId && result.matchedEventTitle) {
+            const matched: EventOption = {
+              id: result.matchedEventId,
+              slug: "",
+              title: result.matchedEventTitle,
+              subtitle: "Identificado a partir do seu print",
+              dates: result.eventDate ? [result.eventDate] : [],
+            };
+            setActiveEvent(matched);
+            setCreatingNewEvent(false);
+            if (result.eventDate) setSelectedDates([result.eventDate]);
+          }
           setPickerKey((key) => key + 1);
         }}
       />
 
       {extraction && extraction.confidence < 0.4 && (
         <p className="text-xs text-fg-subtle">
-          A leitura ficou com baixa confiança — confira todos os campos antes de
+          A leitura ficou com baixa confiança — confira os campos antes de
           publicar.
         </p>
       )}
 
-      <Field label="Evento" required>
-        <EventPicker
-          key={pickerKey}
-          initial={selected}
-          prefill={{
-            title: extraction?.eventTitle,
-            date: extraction?.eventDate,
-            city: extraction?.city,
-          }}
-        />
-      </Field>
+      {/* =====================================================================
+          SEÇÃO 1: O QUE VOCÊ VENDE
+         ===================================================================== */}
+      <Card className="space-y-5 p-5 sm:p-6">
+        <div className="flex items-center gap-2.5">
+          <span className="gradient-brand flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white">
+            1
+          </span>
+          <h2 className="font-display text-lg font-semibold text-fg">
+            O que você vende
+          </h2>
+        </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Preço por ingresso" required hint="Ex.: 250,00">
-          <Input
-            name="price"
-            inputMode="decimal"
-            required
-            defaultValue={
-              extraction?.priceCents
-                ? (extraction.priceCents / 100).toFixed(2)
-                : ""
-            }
-            placeholder="R$ 0,00"
+        <Field label="Evento" required>
+          <EventPicker
+            key={pickerKey}
+            initial={activeEvent}
+            prefill={{
+              title: extraction?.eventTitle,
+              date: extraction?.eventDate,
+              city: extraction?.city,
+            }}
+            onEventChange={handleEventChange}
           />
         </Field>
 
-        <Field label="Quantidade" required>
-          <Select
-            name="quantity"
-            defaultValue={String(extraction?.quantity ?? 1)}
+        {hasEventReady && (
+          <>
+            {/* Datas e Passaporte */}
+            <div>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="text-sm font-medium text-fg">
+                  Data do evento
+                  <span className="ml-0.5 text-[color:var(--danger)]">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setAddingDateOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden />
+                  Cadastrar nova data
+                </button>
+              </div>
+
+              {availableDates.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {availableDates.map((iso) => {
+                    const checked = selectedDates.includes(iso);
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        onClick={() => toggleDate(iso)}
+                        aria-pressed={checked}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                          checked
+                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                        )}
+                      >
+                        {formatIsoDayLabel(iso)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedDates.length >= 2 && (
+                <p className="mt-2.5 rounded-xl border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-3 py-2 text-xs text-fg">
+                  <Sparkles
+                    className="mr-1.5 inline h-3.5 w-3.5 text-[color:var(--brand)]"
+                    aria-hidden
+                  />
+                  <strong>Passaporte · {selectedDates.length} dias</strong> — o
+                  comprador leva acesso para todas as datas marcadas.
+                </p>
+              )}
+
+              {addingDateOpen && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-bg p-3">
+                  <Input
+                    type="date"
+                    min={todayIso}
+                    value={newExtraDate}
+                    onChange={(e) => setNewExtraDate(e.target.value)}
+                    aria-label="Data adicional"
+                    className="h-9 flex-1 text-xs"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={addCustomDate}
+                  >
+                    Adicionar
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => setAddingDateOpen(false)}
+                    aria-label="Cancelar nova data"
+                    className="rounded-full p-1 text-fg-subtle hover:text-fg"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Tipo / Setor */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label className="text-sm font-medium text-fg">
+                  Tipo de ingresso / Setor
+                  <span className="ml-0.5 text-[color:var(--danger)]">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (customSectorMode) {
+                      setCustomSectorMode(false);
+                      setSector(sectorChoices[0] ?? "Pista");
+                    } else {
+                      setCustomSectorMode(true);
+                      setSector("");
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
+                >
+                  {customSectorMode ? (
+                    "Voltar às opções"
+                  ) : (
+                    <>
+                      <Plus className="h-3.5 w-3.5" aria-hidden /> Cadastrar
+                      novo tipo
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {customSectorMode ? (
+                <Input
+                  value={sector}
+                  maxLength={50}
+                  required
+                  onChange={(e) => setSector(e.target.value)}
+                  placeholder="Ex.: Pista Premium, Backstage, Cadeira Inferior..."
+                />
+              ) : (
+                <div role="radiogroup" className="flex flex-wrap gap-2">
+                  {sectorChoices.map((sec) => {
+                    const active = sector === sec;
+                    return (
+                      <button
+                        key={sec}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setSector(sec)}
+                        className={cn(
+                          "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                          active
+                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                        )}
+                      >
+                        {sec}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Categoria (Inteira, Meia, Social ou Custom) */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label className="text-sm font-medium text-fg">
+                  Categoria
+                  <span className="ml-0.5 text-[color:var(--danger)]">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (customCategoryMode) {
+                      setCustomCategoryMode(false);
+                      setCategory("INTEIRA");
+                    } else {
+                      setCustomCategoryMode(true);
+                      setCategory("");
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
+                >
+                  {customCategoryMode ? (
+                    "Voltar às opções"
+                  ) : (
+                    <>
+                      <Plus className="h-3.5 w-3.5" aria-hidden /> Cadastrar
+                      nova categoria
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {customCategoryMode ? (
+                <Input
+                  value={category}
+                  maxLength={50}
+                  required
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Ex.: Meia Estudante, Ingresso Social, Passaporte..."
+                />
+              ) : (
+                <div role="radiogroup" className="flex flex-wrap gap-2">
+                  {categoryChoices.map((cat) => {
+                    const active = category === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setCategory(cat)}
+                        className={cn(
+                          "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                          active
+                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                        )}
+                      >
+                        {formatTicketCategory(cat)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </Card>
+
+      {/* =====================================================================
+          SEÇÃO 2: DEFINA O PREÇO E A ENTREGA
+         ===================================================================== */}
+      {hasEventReady && (
+        <Card className="space-y-5 p-5 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <span className="gradient-brand flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white">
+              2
+            </span>
+            <h2 className="font-display text-lg font-semibold text-fg">
+              Defina o preço
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+            <Field label="Preço por ingresso (R$)" required hint="Ex.: 250,00">
+              <Input
+                name="price"
+                inputMode="decimal"
+                required
+                value={rawPrice}
+                onChange={(e) => setRawPrice(e.target.value)}
+                placeholder="R$ 0,00"
+              />
+            </Field>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-fg">
+                Quantidade<span className="ml-0.5 text-[color:var(--danger)]">*</span>
+              </label>
+              <div className="flex h-11 items-center justify-between rounded-xl border border-border bg-bg-elevated px-2">
+                <button
+                  type="button"
+                  disabled={quantity <= 1}
+                  onClick={() => {
+                    const next = Math.max(1, quantity - 1);
+                    setQuantity(next);
+                    if (next === 1) setSellTogether(false);
+                  }}
+                  aria-label="Diminuir quantidade"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-surface-hover hover:text-fg disabled:opacity-35"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="font-display text-base font-semibold text-fg">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  disabled={quantity >= 20}
+                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                  aria-label="Aumentar quantidade"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-surface-hover hover:text-fg disabled:opacity-35"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Cálculo ao vivo (Quantidade >= 2 ou líquido estimado) */}
+          {priceCents >= 500 && (
+            <div
+              aria-live="polite"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-bg px-3.5 py-2.5 text-xs text-fg-muted"
+            >
+              <span>
+                {quantity >= 2
+                  ? sellTogether
+                    ? `${quantity} ingressos de ${formatBRL(priceCents)} = ${formatBRL(priceCents * quantity)} no pacote fechado`
+                    : `${quantity} ingressos disponíveis por ${formatBRL(priceCents)} cada`
+                  : `Preço unitário anunciado: ${formatBRL(priceCents)}`}
+              </span>
+              {netPreview && (
+                <span className="font-medium text-[color:var(--success)]">
+                  Você recebe líquido:{" "}
+                  <strong>{formatBRL(netPreview.sellerPayoutCents)}</strong>
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Termômetro de Preço ao Vivo */}
+          {thermometerSamples.length > 0 && priceCents >= 500 && (
+            <PriceThermometer
+              askingCents={priceCents}
+              samplesCents={thermometerSamples}
+              onApplyPrice={(cents) =>
+                setRawPrice((cents / 100).toFixed(2).replace(".", ","))
+              }
+            />
+          )}
+
+          {/* Switch "Somente vender todos juntos" */}
+          {quantity >= 2 && (
+            <div className="rounded-xl border border-border bg-bg p-4">
+              <label className="flex cursor-pointer items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-fg">
+                    Somente vender todos juntos
+                  </p>
+                  <p className="mt-0.5 text-xs text-fg-muted">
+                    {sellTogether
+                      ? `Ligado: os ${quantity} ingressos saem num pacote único. Não dá para comprar avulso.`
+                      : `Desligado: compradores podem levar 1 ou mais dos seus ${quantity} ingressos.`}
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={sellTogether}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setBundleModalOpen(true);
+                    } else {
+                      setSellTogether(false);
+                    }
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
+                />
+              </label>
+            </div>
+          )}
+
+          {/* Modal educativo do "Só vende junto" */}
+          <ConfirmModal
+            open={bundleModalOpen}
+            onClose={() => setBundleModalOpen(false)}
+            title="Vender separado costuma ser mais fácil"
+            description="Antes de travar o lote completo, considere:"
           >
-            {Array.from({ length: 20 }, (_, index) => index + 1).map((n) => (
-              <option key={n} value={n}>
-                {n} ingresso{n > 1 ? "s" : ""}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
+            <div className="space-y-4">
+              <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-fg-muted">
+                <li>
+                  <strong className="text-fg">Mais compradores:</strong> a
+                  maioria das pessoas procura 1 ou 2 ingressos por vez.
+                </li>
+                <li>
+                  <strong className="text-fg">Venda parcial garantida:</strong>{" "}
+                  você já garante o valor de cada unidade vendida sem esperar
+                  alguém querer todas.
+                </li>
+                <li>
+                  <strong className="text-fg">Quando faz sentido manter:</strong>{" "}
+                  mesas fechadas, camarotes em grupo ou assentos numerados em
+                  par.
+                </li>
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setSellTogether(false);
+                    setBundleModalOpen(false);
+                  }}
+                >
+                  Vender separado
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setSellTogether(true);
+                    setAcceptsOffers(false);
+                    setBundleModalOpen(false);
+                  }}
+                >
+                  Manter todos juntos
+                </Button>
+              </div>
+            </div>
+          </ConfirmModal>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Tipo de ingresso" required>
-          <Select
-            name="ticketType"
-            defaultValue={
-              TICKET_TYPES.some((type) => type.value === extraction?.ticketType)
-                ? extraction!.ticketType!
-                : "INTEIRA"
-            }
+          {/* Ingresso Físico vs Digital */}
+          <div className="space-y-4 border-t border-border pt-4">
+            <label className="flex cursor-pointer items-start justify-between gap-3">
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
+                  <Truck className="h-4 w-4 text-[color:var(--brand)]" aria-hidden />
+                  Meu ingresso é físico (impresso / pulseira)
+                </p>
+                <p className="mt-0.5 text-xs text-fg-muted">
+                  Marque se você precisa entregar o ingresso físico em mãos ou
+                  por envio combinado.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={isPhysical}
+                onChange={(e) => setIsPhysical(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
+              />
+            </label>
+
+            {isPhysical ? (
+              <div className="space-y-4 rounded-xl border border-[color-mix(in_srgb,var(--warning)_35%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] p-4">
+                <p className="text-xs text-fg">
+                  <strong>Ingresso físico:</strong> a retirada ou o frete é
+                  combinado com o comprador pelo chat do pedido após o
+                  pagamento.{" "}
+                  <button
+                    type="button"
+                    onClick={() => setPhysicalInfoOpen(true)}
+                    className="font-semibold text-[color:var(--brand)] underline"
+                  >
+                    Saiba mais
+                  </button>
+                </p>
+
+                <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
+                  <Field label="Estado onde está" required>
+                    <Select
+                      name="physicalState"
+                      value={physicalUf}
+                      onChange={(e) => {
+                        const uf = e.target.value;
+                        setPhysicalUf(uf);
+                        setPhysicalCity(citiesForState(uf)[0] ?? "");
+                        setCustomPhysCity(false);
+                      }}
+                    >
+                      {BRAZIL_STATES.map((st) => (
+                        <option key={st.uf} value={st.uf}>
+                          {st.name} ({st.uf})
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
+                  <Field label="Cidade onde está" required>
+                    {customPhysCity ? (
+                      <div className="flex gap-2">
+                        <Input
+                          name="physicalCity"
+                          required
+                          value={physicalCity}
+                          onChange={(e) => setPhysicalCity(e.target.value)}
+                          placeholder="Digite sua cidade"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCustomPhysCity(false);
+                            setPhysicalCity(physCities[0] ?? "");
+                          }}
+                          className="shrink-0 text-xs text-[color:var(--brand)] hover:underline"
+                        >
+                          Lista
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Select
+                          name="physicalCity"
+                          required
+                          value={physicalCity || physCities[0] || ""}
+                          onChange={(e) => setPhysicalCity(e.target.value)}
+                        >
+                          {physCities.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </Select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCustomPhysCity(true);
+                            setPhysicalCity("");
+                          }}
+                          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-xs font-medium text-fg"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden /> Outra
+                        </button>
+                      </div>
+                    )}
+                  </Field>
+                </div>
+              </div>
+            ) : (
+              <Field
+                label="Como você vai entregar o ingresso digital"
+                required
+                hint="Toda entrega é registrada no pedido para liberar a custódia."
+              >
+                <Select name="deliveryMethod" defaultValue="TRANSFERENCIA">
+                  {DELIVERY_METHODS.filter((m) => m.value !== "FISICO").map(
+                    (method) => (
+                      <option key={method.value} value={method.value}>
+                        {method.label}
+                      </option>
+                    ),
+                  )}
+                </Select>
+              </Field>
+            )}
+
+            <ConfirmModal
+              open={physicalInfoOpen}
+              onClose={() => setPhysicalInfoOpen(false)}
+              title="Como funciona o envio de ingresso físico"
+              description="Após a confirmação do pagamento em custódia, o chat interno do pedido é liberado para você e o comprador combinarem entrega presencial ou envio com código de rastreio. O valor permanece protegido até a confirmação."
+            >
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                onClick={() => setPhysicalInfoOpen(false)}
+              >
+                Entendi
+              </Button>
+            </ConfirmModal>
+          </div>
+        </Card>
+      )}
+
+      {/* =====================================================================
+          SEÇÃO 3: COMO VENDER (OPÇÕES DE VENDA + COMPROVANTE)
+         ===================================================================== */}
+      {hasEventReady && (
+        <Card className="space-y-5 p-5 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <span className="gradient-brand flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white">
+              3
+            </span>
+            <h2 className="font-display text-lg font-semibold text-fg">
+              Como vender
+            </h2>
+          </div>
+
+          {/* Acordeão de Opções de Venda (Negociação, Concorrência, Taxas, Valor Original) */}
+          <div className="overflow-hidden rounded-xl border border-border bg-bg">
+            <button
+              type="button"
+              aria-expanded={optionsExpanded}
+              onClick={() => setOptionsExpanded((v) => !v)}
+              className="flex w-full items-center justify-between gap-4 p-4 text-left transition hover:bg-surface-hover"
+            >
+              <div>
+                <p className="text-sm font-semibold text-fg">
+                  Opções de venda (negociação, concorrência e taxas)
+                </p>
+                <p className="mt-0.5 text-xs text-[color:var(--brand)]">
+                  {optionsSummary}
+                </p>
+              </div>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 shrink-0 text-fg-muted transition-transform duration-200",
+                  optionsExpanded && "rotate-180",
+                )}
+                aria-hidden
+              />
+            </button>
+
+            {optionsExpanded && (
+              <div className="divide-y divide-border border-t border-border px-4">
+                {/* 1. Negociação (oculta se "Só vende junto" estiver ativo) */}
+                {!sellTogether && (
+                  <div className="py-4 space-y-3">
+                    <label className="flex cursor-pointer items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-medium text-fg">
+                          Aceitar propostas de preço
+                        </p>
+                        <p className="text-xs text-fg-muted">
+                          Compradores poderão sugerir um valor menor e você
+                          decide se aceita.
+                        </p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={acceptsOffers}
+                        onChange={(e) => setAcceptsOffers(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
+                      />
+                    </label>
+
+                    {acceptsOffers && (
+                      <Field
+                        label="Aceitar automaticamente a partir de (opcional)"
+                        hint="Propostas iguais ou acima desse valor são aceitas na hora, sem você precisar agir. As menores continuam chegando para você decidir."
+                      >
+                        <Input
+                          name="autoAcceptMin"
+                          inputMode="decimal"
+                          value={autoAcceptMin}
+                          onChange={(e) => setAutoAcceptMin(e.target.value)}
+                          placeholder="R$ 0,00"
+                        />
+                      </Field>
+                    )}
+                  </div>
+                )}
+
+                {/* 2. Concorrência */}
+                <div className="py-4 space-y-3.5">
+                  <label className="flex cursor-pointer items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-fg">
+                        Reagir a concorrente mais barato
+                      </p>
+                      <p className="text-xs text-fg-muted">
+                        {reactCompetitor
+                          ? "Ligado: escolha abaixo quando e como reagir."
+                          : "Desligado: seu preço fica fixo como está."}
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={reactCompetitor}
+                      onChange={(e) => setReactCompetitor(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
+                    />
+                  </label>
+
+                  {reactCompetitor && (
+                    <div className="space-y-3 rounded-xl border border-border bg-surface p-3.5">
+                      <div>
+                        <p className="mb-1.5 text-xs font-semibold text-fg">
+                          Quando agir?
+                        </p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {(
+                            [
+                              {
+                                key: "PUBLISH" as const,
+                                title: "Se publicarem",
+                                desc: "Reage assim que um ingresso igual aparecer mais barato.",
+                              },
+                              {
+                                key: "SALE" as const,
+                                title: "Se venderem",
+                                desc: "Só reage quando um ingresso igual for vendido mais barato.",
+                              },
+                            ]
+                          ).map((opt) => (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() => setCompetitorWhen(opt.key)}
+                              className={cn(
+                                "rounded-xl border p-2.5 text-left text-xs transition",
+                                competitorWhen === opt.key
+                                  ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)]"
+                                  : "border-border bg-bg",
+                              )}
+                            >
+                              <span className="block font-semibold text-fg">
+                                {opt.title}
+                              </span>
+                              <span className="mt-0.5 block text-[11px] text-fg-muted">
+                                {opt.desc}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="mb-1.5 text-xs font-semibold text-fg">
+                          O que fazer?
+                        </p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {(
+                            [
+                              {
+                                key: "NOTIFY" as const,
+                                title: "Só me avisar",
+                                desc: "Você recebe notificação e decide se ajusta.",
+                              },
+                              {
+                                key: "UNDERCUT" as const,
+                                title: "Baixar meu preço sozinho",
+                                desc: "Fica R$ 1,00 abaixo do concorrente até seu mínimo.",
+                              },
+                            ]
+                          ).map((opt) => (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() => setCompetitorAction(opt.key)}
+                              className={cn(
+                                "rounded-xl border p-2.5 text-left text-xs transition",
+                                competitorAction === opt.key
+                                  ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)]"
+                                  : "border-border bg-bg",
+                              )}
+                            >
+                              <span className="block font-semibold text-fg">
+                                {opt.title}
+                              </span>
+                              <span className="mt-0.5 block text-[11px] text-fg-muted">
+                                {opt.desc}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {competitorAction === "UNDERCUT" && (
+                        <Field
+                          label="Preço mínimo que aceito vender (R$)"
+                          required
+                          hint="Nunca baixaremos o preço do seu ingresso para menos que isso."
+                        >
+                          <Input
+                            name="minPrice"
+                            inputMode="decimal"
+                            required
+                            value={minPrice}
+                            onChange={(e) => setMinPrice(e.target.value)}
+                            placeholder="R$ 0,00"
+                          />
+                        </Field>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. Assumir taxa do comprador */}
+                <div className="py-4">
+                  <label className="flex cursor-pointer items-start justify-between gap-3">
+                    <div>
+                      <p className="flex items-center gap-2 text-sm font-medium text-fg">
+                        Assumir a tarifa do comprador
+                        <Badge tone="success">Selo Sem taxa</Badge>
+                      </p>
+                      <p className="mt-0.5 text-xs text-fg-muted">
+                        Seu anúncio ganha o selo <strong>“Sem taxa”</strong> e
+                        prioridade na página do evento. A tarifa de
+                        processamento do pagamento sai do seu repasse apenas
+                        quando vendido.
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={absorbsBuyerFee}
+                      onChange={(e) => setAbsorbsBuyerFee(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
+                    />
+                  </label>
+                </div>
+
+                {/* 4. Valor original na bilheteria */}
+                <div className="py-4">
+                  <Field
+                    label="Valor original do ingresso na bilheteria (opcional)"
+                    hint="Preço pago no canal oficial. Fica visível para o comprador como referência."
+                  >
+                    <Input
+                      name="originalPrice"
+                      inputMode="decimal"
+                      value={originalPrice}
+                      onChange={(e) => setOriginalPrice(e.target.value)}
+                      placeholder="R$ 0,00"
+                    />
+                  </Field>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Field
+            label="Comprovante de compra (opcional)"
+            hint="Anexar o comprovante acelera a aprovação e aumenta a confiança."
           >
-            {TICKET_TYPES.map((type) => (
-              <option key={type.value} value={type.value}>
-                {type.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+            <FileDropzone
+              name="proof"
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              compact
+              label="Arraste o comprovante de compra ou clique para anexar"
+              hint="PDF, PNG, JPG ou WebP até 8 MB (acesso privado)"
+            />
+          </Field>
 
-        <Field label="Setor (opcional)">
-          <Input
-            name="sector"
-            defaultValue={extraction?.sector ?? ""}
-            placeholder="Ex.: Pista Premium"
-          />
-        </Field>
-      </div>
+          <Field label="Observações (opcional)">
+            <Textarea
+              name="notes"
+              rows={2}
+              placeholder="Ex.: transfiro pelo app oficial em até 30 minutos após a compra."
+            />
+          </Field>
 
-      <Field
-        label="Como você vai entregar"
-        required
-        hint="Toda entrega é registrada na plataforma para liberar a custódia."
-      >
-        <Select name="deliveryMethod" defaultValue="TRANSFERENCIA">
-          {DELIVERY_METHODS.map((method) => (
-            <option key={method.value} value={method.value}>
-              {method.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
+          <Feedback state={state} />
 
-      <Field
-        label="Comprovante de compra (opcional)"
-        hint="Anexar o comprovante acelera a aprovação e aumenta a confiança do comprador."
-      >
-        <input
-          type="file"
-          name="proof"
-          accept="image/png,image/jpeg,image/webp,application/pdf"
-          className="block w-full text-sm text-fg-muted file:mr-3 file:rounded-pill file:border-0 file:bg-surface-hover file:px-4 file:py-2 file:text-sm file:font-medium file:text-fg hover:file:bg-border"
-        />
-      </Field>
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending ? "Publicando..." : "Anunciar ingresso"}
+          </Button>
 
-      <Field label="Observações (opcional)">
-        <Textarea
-          name="notes"
-          rows={3}
-          placeholder="Ex.: transfiro pelo app da bilheteria em até 1 hora após a compra."
-        />
-      </Field>
-
-      <label className="flex items-start gap-2.5 text-sm text-fg-muted">
-        <input
-          type="checkbox"
-          name="acceptsOffers"
-          className="mt-0.5 h-4 w-4 accent-[color:var(--brand)]"
-        />
-        <span>
-          Aceito receber propostas de valor menor que o preço anunciado.
-        </span>
-      </label>
-
-      <Feedback state={state} />
-
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Publicando..." : "Publicar anúncio"}
-      </Button>
-
-      <p className="text-center text-xs text-fg-subtle">
-        Sem custo para anunciar. A taxa de 3% só é cobrada quando a venda é
-        concluída.
-      </p>
+          <p className="text-center text-xs text-fg-subtle">
+            Sem custo para anunciar. A taxa de 3% só é cobrada quando a venda é
+            concluída.
+          </p>
+        </Card>
+      )}
     </form>
   );
 }
@@ -316,7 +1538,7 @@ function WantedForm({ initialEvent }: { initialEvent: EventOption | null }) {
       <Feedback state={state} />
 
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Salvando..." : "Criar alerta"}
+        {pending ? "Salvando..." : "Registrar interesse"}
       </Button>
 
       <p className="text-center text-xs text-fg-subtle">
@@ -329,8 +1551,14 @@ function WantedForm({ initialEvent }: { initialEvent: EventOption | null }) {
 
 export function AnnounceTabs({
   initialEvent,
+  sellerVerified,
+  defaultDocument,
+  defaultPhone,
 }: {
   initialEvent: EventOption | null;
+  sellerVerified: boolean;
+  defaultDocument: string | null;
+  defaultPhone: string | null;
 }) {
   const [tab, setTab] = useState<"vender" | "comprar">("vender");
 
@@ -376,7 +1604,14 @@ export function AnnounceTabs({
       </div>
 
       {tab === "vender" ? (
-        <SellForm initialEvent={initialEvent} />
+        sellerVerified ? (
+          <SellForm initialEvent={initialEvent} />
+        ) : (
+          <SellerKycCard
+            defaultDocument={defaultDocument}
+            defaultPhone={defaultPhone}
+          />
+        )
       ) : (
         <WantedForm initialEvent={initialEvent} />
       )}

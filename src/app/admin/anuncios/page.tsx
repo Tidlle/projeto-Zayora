@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, FileText } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatBRL, formatDateShort, relativeTime } from "@/lib/format";
-import { TICKET_TYPES } from "@/lib/domain";
+import { formatTicketCategory } from "@/lib/domain";
 import { Badge, Card, EmptyState, Input } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { approveListing, rejectListing } from "../actions";
@@ -40,9 +40,7 @@ export default async function ModerationPage() {
   return (
     <ul className="space-y-4">
       {listings.map((listing) => {
-        const ticketLabel =
-          TICKET_TYPES.find((type) => type.value === listing.ticketType)?.label ??
-          listing.ticketType;
+        const ticketLabel = formatTicketCategory(listing.ticketType);
         const risk = listing.aiRiskScore;
 
         return (

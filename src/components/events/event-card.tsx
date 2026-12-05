@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { MapPin, Ticket } from "lucide-react";
 import { Badge } from "@/components/ui/primitives";
+import { SpotlightLink } from "@/components/ui/interactive";
 import { formatBRL, formatDateShort, proximityLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -28,10 +28,10 @@ export function EventCard({
   const hasTickets = event.listingCount > 0 && event.minPriceCents !== null;
 
   return (
-    <Link
+    <SpotlightLink
       href={`/eventos/${event.slug}`}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-border-strong",
+        "group flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:border-border-strong",
         className,
       )}
     >
@@ -41,6 +41,7 @@ export function EventCard({
             src={event.imageUrl}
             alt=""
             fill
+            unoptimized={event.imageUrl.startsWith("/api/")}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover transition duration-500 group-hover:scale-105"
           />
@@ -89,11 +90,11 @@ export function EventCard({
             <Badge tone="neutral">Sem ingressos ainda</Badge>
           )}
 
-          <span className="rounded-pill gradient-brand px-3.5 py-1.5 text-xs font-semibold text-white">
+          <span className="rounded-pill gradient-brand px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:brightness-110">
             {hasTickets ? "Comprar" : "Anunciar"}
           </span>
         </div>
       </div>
-    </Link>
+    </SpotlightLink>
   );
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { ai } from "@/lib/ai";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { isImage } from "@/lib/uploads";
 
 /**
@@ -9,8 +10,17 @@ import { isImage } from "@/lib/uploads";
  * A imagem não é gravada em disco: só passa pela camada de IA.
  */
 export async function POST(request: Request) {
-  if (!(await getSession())) {
+  const session = await getSession();
+  if (!session) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
+  const rl = checkRateLimit(`ai-extract:${session.userId}`, 10, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Muitas leituras seguidas. Aguarde alguns minutos." },
+      { status: 429 },
+    );
   }
 
   const formData = await request.formData();

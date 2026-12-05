@@ -6,33 +6,95 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ai } from "@/lib/ai";
 import { notifyMany } from "@/lib/notifications";
+import {
+  triggerCompetitorReactions,
+  type CompetitorRule,
+} from "@/lib/competitor-pricing";
 import { daysUntil, formatBRL, parseBRLToCents, slugify } from "@/lib/format";
-import { saveUpload } from "@/lib/uploads";
+import { isImage, saveUpload } from "@/lib/uploads";
 import {
   DELIVERY_METHODS,
   EVENT_CATEGORIES,
-  TICKET_TYPES,
   type DeliveryMethod,
-  type TicketType,
 } from "@/lib/domain";
 
 export type ListingState = { error?: string; success?: string } | undefined;
 
+const VALID_COMPETITOR_RULES: CompetitorRule[] = [
+  "OFF",
+  "NOTIFY_ON_PUBLISH",
+  "UNDERCUT_ON_PUBLISH",
+  "NOTIFY_ON_SALE",
+  "UNDERCUT_ON_SALE",
+];
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseDatesList(raw: FormDataEntryValue | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(String(raw));
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed
+          .map((d) => String(d).trim())
+          .filter((d) => ISO_DATE_RE.test(d)),
+      ),
+    ).sort();
+  } catch {
+    return [];
+  }
+}
+
 const newEventSchema = z.object({
   title: z.string().trim().min(3, "Informe o nome do evento."),
-  date: z.string().min(1, "Informe a data do evento."),
-  city: z.string().trim().min(2, "Informe a cidade."),
-  state: z.string().trim().length(2, "Use a sigla do estado, ex.: SP."),
+  date: z.string().regex(ISO_DATE_RE, "Informe a data do evento."),
+  city: z.string().trim().min(2, "Selecione ou informe a cidade do evento."),
+  state: z.string().trim().length(2, "Selecione o estado (UF) do evento."),
   venueName: z.string().trim().optional(),
   category: z.string().optional(),
 });
 
-async function resolveEventId(formData: FormData, userId: string) {
+async function resolveEventAndDates(
+  formData: FormData,
+  userId: string,
+): Promise<{ eventId: string; selectedDates: string[] }> {
   const existingId = String(formData.get("eventId") ?? "").trim();
+  const submittedSelectedDates = parseDatesList(formData.get("selectedDates"));
+  const addedDates = parseDatesList(formData.get("addedDates"));
+
   if (existingId) {
     const event = await prisma.event.findUnique({ where: { id: existingId } });
     if (!event) throw new Error("Evento não encontrado.");
-    return event.id;
+
+    // Se o vendedor cadastrou novas datas no festival, anexamos ao evento.
+    if (addedDates.length > 0) {
+      let currentExtra: string[] = [];
+      if (event.extraDates) {
+        try {
+          const parsed = JSON.parse(event.extraDates);
+          if (Array.isArray(parsed)) currentExtra = parsed;
+        } catch {
+          currentExtra = [];
+        }
+      }
+      const primaryIso = event.date.toISOString().slice(0, 10);
+      const merged = Array.from(
+        new Set([...currentExtra, ...addedDates]),
+      ).filter((d) => d !== primaryIso);
+
+      await prisma.event.update({
+        where: { id: event.id },
+        data: { extraDates: merged.length ? JSON.stringify(merged) : null },
+      });
+    }
+
+    const finalDates = submittedSelectedDates.length
+      ? submittedSelectedDates
+      : [event.date.toISOString().slice(0, 10)];
+
+    return { eventId: event.id, selectedDates: finalDates };
   }
 
   const parsed = newEventSchema.safeParse({
@@ -49,11 +111,25 @@ async function resolveEventId(formData: FormData, userId: string) {
   const data = parsed.data;
   const date = new Date(`${data.date}T21:00:00`);
   if (Number.isNaN(date.getTime())) throw new Error("Data do evento inválida.");
+  if (date.getTime() < Date.now() - 2 * 60 * 60 * 1000) {
+    throw new Error("A data do evento precisa ser hoje ou no futuro.");
+  }
 
   const state = data.state.toUpperCase();
   const category = EVENT_CATEGORIES.some((item) => item.value === data.category)
     ? data.category!
-    : "OUTROS";
+    : "SHOW";
+
+  let imageUrl: string | null = null;
+  const eventImage = formData.get("eventImage");
+  if (eventImage instanceof File && eventImage.size > 0) {
+    if (!isImage(eventImage)) {
+      throw new Error("A foto do evento precisa ser PNG, JPG ou WebP.");
+    }
+    const uploaded = await saveUpload(eventImage, "eventos");
+    if (!uploaded.ok) throw new Error(uploaded.error);
+    imageUrl = uploaded.url;
+  }
 
   let venueId: string | null = null;
   if (data.venueName) {
@@ -66,10 +142,13 @@ async function resolveEventId(formData: FormData, userId: string) {
     venueId = venue.id;
   }
 
-  // Slug único: se já existir, acrescentamos um sufixo curto.
   const base = slugify(data.title);
   let slug = base;
-  for (let attempt = 1; await prisma.event.findUnique({ where: { slug } }); attempt++) {
+  for (
+    let attempt = 1;
+    await prisma.event.findUnique({ where: { slug } });
+    attempt++
+  ) {
     slug = `${base}-${attempt}`;
   }
 
@@ -82,11 +161,15 @@ async function resolveEventId(formData: FormData, userId: string) {
     date,
   });
 
+  const extra = addedDates.filter((d) => d !== data.date);
+
   const event = await prisma.event.create({
     data: {
       slug,
       title: data.title,
       date,
+      extraDates: extra.length ? JSON.stringify(extra) : null,
+      imageUrl,
       city: data.city,
       state,
       category,
@@ -96,7 +179,11 @@ async function resolveEventId(formData: FormData, userId: string) {
     },
   });
 
-  return event.id;
+  const allSelected = Array.from(
+    new Set([data.date, ...submittedSelectedDates, ...extra]),
+  ).sort();
+
+  return { eventId: event.id, selectedDates: allSelected };
 }
 
 export async function createListing(
@@ -105,9 +192,19 @@ export async function createListing(
 ): Promise<ListingState> {
   const user = await requireUser("/entrar?next=/anunciar");
 
+  if (!user.verified || !user.document || !user.phone) {
+    return {
+      error:
+        "Confirme seu CPF e WhatsApp logo acima para publicar seu ingresso com segurança.",
+    };
+  }
+
   let eventId: string;
+  let selectedDates: string[];
   try {
-    eventId = await resolveEventId(formData, user.id);
+    const resolved = await resolveEventAndDates(formData, user.id);
+    eventId = resolved.eventId;
+    selectedDates = resolved.selectedDates;
   } catch (error) {
     return { error: (error as Error).message };
   }
@@ -122,14 +219,93 @@ export async function createListing(
     Math.max(1, Number(formData.get("quantity") ?? 1) || 1),
   );
 
-  const ticketType = String(formData.get("ticketType") ?? "INTEIRA");
-  if (!TICKET_TYPES.some((type) => type.value === ticketType)) {
-    return { error: "Tipo de ingresso inválido." };
+  const sector = String(formData.get("sector") ?? "").trim().slice(0, 50);
+  if (!sector) {
+    return { error: "Informe ou escolha o tipo/setor do ingresso (ex.: Pista, VIP)." };
   }
 
-  const deliveryMethod = String(formData.get("deliveryMethod") ?? "TRANSFERENCIA");
-  if (!DELIVERY_METHODS.some((method) => method.value === deliveryMethod)) {
-    return { error: "Forma de entrega inválida." };
+  const ticketType = String(formData.get("ticketType") ?? "INTEIRA")
+    .trim()
+    .slice(0, 50);
+  if (!ticketType) {
+    return {
+      error: "Informe ou escolha a categoria do ingresso (ex.: Inteira, Meia).",
+    };
+  }
+
+  const isPhysical = formData.get("isPhysical") === "on";
+  const rawDelivery = String(formData.get("deliveryMethod") ?? "TRANSFERENCIA");
+  const deliveryMethod: DeliveryMethod = isPhysical
+    ? "FISICO"
+    : DELIVERY_METHODS.some((m) => m.value === rawDelivery)
+      ? (rawDelivery as DeliveryMethod)
+      : "TRANSFERENCIA";
+
+  let physicalState: string | null = null;
+  let physicalCity: string | null = null;
+  if (deliveryMethod === "FISICO") {
+    physicalState = String(formData.get("physicalState") ?? "")
+      .trim()
+      .toUpperCase();
+    physicalCity = String(formData.get("physicalCity") ?? "").trim();
+    if (physicalState.length !== 2 || physicalCity.length < 2) {
+      return {
+        error:
+          "Para ingresso físico, selecione o Estado e a Cidade onde o ingresso se encontra.",
+      };
+    }
+  }
+
+  const sellTogether = quantity > 1 && formData.get("sellTogether") === "on";
+  // Igual ao modelo de referência: lote fechado desabilita negociação unitária.
+  const acceptsOffers = !sellTogether && formData.get("acceptsOffers") === "on";
+
+  let autoAcceptMinCents: number | null = null;
+  const rawAutoAccept = String(formData.get("autoAcceptMin") ?? "").trim();
+  if (acceptsOffers && rawAutoAccept) {
+    const parsedAuto = parseBRLToCents(rawAutoAccept);
+    if (!parsedAuto || parsedAuto < 500 || parsedAuto >= priceCents) {
+      return {
+        error:
+          "O valor de aceite automático precisa ser de pelo menos R$ 5,00 e menor que o preço do anúncio.",
+      };
+    }
+    autoAcceptMinCents = parsedAuto;
+  }
+
+  const rawRule = String(formData.get("competitorRule") ?? "OFF") as CompetitorRule;
+  const competitorRule: CompetitorRule = VALID_COMPETITOR_RULES.includes(rawRule)
+    ? rawRule
+    : "OFF";
+
+  let minPriceCents: number | null = null;
+  if (competitorRule.startsWith("UNDERCUT_")) {
+    const parsedMin = parseBRLToCents(String(formData.get("minPrice") ?? ""));
+    if (!parsedMin || parsedMin < 500 || parsedMin >= priceCents) {
+      return {
+        error:
+          "Para baixar o preço automaticamente, informe um preço mínimo válido e menor que o valor anunciado.",
+      };
+    }
+    minPriceCents = parsedMin;
+  }
+
+  const absorbsBuyerFee = formData.get("absorbsBuyerFee") === "on";
+  if (absorbsBuyerFee && priceCents < 1000) {
+    return {
+      error:
+        'Para ativar o selo "Sem taxa", o preço do ingresso precisa ser de no mínimo R$ 10,00.',
+    };
+  }
+
+  let originalPriceCents: number | null = null;
+  const rawOriginal = String(formData.get("originalPrice") ?? "").trim();
+  if (rawOriginal) {
+    const parsedOrig = parseBRLToCents(rawOriginal);
+    if (!parsedOrig || parsedOrig <= 0) {
+      return { error: "Informe um valor original válido ou deixe em branco." };
+    }
+    originalPriceCents = parsedOrig;
   }
 
   let proofUrl: string | null = null;
@@ -140,7 +316,6 @@ export async function createListing(
     proofUrl = upload.url;
   }
 
-  // Sinais para a análise de risco.
   const [event, marketListings, completedSales] = await Promise.all([
     prisma.event.findUniqueOrThrow({ where: { id: eventId } }),
     prisma.listing.findMany({
@@ -166,7 +341,7 @@ export async function createListing(
     }),
     ai().estimateFairPrice({
       eventTitle: event.title,
-      ticketType,
+      ticketType: `${sector} (${ticketType})`,
       daysUntilEvent,
       marketPricesCents,
       askingPriceCents: priceCents,
@@ -179,13 +354,21 @@ export async function createListing(
       sellerId: user.id,
       quantity,
       priceCents,
-      ticketType: ticketType as TicketType,
-      sector: String(formData.get("sector") ?? "").trim() || null,
-      acceptsOffers: formData.get("acceptsOffers") === "on",
-      deliveryMethod: deliveryMethod as DeliveryMethod,
+      originalPriceCents,
+      ticketType,
+      sector,
+      eventDates: JSON.stringify(selectedDates),
+      acceptsOffers,
+      autoAcceptMinCents,
+      sellTogether,
+      absorbsBuyerFee,
+      competitorRule,
+      minPriceCents,
+      deliveryMethod,
+      physicalState,
+      physicalCity,
       proofUrl,
       notes: String(formData.get("notes") ?? "").trim() || null,
-      // Risco alto vai direto para a fila humana; o resto publica na hora.
       status: risk.level === "alto" ? "PENDING" : "APPROVED",
       aiRiskScore: risk.score,
       aiRiskReason: risk.reasons.join(" · "),
@@ -193,26 +376,38 @@ export async function createListing(
     },
   });
 
-  // Avisa quem criou alerta de preço para este evento.
-  const alerts = await prisma.priceAlert.findMany({
-    where: {
-      eventId,
-      active: true,
-      userId: { not: user.id },
-      OR: [{ maxPriceCents: null }, { maxPriceCents: { gte: priceCents } }],
-    },
-  });
+  if (listing.status === "APPROVED") {
+    const alerts = await prisma.priceAlert.findMany({
+      where: {
+        eventId,
+        active: true,
+        userId: { not: user.id },
+        OR: [{ maxPriceCents: null }, { maxPriceCents: { gte: priceCents } }],
+      },
+    });
 
-  if (listing.status === "APPROVED" && alerts.length) {
-    await notifyMany(
-      alerts.map((alert) => ({
-        userId: alert.userId,
-        type: "PRICE_ALERT",
-        title: "Apareceu ingresso no seu alerta",
-        body: `${event.title}: ingresso por ${formatBRL(priceCents)}.`,
-        link: `/eventos/${event.slug}`,
-      })),
-    );
+    if (alerts.length) {
+      await notifyMany(
+        alerts.map((alert) => ({
+          userId: alert.userId,
+          type: "PRICE_ALERT",
+          title: "Apareceu ingresso no seu alerta",
+          body: `${event.title}: ingresso (${sector}) por ${formatBRL(priceCents)}.`,
+          link: `/eventos/${event.slug}`,
+        })),
+      );
+    }
+
+    await triggerCompetitorReactions({
+      eventId,
+      eventTitle: event.title,
+      eventSlug: event.slug,
+      excludeListingId: listing.id,
+      excludeSellerId: user.id,
+      sector,
+      priceCents,
+      moment: "PUBLISH",
+    });
   }
 
   redirect(

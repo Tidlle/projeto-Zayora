@@ -8,8 +8,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { Card, SectionTitle } from "@/components/ui/primitives";
+import { AccordionFAQ, SpotlightCard } from "@/components/ui/interactive";
 import { ButtonLink } from "@/components/ui/button";
 import { PLATFORM_FEE_RATE } from "@/lib/domain";
+import { FeeCalculator } from "./fee-calculator";
 
 export const metadata: Metadata = {
   title: "Como funciona",
@@ -54,12 +56,12 @@ const advantages = [
   {
     icon: Gift,
     title: "Indique e ganhe",
-    text: "Compartilhe seu link e receba comissão sobre as transações dos indicados.",
+    text: "Compartilhe seu link e receba 20% da nossa taxa em cada compra concluída pelos seus indicados.",
   },
   {
     icon: ScaleIcon,
-    title: "Disputas mediadas",
-    text: "Teve problema? Abra uma disputa e a equipe decide com base nas evidências.",
+    title: "Disputas e reembolso claro",
+    text: "Teve problema? Abra uma disputa e nossa equipe decide com base nas evidências registradas.",
   },
 ];
 
@@ -80,27 +82,31 @@ export default function HowItWorksPage() {
           title="Passo a passo da negociação"
           description="Cada etapa é registrada pela plataforma para proteger os dois lados."
         />
-        <ol className="space-y-4">
-          {steps.map((step, index) => (
-            <li key={step.title}>
-              <Card className="flex gap-4 p-5">
-                <span className="gradient-brand flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display font-bold text-white">
+        <div className="relative pl-12">
+          <div
+            aria-hidden
+            className="beam-line absolute bottom-4 left-4 top-4 w-0.5 rounded-full"
+          />
+          <ol className="space-y-4">
+            {steps.map((step, index) => (
+              <li key={step.title} className="relative">
+                <span className="gradient-brand absolute -left-12 top-4 flex h-9 w-9 items-center justify-center rounded-full font-display font-bold text-white shadow-soft">
                   {index + 1}
                 </span>
-                <div>
+                <SpotlightCard className="p-5">
                   <p className="font-medium text-fg">{step.title}</p>
                   <p className="mt-1 text-sm text-fg-muted">{step.text}</p>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ol>
+                </SpotlightCard>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className="mt-16">
         <SectionTitle
           title="A menor taxa do mercado de revenda"
-          description="Outras plataformas cobram até 20% sobre o valor do ingresso. Aqui a taxa é fixa e sai do vendedor — o comprador paga exatamente o preço anunciado."
+          description="Outras plataformas chegam a cobrar até 20% de taxa de serviço. No Zayora a taxa de intermediação é fixa em 3% e sai apenas do vendedor — o comprador paga somente o valor do ingresso mais a tarifa operacional do meio de pagamento escolhido (Pix ou Cartão)."
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Card className="ring-gradient p-6">
@@ -122,6 +128,10 @@ export default function HowItWorksPage() {
               Taxas que podem chegar a um quinto do valor do ingresso.
             </p>
           </Card>
+        </div>
+
+        <div className="mt-6">
+          <FeeCalculator />
         </div>
       </section>
 
@@ -177,6 +187,42 @@ export default function HowItWorksPage() {
             </Card>
           ))}
         </div>
+      </section>
+
+      <section className="mt-16">
+        <SectionTitle
+          title="Perguntas frequentes"
+          description="As respostas diretas para as dúvidas mais comuns antes de negociar."
+        />
+        <AccordionFAQ
+          items={[
+            {
+              question: "Quando o vendedor recebe o dinheiro da venda?",
+              answer:
+                "O pagamento é liberado imediatamente assim que o comprador confirma que recebeu o ingresso em seu nome, ou automaticamente a partir de 24 horas após o evento caso nenhuma disputa tenha sido aberta.",
+            },
+            {
+              question: "E se o vendedor não enviar o ingresso dentro do prazo?",
+              answer:
+                "Todo pedido pago possui um cronômetro visível para as duas partes. Se o vendedor não registrar a entrega dentro do prazo limite, o sistema cancela o pedido sozinho e estorna 100% do valor ao comprador.",
+            },
+            {
+              question: "Como funciona a transferência do ingresso para o meu nome?",
+              answer:
+                "Na maioria das bilheterias oficiais (Ingresse, Ticketmaster, Sympla, Shotgun, Eventim e Guichê Web), o vendedor transfere a titularidade pelo próprio aplicativo oficial usando o e-mail que você informar no chat do pedido — invalidando o código antigo.",
+            },
+            {
+              question: "Posso vender apenas o par ou lote fechado de ingressos?",
+              answer:
+                "Sim! Ao anunciar 2 ou mais ingressos, você pode marcar a opção 'Só vende junto' para impedir compras avulsas e vender o pacote completo de uma vez.",
+            },
+            {
+              question: "Como funcionam os saques da carteira?",
+              answer:
+                "Assim que a venda é concluída, 97% do valor anunciado entra no seu saldo disponível. Basta cadastrar seu CPF e chave Pix no perfil e solicitar o saque (mínimo de R$ 10,00).",
+            },
+          ]}
+        />
       </section>
 
       <section className="mt-16 rounded-card border border-border bg-bg-elevated px-6 py-10 text-center">

@@ -29,6 +29,10 @@ export type AggregateListing = {
 export type ListingAvgAggregateOutputType = {
   quantity: number | null
   priceCents: number | null
+  previousPriceCents: number | null
+  originalPriceCents: number | null
+  autoAcceptMinCents: number | null
+  minPriceCents: number | null
   aiRiskScore: number | null
   aiFairPriceCents: number | null
 }
@@ -36,6 +40,10 @@ export type ListingAvgAggregateOutputType = {
 export type ListingSumAggregateOutputType = {
   quantity: number | null
   priceCents: number | null
+  previousPriceCents: number | null
+  originalPriceCents: number | null
+  autoAcceptMinCents: number | null
+  minPriceCents: number | null
   aiRiskScore: number | null
   aiFairPriceCents: number | null
 }
@@ -46,10 +54,20 @@ export type ListingMinAggregateOutputType = {
   sellerId: string | null
   quantity: number | null
   priceCents: number | null
+  previousPriceCents: number | null
+  originalPriceCents: number | null
   ticketType: string | null
   sector: string | null
+  eventDates: string | null
   acceptsOffers: boolean | null
+  autoAcceptMinCents: number | null
+  sellTogether: boolean | null
+  absorbsBuyerFee: boolean | null
+  competitorRule: string | null
+  minPriceCents: number | null
   deliveryMethod: string | null
+  physicalState: string | null
+  physicalCity: string | null
   proofUrl: string | null
   notes: string | null
   status: string | null
@@ -67,10 +85,20 @@ export type ListingMaxAggregateOutputType = {
   sellerId: string | null
   quantity: number | null
   priceCents: number | null
+  previousPriceCents: number | null
+  originalPriceCents: number | null
   ticketType: string | null
   sector: string | null
+  eventDates: string | null
   acceptsOffers: boolean | null
+  autoAcceptMinCents: number | null
+  sellTogether: boolean | null
+  absorbsBuyerFee: boolean | null
+  competitorRule: string | null
+  minPriceCents: number | null
   deliveryMethod: string | null
+  physicalState: string | null
+  physicalCity: string | null
   proofUrl: string | null
   notes: string | null
   status: string | null
@@ -88,10 +116,20 @@ export type ListingCountAggregateOutputType = {
   sellerId: number
   quantity: number
   priceCents: number
+  previousPriceCents: number
+  originalPriceCents: number
   ticketType: number
   sector: number
+  eventDates: number
   acceptsOffers: number
+  autoAcceptMinCents: number
+  sellTogether: number
+  absorbsBuyerFee: number
+  competitorRule: number
+  minPriceCents: number
   deliveryMethod: number
+  physicalState: number
+  physicalCity: number
   proofUrl: number
   notes: number
   status: number
@@ -108,6 +146,10 @@ export type ListingCountAggregateOutputType = {
 export type ListingAvgAggregateInputType = {
   quantity?: true
   priceCents?: true
+  previousPriceCents?: true
+  originalPriceCents?: true
+  autoAcceptMinCents?: true
+  minPriceCents?: true
   aiRiskScore?: true
   aiFairPriceCents?: true
 }
@@ -115,6 +157,10 @@ export type ListingAvgAggregateInputType = {
 export type ListingSumAggregateInputType = {
   quantity?: true
   priceCents?: true
+  previousPriceCents?: true
+  originalPriceCents?: true
+  autoAcceptMinCents?: true
+  minPriceCents?: true
   aiRiskScore?: true
   aiFairPriceCents?: true
 }
@@ -125,10 +171,20 @@ export type ListingMinAggregateInputType = {
   sellerId?: true
   quantity?: true
   priceCents?: true
+  previousPriceCents?: true
+  originalPriceCents?: true
   ticketType?: true
   sector?: true
+  eventDates?: true
   acceptsOffers?: true
+  autoAcceptMinCents?: true
+  sellTogether?: true
+  absorbsBuyerFee?: true
+  competitorRule?: true
+  minPriceCents?: true
   deliveryMethod?: true
+  physicalState?: true
+  physicalCity?: true
   proofUrl?: true
   notes?: true
   status?: true
@@ -146,10 +202,20 @@ export type ListingMaxAggregateInputType = {
   sellerId?: true
   quantity?: true
   priceCents?: true
+  previousPriceCents?: true
+  originalPriceCents?: true
   ticketType?: true
   sector?: true
+  eventDates?: true
   acceptsOffers?: true
+  autoAcceptMinCents?: true
+  sellTogether?: true
+  absorbsBuyerFee?: true
+  competitorRule?: true
+  minPriceCents?: true
   deliveryMethod?: true
+  physicalState?: true
+  physicalCity?: true
   proofUrl?: true
   notes?: true
   status?: true
@@ -167,10 +233,20 @@ export type ListingCountAggregateInputType = {
   sellerId?: true
   quantity?: true
   priceCents?: true
+  previousPriceCents?: true
+  originalPriceCents?: true
   ticketType?: true
   sector?: true
+  eventDates?: true
   acceptsOffers?: true
+  autoAcceptMinCents?: true
+  sellTogether?: true
+  absorbsBuyerFee?: true
+  competitorRule?: true
+  minPriceCents?: true
   deliveryMethod?: true
+  physicalState?: true
+  physicalCity?: true
   proofUrl?: true
   notes?: true
   status?: true
@@ -275,10 +351,20 @@ export type ListingGroupByOutputType = {
   sellerId: string
   quantity: number
   priceCents: number
+  previousPriceCents: number | null
+  originalPriceCents: number | null
   ticketType: string
   sector: string | null
+  eventDates: string | null
   acceptsOffers: boolean
+  autoAcceptMinCents: number | null
+  sellTogether: boolean
+  absorbsBuyerFee: boolean
+  competitorRule: string
+  minPriceCents: number | null
   deliveryMethod: string
+  physicalState: string | null
+  physicalCity: string | null
   proofUrl: string | null
   notes: string | null
   status: string
@@ -319,10 +405,20 @@ export type ListingWhereInput = {
   sellerId?: Prisma.StringFilter<"Listing"> | string
   quantity?: Prisma.IntFilter<"Listing"> | number
   priceCents?: Prisma.IntFilter<"Listing"> | number
+  previousPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
+  originalPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   ticketType?: Prisma.StringFilter<"Listing"> | string
   sector?: Prisma.StringNullableFilter<"Listing"> | string | null
+  eventDates?: Prisma.StringNullableFilter<"Listing"> | string | null
   acceptsOffers?: Prisma.BoolFilter<"Listing"> | boolean
+  autoAcceptMinCents?: Prisma.IntNullableFilter<"Listing"> | number | null
+  sellTogether?: Prisma.BoolFilter<"Listing"> | boolean
+  absorbsBuyerFee?: Prisma.BoolFilter<"Listing"> | boolean
+  competitorRule?: Prisma.StringFilter<"Listing"> | string
+  minPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringFilter<"Listing"> | string
+  physicalState?: Prisma.StringNullableFilter<"Listing"> | string | null
+  physicalCity?: Prisma.StringNullableFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
   notes?: Prisma.StringNullableFilter<"Listing"> | string | null
   status?: Prisma.StringFilter<"Listing"> | string
@@ -344,10 +440,20 @@ export type ListingOrderByWithRelationInput = {
   sellerId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   ticketType?: Prisma.SortOrder
   sector?: Prisma.SortOrderInput | Prisma.SortOrder
+  eventDates?: Prisma.SortOrderInput | Prisma.SortOrder
   acceptsOffers?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellTogether?: Prisma.SortOrder
+  absorbsBuyerFee?: Prisma.SortOrder
+  competitorRule?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  physicalState?: Prisma.SortOrderInput | Prisma.SortOrder
+  physicalCity?: Prisma.SortOrderInput | Prisma.SortOrder
   proofUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -372,10 +478,20 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   sellerId?: Prisma.StringFilter<"Listing"> | string
   quantity?: Prisma.IntFilter<"Listing"> | number
   priceCents?: Prisma.IntFilter<"Listing"> | number
+  previousPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
+  originalPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   ticketType?: Prisma.StringFilter<"Listing"> | string
   sector?: Prisma.StringNullableFilter<"Listing"> | string | null
+  eventDates?: Prisma.StringNullableFilter<"Listing"> | string | null
   acceptsOffers?: Prisma.BoolFilter<"Listing"> | boolean
+  autoAcceptMinCents?: Prisma.IntNullableFilter<"Listing"> | number | null
+  sellTogether?: Prisma.BoolFilter<"Listing"> | boolean
+  absorbsBuyerFee?: Prisma.BoolFilter<"Listing"> | boolean
+  competitorRule?: Prisma.StringFilter<"Listing"> | string
+  minPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringFilter<"Listing"> | string
+  physicalState?: Prisma.StringNullableFilter<"Listing"> | string | null
+  physicalCity?: Prisma.StringNullableFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
   notes?: Prisma.StringNullableFilter<"Listing"> | string | null
   status?: Prisma.StringFilter<"Listing"> | string
@@ -397,10 +513,20 @@ export type ListingOrderByWithAggregationInput = {
   sellerId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   ticketType?: Prisma.SortOrder
   sector?: Prisma.SortOrderInput | Prisma.SortOrder
+  eventDates?: Prisma.SortOrderInput | Prisma.SortOrder
   acceptsOffers?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  sellTogether?: Prisma.SortOrder
+  absorbsBuyerFee?: Prisma.SortOrder
+  competitorRule?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  physicalState?: Prisma.SortOrderInput | Prisma.SortOrder
+  physicalCity?: Prisma.SortOrderInput | Prisma.SortOrder
   proofUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -426,10 +552,20 @@ export type ListingScalarWhereWithAggregatesInput = {
   sellerId?: Prisma.StringWithAggregatesFilter<"Listing"> | string
   quantity?: Prisma.IntWithAggregatesFilter<"Listing"> | number
   priceCents?: Prisma.IntWithAggregatesFilter<"Listing"> | number
+  previousPriceCents?: Prisma.IntNullableWithAggregatesFilter<"Listing"> | number | null
+  originalPriceCents?: Prisma.IntNullableWithAggregatesFilter<"Listing"> | number | null
   ticketType?: Prisma.StringWithAggregatesFilter<"Listing"> | string
   sector?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
+  eventDates?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   acceptsOffers?: Prisma.BoolWithAggregatesFilter<"Listing"> | boolean
+  autoAcceptMinCents?: Prisma.IntNullableWithAggregatesFilter<"Listing"> | number | null
+  sellTogether?: Prisma.BoolWithAggregatesFilter<"Listing"> | boolean
+  absorbsBuyerFee?: Prisma.BoolWithAggregatesFilter<"Listing"> | boolean
+  competitorRule?: Prisma.StringWithAggregatesFilter<"Listing"> | string
+  minPriceCents?: Prisma.IntNullableWithAggregatesFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringWithAggregatesFilter<"Listing"> | string
+  physicalState?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
+  physicalCity?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Listing"> | string
@@ -445,10 +581,20 @@ export type ListingCreateInput = {
   id?: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -470,10 +616,20 @@ export type ListingUncheckedCreateInput = {
   sellerId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -491,10 +647,20 @@ export type ListingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -516,10 +682,20 @@ export type ListingUncheckedUpdateInput = {
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -539,10 +715,20 @@ export type ListingCreateManyInput = {
   sellerId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -558,10 +744,20 @@ export type ListingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -579,10 +775,20 @@ export type ListingUncheckedUpdateManyInput = {
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -610,10 +816,20 @@ export type ListingCountOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrder
   ticketType?: Prisma.SortOrder
   sector?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrder
   acceptsOffers?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrder
+  sellTogether?: Prisma.SortOrder
+  absorbsBuyerFee?: Prisma.SortOrder
+  competitorRule?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  physicalState?: Prisma.SortOrder
+  physicalCity?: Prisma.SortOrder
   proofUrl?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -628,6 +844,10 @@ export type ListingCountOrderByAggregateInput = {
 export type ListingAvgOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrder
   aiRiskScore?: Prisma.SortOrder
   aiFairPriceCents?: Prisma.SortOrder
 }
@@ -638,10 +858,20 @@ export type ListingMaxOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrder
   ticketType?: Prisma.SortOrder
   sector?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrder
   acceptsOffers?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrder
+  sellTogether?: Prisma.SortOrder
+  absorbsBuyerFee?: Prisma.SortOrder
+  competitorRule?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  physicalState?: Prisma.SortOrder
+  physicalCity?: Prisma.SortOrder
   proofUrl?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -659,10 +889,20 @@ export type ListingMinOrderByAggregateInput = {
   sellerId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrder
   ticketType?: Prisma.SortOrder
   sector?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrder
   acceptsOffers?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrder
+  sellTogether?: Prisma.SortOrder
+  absorbsBuyerFee?: Prisma.SortOrder
+  competitorRule?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  physicalState?: Prisma.SortOrder
+  physicalCity?: Prisma.SortOrder
   proofUrl?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -677,6 +917,10 @@ export type ListingMinOrderByAggregateInput = {
 export type ListingSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
+  previousPriceCents?: Prisma.SortOrder
+  originalPriceCents?: Prisma.SortOrder
+  autoAcceptMinCents?: Prisma.SortOrder
+  minPriceCents?: Prisma.SortOrder
   aiRiskScore?: Prisma.SortOrder
   aiFairPriceCents?: Prisma.SortOrder
 }
@@ -810,10 +1054,20 @@ export type ListingCreateWithoutSellerInput = {
   id?: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -833,10 +1087,20 @@ export type ListingUncheckedCreateWithoutSellerInput = {
   eventId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -884,10 +1148,20 @@ export type ListingScalarWhereInput = {
   sellerId?: Prisma.StringFilter<"Listing"> | string
   quantity?: Prisma.IntFilter<"Listing"> | number
   priceCents?: Prisma.IntFilter<"Listing"> | number
+  previousPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
+  originalPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   ticketType?: Prisma.StringFilter<"Listing"> | string
   sector?: Prisma.StringNullableFilter<"Listing"> | string | null
+  eventDates?: Prisma.StringNullableFilter<"Listing"> | string | null
   acceptsOffers?: Prisma.BoolFilter<"Listing"> | boolean
+  autoAcceptMinCents?: Prisma.IntNullableFilter<"Listing"> | number | null
+  sellTogether?: Prisma.BoolFilter<"Listing"> | boolean
+  absorbsBuyerFee?: Prisma.BoolFilter<"Listing"> | boolean
+  competitorRule?: Prisma.StringFilter<"Listing"> | string
+  minPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringFilter<"Listing"> | string
+  physicalState?: Prisma.StringNullableFilter<"Listing"> | string | null
+  physicalCity?: Prisma.StringNullableFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
   notes?: Prisma.StringNullableFilter<"Listing"> | string | null
   status?: Prisma.StringFilter<"Listing"> | string
@@ -903,10 +1177,20 @@ export type ListingCreateWithoutEventInput = {
   id?: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -926,10 +1210,20 @@ export type ListingUncheckedCreateWithoutEventInput = {
   sellerId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -972,10 +1266,20 @@ export type ListingCreateWithoutOffersInput = {
   id?: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -996,10 +1300,20 @@ export type ListingUncheckedCreateWithoutOffersInput = {
   sellerId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -1032,10 +1346,20 @@ export type ListingUpdateWithoutOffersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1056,10 +1380,20 @@ export type ListingUncheckedUpdateWithoutOffersInput = {
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1076,10 +1410,20 @@ export type ListingCreateWithoutOrdersInput = {
   id?: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -1100,10 +1444,20 @@ export type ListingUncheckedCreateWithoutOrdersInput = {
   sellerId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -1136,10 +1490,20 @@ export type ListingUpdateWithoutOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1160,10 +1524,20 @@ export type ListingUncheckedUpdateWithoutOrdersInput = {
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1181,10 +1555,20 @@ export type ListingCreateManySellerInput = {
   eventId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -1200,10 +1584,20 @@ export type ListingUpdateWithoutSellerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1223,10 +1617,20 @@ export type ListingUncheckedUpdateWithoutSellerInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1245,10 +1649,20 @@ export type ListingUncheckedUpdateManyWithoutSellerInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1265,10 +1679,20 @@ export type ListingCreateManyEventInput = {
   sellerId: string
   quantity?: number
   priceCents: number
+  previousPriceCents?: number | null
+  originalPriceCents?: number | null
   ticketType?: string
   sector?: string | null
+  eventDates?: string | null
   acceptsOffers?: boolean
+  autoAcceptMinCents?: number | null
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: string
+  minPriceCents?: number | null
   deliveryMethod?: string
+  physicalState?: string | null
+  physicalCity?: string | null
   proofUrl?: string | null
   notes?: string | null
   status?: string
@@ -1284,10 +1708,20 @@ export type ListingUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1307,10 +1741,20 @@ export type ListingUncheckedUpdateWithoutEventInput = {
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1329,10 +1773,20 @@ export type ListingUncheckedUpdateManyWithoutEventInput = {
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  previousPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ticketType?: Prisma.StringFieldUpdateOperationsInput | string
   sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acceptsOffers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoAcceptMinCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sellTogether?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  absorbsBuyerFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
+  minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1390,10 +1844,20 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sellerId?: boolean
   quantity?: boolean
   priceCents?: boolean
+  previousPriceCents?: boolean
+  originalPriceCents?: boolean
   ticketType?: boolean
   sector?: boolean
+  eventDates?: boolean
   acceptsOffers?: boolean
+  autoAcceptMinCents?: boolean
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: boolean
+  minPriceCents?: boolean
   deliveryMethod?: boolean
+  physicalState?: boolean
+  physicalCity?: boolean
   proofUrl?: boolean
   notes?: boolean
   status?: boolean
@@ -1416,10 +1880,20 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   sellerId?: boolean
   quantity?: boolean
   priceCents?: boolean
+  previousPriceCents?: boolean
+  originalPriceCents?: boolean
   ticketType?: boolean
   sector?: boolean
+  eventDates?: boolean
   acceptsOffers?: boolean
+  autoAcceptMinCents?: boolean
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: boolean
+  minPriceCents?: boolean
   deliveryMethod?: boolean
+  physicalState?: boolean
+  physicalCity?: boolean
   proofUrl?: boolean
   notes?: boolean
   status?: boolean
@@ -1439,10 +1913,20 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   sellerId?: boolean
   quantity?: boolean
   priceCents?: boolean
+  previousPriceCents?: boolean
+  originalPriceCents?: boolean
   ticketType?: boolean
   sector?: boolean
+  eventDates?: boolean
   acceptsOffers?: boolean
+  autoAcceptMinCents?: boolean
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: boolean
+  minPriceCents?: boolean
   deliveryMethod?: boolean
+  physicalState?: boolean
+  physicalCity?: boolean
   proofUrl?: boolean
   notes?: boolean
   status?: boolean
@@ -1462,10 +1946,20 @@ export type ListingSelectScalar = {
   sellerId?: boolean
   quantity?: boolean
   priceCents?: boolean
+  previousPriceCents?: boolean
+  originalPriceCents?: boolean
   ticketType?: boolean
   sector?: boolean
+  eventDates?: boolean
   acceptsOffers?: boolean
+  autoAcceptMinCents?: boolean
+  sellTogether?: boolean
+  absorbsBuyerFee?: boolean
+  competitorRule?: boolean
+  minPriceCents?: boolean
   deliveryMethod?: boolean
+  physicalState?: boolean
+  physicalCity?: boolean
   proofUrl?: boolean
   notes?: boolean
   status?: boolean
@@ -1477,7 +1971,7 @@ export type ListingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "sellerId" | "quantity" | "priceCents" | "ticketType" | "sector" | "acceptsOffers" | "deliveryMethod" | "proofUrl" | "notes" | "status" | "moderationNote" | "aiRiskScore" | "aiRiskReason" | "aiFairPriceCents" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
+export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "sellerId" | "quantity" | "priceCents" | "previousPriceCents" | "originalPriceCents" | "ticketType" | "sector" | "eventDates" | "acceptsOffers" | "autoAcceptMinCents" | "sellTogether" | "absorbsBuyerFee" | "competitorRule" | "minPriceCents" | "deliveryMethod" | "physicalState" | "physicalCity" | "proofUrl" | "notes" | "status" | "moderationNote" | "aiRiskScore" | "aiRiskReason" | "aiFairPriceCents" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1508,10 +2002,20 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     sellerId: string
     quantity: number
     priceCents: number
+    previousPriceCents: number | null
+    originalPriceCents: number | null
     ticketType: string
     sector: string | null
+    eventDates: string | null
     acceptsOffers: boolean
+    autoAcceptMinCents: number | null
+    sellTogether: boolean
+    absorbsBuyerFee: boolean
+    competitorRule: string
+    minPriceCents: number | null
     deliveryMethod: string
+    physicalState: string | null
+    physicalCity: string | null
     proofUrl: string | null
     notes: string | null
     status: string
@@ -1953,10 +2457,20 @@ export interface ListingFieldRefs {
   readonly sellerId: Prisma.FieldRef<"Listing", 'String'>
   readonly quantity: Prisma.FieldRef<"Listing", 'Int'>
   readonly priceCents: Prisma.FieldRef<"Listing", 'Int'>
+  readonly previousPriceCents: Prisma.FieldRef<"Listing", 'Int'>
+  readonly originalPriceCents: Prisma.FieldRef<"Listing", 'Int'>
   readonly ticketType: Prisma.FieldRef<"Listing", 'String'>
   readonly sector: Prisma.FieldRef<"Listing", 'String'>
+  readonly eventDates: Prisma.FieldRef<"Listing", 'String'>
   readonly acceptsOffers: Prisma.FieldRef<"Listing", 'Boolean'>
+  readonly autoAcceptMinCents: Prisma.FieldRef<"Listing", 'Int'>
+  readonly sellTogether: Prisma.FieldRef<"Listing", 'Boolean'>
+  readonly absorbsBuyerFee: Prisma.FieldRef<"Listing", 'Boolean'>
+  readonly competitorRule: Prisma.FieldRef<"Listing", 'String'>
+  readonly minPriceCents: Prisma.FieldRef<"Listing", 'Int'>
   readonly deliveryMethod: Prisma.FieldRef<"Listing", 'String'>
+  readonly physicalState: Prisma.FieldRef<"Listing", 'String'>
+  readonly physicalCity: Prisma.FieldRef<"Listing", 'String'>
   readonly proofUrl: Prisma.FieldRef<"Listing", 'String'>
   readonly notes: Prisma.FieldRef<"Listing", 'String'>
   readonly status: Prisma.FieldRef<"Listing", 'String'>

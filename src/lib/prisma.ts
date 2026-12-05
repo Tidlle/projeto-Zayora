@@ -1,4 +1,6 @@
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
@@ -6,10 +8,18 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createClient() {
-  const adapter = new PrismaBetterSqlite3({
-    // Resolvido a partir do cwd (raiz do projeto), onde a CLI do Prisma cria o dev.db
-    url: process.env.DATABASE_URL ?? "file:./dev.db",
-  });
+  const url = process.env.DATABASE_URL ?? "file:./dev.db";
+
+  if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
+    const pool = new Pool({
+      connectionString: url,
+      ...(url.includes("supabase") ? { ssl: { rejectUnauthorized: false } } : {}),
+    });
+    const adapter = new PrismaPg(pool);
+    return new PrismaClient({ adapter });
+  }
+
+  const adapter = new PrismaBetterSqlite3({ url });
   return new PrismaClient({ adapter });
 }
 

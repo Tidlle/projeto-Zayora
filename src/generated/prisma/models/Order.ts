@@ -31,6 +31,7 @@ export type OrderAvgAggregateOutputType = {
   unitPriceCents: number | null
   subtotalCents: number | null
   feeCents: number | null
+  paymentFeeCents: number | null
   totalCents: number | null
   sellerPayoutCents: number | null
 }
@@ -40,6 +41,7 @@ export type OrderSumAggregateOutputType = {
   unitPriceCents: number | null
   subtotalCents: number | null
   feeCents: number | null
+  paymentFeeCents: number | null
   totalCents: number | null
   sellerPayoutCents: number | null
 }
@@ -55,10 +57,16 @@ export type OrderMinAggregateOutputType = {
   unitPriceCents: number | null
   subtotalCents: number | null
   feeCents: number | null
+  paymentFeeCents: number | null
   totalCents: number | null
   sellerPayoutCents: number | null
   status: string | null
   paymentMethod: string | null
+  paymentProvider: string | null
+  externalPaymentId: string | null
+  pixQrCode: string | null
+  pixCopyPaste: string | null
+  paymentUrl: string | null
   deliveryNote: string | null
   deliveryFileUrl: string | null
   paidAt: Date | null
@@ -66,6 +74,7 @@ export type OrderMinAggregateOutputType = {
   confirmedAt: Date | null
   releasedAt: Date | null
   cancelledAt: Date | null
+  reservedUntil: Date | null
   createdAt: Date | null
 }
 
@@ -80,10 +89,16 @@ export type OrderMaxAggregateOutputType = {
   unitPriceCents: number | null
   subtotalCents: number | null
   feeCents: number | null
+  paymentFeeCents: number | null
   totalCents: number | null
   sellerPayoutCents: number | null
   status: string | null
   paymentMethod: string | null
+  paymentProvider: string | null
+  externalPaymentId: string | null
+  pixQrCode: string | null
+  pixCopyPaste: string | null
+  paymentUrl: string | null
   deliveryNote: string | null
   deliveryFileUrl: string | null
   paidAt: Date | null
@@ -91,6 +106,7 @@ export type OrderMaxAggregateOutputType = {
   confirmedAt: Date | null
   releasedAt: Date | null
   cancelledAt: Date | null
+  reservedUntil: Date | null
   createdAt: Date | null
 }
 
@@ -105,10 +121,16 @@ export type OrderCountAggregateOutputType = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents: number
   totalCents: number
   sellerPayoutCents: number
   status: number
   paymentMethod: number
+  paymentProvider: number
+  externalPaymentId: number
+  pixQrCode: number
+  pixCopyPaste: number
+  paymentUrl: number
   deliveryNote: number
   deliveryFileUrl: number
   paidAt: number
@@ -116,6 +138,7 @@ export type OrderCountAggregateOutputType = {
   confirmedAt: number
   releasedAt: number
   cancelledAt: number
+  reservedUntil: number
   createdAt: number
   _all: number
 }
@@ -126,6 +149,7 @@ export type OrderAvgAggregateInputType = {
   unitPriceCents?: true
   subtotalCents?: true
   feeCents?: true
+  paymentFeeCents?: true
   totalCents?: true
   sellerPayoutCents?: true
 }
@@ -135,6 +159,7 @@ export type OrderSumAggregateInputType = {
   unitPriceCents?: true
   subtotalCents?: true
   feeCents?: true
+  paymentFeeCents?: true
   totalCents?: true
   sellerPayoutCents?: true
 }
@@ -150,10 +175,16 @@ export type OrderMinAggregateInputType = {
   unitPriceCents?: true
   subtotalCents?: true
   feeCents?: true
+  paymentFeeCents?: true
   totalCents?: true
   sellerPayoutCents?: true
   status?: true
   paymentMethod?: true
+  paymentProvider?: true
+  externalPaymentId?: true
+  pixQrCode?: true
+  pixCopyPaste?: true
+  paymentUrl?: true
   deliveryNote?: true
   deliveryFileUrl?: true
   paidAt?: true
@@ -161,6 +192,7 @@ export type OrderMinAggregateInputType = {
   confirmedAt?: true
   releasedAt?: true
   cancelledAt?: true
+  reservedUntil?: true
   createdAt?: true
 }
 
@@ -175,10 +207,16 @@ export type OrderMaxAggregateInputType = {
   unitPriceCents?: true
   subtotalCents?: true
   feeCents?: true
+  paymentFeeCents?: true
   totalCents?: true
   sellerPayoutCents?: true
   status?: true
   paymentMethod?: true
+  paymentProvider?: true
+  externalPaymentId?: true
+  pixQrCode?: true
+  pixCopyPaste?: true
+  paymentUrl?: true
   deliveryNote?: true
   deliveryFileUrl?: true
   paidAt?: true
@@ -186,6 +224,7 @@ export type OrderMaxAggregateInputType = {
   confirmedAt?: true
   releasedAt?: true
   cancelledAt?: true
+  reservedUntil?: true
   createdAt?: true
 }
 
@@ -200,10 +239,16 @@ export type OrderCountAggregateInputType = {
   unitPriceCents?: true
   subtotalCents?: true
   feeCents?: true
+  paymentFeeCents?: true
   totalCents?: true
   sellerPayoutCents?: true
   status?: true
   paymentMethod?: true
+  paymentProvider?: true
+  externalPaymentId?: true
+  pixQrCode?: true
+  pixCopyPaste?: true
+  paymentUrl?: true
   deliveryNote?: true
   deliveryFileUrl?: true
   paidAt?: true
@@ -211,6 +256,7 @@ export type OrderCountAggregateInputType = {
   confirmedAt?: true
   releasedAt?: true
   cancelledAt?: true
+  reservedUntil?: true
   createdAt?: true
   _all?: true
 }
@@ -312,10 +358,16 @@ export type OrderGroupByOutputType = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents: number
   totalCents: number
   sellerPayoutCents: number
   status: string
   paymentMethod: string | null
+  paymentProvider: string | null
+  externalPaymentId: string | null
+  pixQrCode: string | null
+  pixCopyPaste: string | null
+  paymentUrl: string | null
   deliveryNote: string | null
   deliveryFileUrl: string | null
   paidAt: Date | null
@@ -323,6 +375,7 @@ export type OrderGroupByOutputType = {
   confirmedAt: Date | null
   releasedAt: Date | null
   cancelledAt: Date | null
+  reservedUntil: Date | null
   createdAt: Date
   _count: OrderCountAggregateOutputType | null
   _avg: OrderAvgAggregateOutputType | null
@@ -360,10 +413,16 @@ export type OrderWhereInput = {
   unitPriceCents?: Prisma.IntFilter<"Order"> | number
   subtotalCents?: Prisma.IntFilter<"Order"> | number
   feeCents?: Prisma.IntFilter<"Order"> | number
+  paymentFeeCents?: Prisma.IntFilter<"Order"> | number
   totalCents?: Prisma.IntFilter<"Order"> | number
   sellerPayoutCents?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentProvider?: Prisma.StringNullableFilter<"Order"> | string | null
+  externalPaymentId?: Prisma.StringNullableFilter<"Order"> | string | null
+  pixQrCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  pixCopyPaste?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -371,6 +430,7 @@ export type OrderWhereInput = {
   confirmedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   releasedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -379,6 +439,7 @@ export type OrderWhereInput = {
   dispute?: Prisma.XOR<Prisma.DisputeNullableScalarRelationFilter, Prisma.DisputeWhereInput> | null
   timeline?: Prisma.OrderEventListRelationFilter
   commissions?: Prisma.CommissionListRelationFilter
+  messages?: Prisma.OrderMessageListRelationFilter
 }
 
 export type OrderOrderByWithRelationInput = {
@@ -392,10 +453,16 @@ export type OrderOrderByWithRelationInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentProvider?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pixQrCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  pixCopyPaste?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNote?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -403,6 +470,7 @@ export type OrderOrderByWithRelationInput = {
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   listing?: Prisma.ListingOrderByWithRelationInput
   event?: Prisma.EventOrderByWithRelationInput
@@ -411,11 +479,13 @@ export type OrderOrderByWithRelationInput = {
   dispute?: Prisma.DisputeOrderByWithRelationInput
   timeline?: Prisma.OrderEventOrderByRelationAggregateInput
   commissions?: Prisma.CommissionOrderByRelationAggregateInput
+  messages?: Prisma.OrderMessageOrderByRelationAggregateInput
 }
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   code?: string
+  externalPaymentId?: string
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
@@ -427,10 +497,15 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   unitPriceCents?: Prisma.IntFilter<"Order"> | number
   subtotalCents?: Prisma.IntFilter<"Order"> | number
   feeCents?: Prisma.IntFilter<"Order"> | number
+  paymentFeeCents?: Prisma.IntFilter<"Order"> | number
   totalCents?: Prisma.IntFilter<"Order"> | number
   sellerPayoutCents?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentProvider?: Prisma.StringNullableFilter<"Order"> | string | null
+  pixQrCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  pixCopyPaste?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -438,6 +513,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   confirmedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   releasedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   listing?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -446,7 +522,8 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   dispute?: Prisma.XOR<Prisma.DisputeNullableScalarRelationFilter, Prisma.DisputeWhereInput> | null
   timeline?: Prisma.OrderEventListRelationFilter
   commissions?: Prisma.CommissionListRelationFilter
-}, "id" | "code">
+  messages?: Prisma.OrderMessageListRelationFilter
+}, "id" | "code" | "externalPaymentId">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -459,10 +536,16 @@ export type OrderOrderByWithAggregationInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentProvider?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pixQrCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  pixCopyPaste?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNote?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -470,6 +553,7 @@ export type OrderOrderByWithAggregationInput = {
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
   _avg?: Prisma.OrderAvgOrderByAggregateInput
@@ -492,10 +576,16 @@ export type OrderScalarWhereWithAggregatesInput = {
   unitPriceCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
   subtotalCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
   feeCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  paymentFeeCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
   totalCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
   sellerPayoutCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
   status?: Prisma.StringWithAggregatesFilter<"Order"> | string
   paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  paymentProvider?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  externalPaymentId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  pixQrCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  pixCopyPaste?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  paymentUrl?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
@@ -503,6 +593,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   confirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   releasedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  reservedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
 
@@ -513,10 +604,16 @@ export type OrderCreateInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -524,6 +621,7 @@ export type OrderCreateInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
@@ -532,6 +630,7 @@ export type OrderCreateInput = {
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
@@ -545,10 +644,16 @@ export type OrderUncheckedCreateInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -556,10 +661,12 @@ export type OrderUncheckedCreateInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -569,10 +676,16 @@ export type OrderUpdateInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -580,6 +693,7 @@ export type OrderUpdateInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
@@ -588,6 +702,7 @@ export type OrderUpdateInput = {
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
@@ -601,10 +716,16 @@ export type OrderUncheckedUpdateInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -612,10 +733,12 @@ export type OrderUncheckedUpdateInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
@@ -629,10 +752,16 @@ export type OrderCreateManyInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -640,6 +769,7 @@ export type OrderCreateManyInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -650,10 +780,16 @@ export type OrderUpdateManyMutationInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -661,6 +797,7 @@ export type OrderUpdateManyMutationInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -675,10 +812,16 @@ export type OrderUncheckedUpdateManyInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -686,6 +829,7 @@ export type OrderUncheckedUpdateManyInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -710,10 +854,16 @@ export type OrderCountOrderByAggregateInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  paymentProvider?: Prisma.SortOrder
+  externalPaymentId?: Prisma.SortOrder
+  pixQrCode?: Prisma.SortOrder
+  pixCopyPaste?: Prisma.SortOrder
+  paymentUrl?: Prisma.SortOrder
   deliveryNote?: Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -721,6 +871,7 @@ export type OrderCountOrderByAggregateInput = {
   confirmedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -729,6 +880,7 @@ export type OrderAvgOrderByAggregateInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
 }
@@ -744,10 +896,16 @@ export type OrderMaxOrderByAggregateInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  paymentProvider?: Prisma.SortOrder
+  externalPaymentId?: Prisma.SortOrder
+  pixQrCode?: Prisma.SortOrder
+  pixCopyPaste?: Prisma.SortOrder
+  paymentUrl?: Prisma.SortOrder
   deliveryNote?: Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -755,6 +913,7 @@ export type OrderMaxOrderByAggregateInput = {
   confirmedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -769,10 +928,16 @@ export type OrderMinOrderByAggregateInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  paymentProvider?: Prisma.SortOrder
+  externalPaymentId?: Prisma.SortOrder
+  pixQrCode?: Prisma.SortOrder
+  pixCopyPaste?: Prisma.SortOrder
+  paymentUrl?: Prisma.SortOrder
   deliveryNote?: Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -780,6 +945,7 @@ export type OrderMinOrderByAggregateInput = {
   confirmedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -788,6 +954,7 @@ export type OrderSumOrderByAggregateInput = {
   unitPriceCents?: Prisma.SortOrder
   subtotalCents?: Prisma.SortOrder
   feeCents?: Prisma.SortOrder
+  paymentFeeCents?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
   sellerPayoutCents?: Prisma.SortOrder
 }
@@ -979,6 +1146,20 @@ export type OrderUpdateOneRequiredWithoutTimelineNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutTimelineInput, Prisma.OrderUpdateWithoutTimelineInput>, Prisma.OrderUncheckedUpdateWithoutTimelineInput>
 }
 
+export type OrderCreateNestedOneWithoutMessagesInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutMessagesInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneRequiredWithoutMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutMessagesInput
+  upsert?: Prisma.OrderUpsertWithoutMessagesInput
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutMessagesInput, Prisma.OrderUpdateWithoutMessagesInput>, Prisma.OrderUncheckedUpdateWithoutMessagesInput>
+}
+
 export type OrderCreateNestedOneWithoutDisputeInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutDisputeInput, Prisma.OrderUncheckedCreateWithoutDisputeInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDisputeInput
@@ -1014,10 +1195,16 @@ export type OrderCreateWithoutBuyerInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1025,6 +1212,7 @@ export type OrderCreateWithoutBuyerInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
@@ -1032,6 +1220,7 @@ export type OrderCreateWithoutBuyerInput = {
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutBuyerInput = {
@@ -1044,10 +1233,16 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1055,10 +1250,12 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutBuyerInput = {
@@ -1077,10 +1274,16 @@ export type OrderCreateWithoutSellerInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1088,6 +1291,7 @@ export type OrderCreateWithoutSellerInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
@@ -1095,6 +1299,7 @@ export type OrderCreateWithoutSellerInput = {
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutSellerInput = {
@@ -1107,10 +1312,16 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1118,10 +1329,12 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutSellerInput = {
@@ -1163,10 +1376,16 @@ export type OrderScalarWhereInput = {
   unitPriceCents?: Prisma.IntFilter<"Order"> | number
   subtotalCents?: Prisma.IntFilter<"Order"> | number
   feeCents?: Prisma.IntFilter<"Order"> | number
+  paymentFeeCents?: Prisma.IntFilter<"Order"> | number
   totalCents?: Prisma.IntFilter<"Order"> | number
   sellerPayoutCents?: Prisma.IntFilter<"Order"> | number
   status?: Prisma.StringFilter<"Order"> | string
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentProvider?: Prisma.StringNullableFilter<"Order"> | string | null
+  externalPaymentId?: Prisma.StringNullableFilter<"Order"> | string | null
+  pixQrCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  pixCopyPaste?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -1174,6 +1393,7 @@ export type OrderScalarWhereInput = {
   confirmedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   releasedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
 
@@ -1200,10 +1420,16 @@ export type OrderCreateWithoutEventInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1211,6 +1437,7 @@ export type OrderCreateWithoutEventInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   buyer: Prisma.UserCreateNestedOneWithoutPurchasesInput
@@ -1218,6 +1445,7 @@ export type OrderCreateWithoutEventInput = {
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutEventInput = {
@@ -1230,10 +1458,16 @@ export type OrderUncheckedCreateWithoutEventInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1241,10 +1475,12 @@ export type OrderUncheckedCreateWithoutEventInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutEventInput = {
@@ -1279,10 +1515,16 @@ export type OrderCreateWithoutListingInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1290,6 +1532,7 @@ export type OrderCreateWithoutListingInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
   buyer: Prisma.UserCreateNestedOneWithoutPurchasesInput
@@ -1297,6 +1540,7 @@ export type OrderCreateWithoutListingInput = {
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutListingInput = {
@@ -1309,10 +1553,16 @@ export type OrderUncheckedCreateWithoutListingInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1320,10 +1570,12 @@ export type OrderUncheckedCreateWithoutListingInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutListingInput = {
@@ -1358,10 +1610,16 @@ export type OrderCreateWithoutTimelineInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1369,6 +1627,7 @@ export type OrderCreateWithoutTimelineInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
@@ -1376,6 +1635,7 @@ export type OrderCreateWithoutTimelineInput = {
   seller: Prisma.UserCreateNestedOneWithoutSalesInput
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutTimelineInput = {
@@ -1389,10 +1649,16 @@ export type OrderUncheckedCreateWithoutTimelineInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1400,9 +1666,11 @@ export type OrderUncheckedCreateWithoutTimelineInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutTimelineInput = {
@@ -1428,10 +1696,16 @@ export type OrderUpdateWithoutTimelineInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1439,6 +1713,7 @@ export type OrderUpdateWithoutTimelineInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
@@ -1446,6 +1721,7 @@ export type OrderUpdateWithoutTimelineInput = {
   seller?: Prisma.UserUpdateOneRequiredWithoutSalesNestedInput
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutTimelineInput = {
@@ -1459,10 +1735,16 @@ export type OrderUncheckedUpdateWithoutTimelineInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1470,8 +1752,166 @@ export type OrderUncheckedUpdateWithoutTimelineInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
+  commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutMessagesInput = {
+  id?: string
+  code: string
+  quantity: number
+  unitPriceCents: number
+  subtotalCents: number
+  feeCents: number
+  paymentFeeCents?: number
+  totalCents: number
+  sellerPayoutCents: number
+  status?: string
+  paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
+  deliveryNote?: string | null
+  deliveryFileUrl?: string | null
+  paidAt?: Date | string | null
+  deliveredAt?: Date | string | null
+  confirmedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
+  createdAt?: Date | string
+  listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
+  event: Prisma.EventCreateNestedOneWithoutOrdersInput
+  buyer: Prisma.UserCreateNestedOneWithoutPurchasesInput
+  seller: Prisma.UserCreateNestedOneWithoutSalesInput
+  dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
+  timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
+  commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutMessagesInput = {
+  id?: string
+  code: string
+  listingId: string
+  eventId: string
+  buyerId: string
+  sellerId: string
+  quantity: number
+  unitPriceCents: number
+  subtotalCents: number
+  feeCents: number
+  paymentFeeCents?: number
+  totalCents: number
+  sellerPayoutCents: number
+  status?: string
+  paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
+  deliveryNote?: string | null
+  deliveryFileUrl?: string | null
+  paidAt?: Date | string | null
+  deliveredAt?: Date | string | null
+  confirmedAt?: Date | string | null
+  releasedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
+  createdAt?: Date | string
+  dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
+  timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
+  commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutMessagesInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+}
+
+export type OrderUpsertWithoutMessagesInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutMessagesInput, Prisma.OrderUncheckedUpdateWithoutMessagesInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutMessagesInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutMessagesInput, Prisma.OrderUncheckedUpdateWithoutMessagesInput>
+}
+
+export type OrderUpdateWithoutMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
+  event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
+  buyer?: Prisma.UserUpdateOneRequiredWithoutPurchasesNestedInput
+  seller?: Prisma.UserUpdateOneRequiredWithoutSalesNestedInput
+  dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
+  timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
+  commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  listingId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
+  timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -1482,10 +1922,16 @@ export type OrderCreateWithoutDisputeInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1493,6 +1939,7 @@ export type OrderCreateWithoutDisputeInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
@@ -1500,6 +1947,7 @@ export type OrderCreateWithoutDisputeInput = {
   seller: Prisma.UserCreateNestedOneWithoutSalesInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutDisputeInput = {
@@ -1513,10 +1961,16 @@ export type OrderUncheckedCreateWithoutDisputeInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1524,9 +1978,11 @@ export type OrderUncheckedCreateWithoutDisputeInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
   commissions?: Prisma.CommissionUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutDisputeInput = {
@@ -1552,10 +2008,16 @@ export type OrderUpdateWithoutDisputeInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1563,6 +2025,7 @@ export type OrderUpdateWithoutDisputeInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
@@ -1570,6 +2033,7 @@ export type OrderUpdateWithoutDisputeInput = {
   seller?: Prisma.UserUpdateOneRequiredWithoutSalesNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutDisputeInput = {
@@ -1583,10 +2047,16 @@ export type OrderUncheckedUpdateWithoutDisputeInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1594,9 +2064,11 @@ export type OrderUncheckedUpdateWithoutDisputeInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutCommissionsInput = {
@@ -1606,10 +2078,16 @@ export type OrderCreateWithoutCommissionsInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1617,6 +2095,7 @@ export type OrderCreateWithoutCommissionsInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   listing: Prisma.ListingCreateNestedOneWithoutOrdersInput
   event: Prisma.EventCreateNestedOneWithoutOrdersInput
@@ -1624,6 +2103,7 @@ export type OrderCreateWithoutCommissionsInput = {
   seller: Prisma.UserCreateNestedOneWithoutSalesInput
   dispute?: Prisma.DisputeCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutCommissionsInput = {
@@ -1637,10 +2117,16 @@ export type OrderUncheckedCreateWithoutCommissionsInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1648,9 +2134,11 @@ export type OrderUncheckedCreateWithoutCommissionsInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
   dispute?: Prisma.DisputeUncheckedCreateNestedOneWithoutOrderInput
   timeline?: Prisma.OrderEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutCommissionsInput = {
@@ -1676,10 +2164,16 @@ export type OrderUpdateWithoutCommissionsInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1687,6 +2181,7 @@ export type OrderUpdateWithoutCommissionsInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
@@ -1694,6 +2189,7 @@ export type OrderUpdateWithoutCommissionsInput = {
   seller?: Prisma.UserUpdateOneRequiredWithoutSalesNestedInput
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutCommissionsInput = {
@@ -1707,10 +2203,16 @@ export type OrderUncheckedUpdateWithoutCommissionsInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1718,9 +2220,11 @@ export type OrderUncheckedUpdateWithoutCommissionsInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateManyBuyerInput = {
@@ -1733,10 +2237,16 @@ export type OrderCreateManyBuyerInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1744,6 +2254,7 @@ export type OrderCreateManyBuyerInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -1757,10 +2268,16 @@ export type OrderCreateManySellerInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1768,6 +2285,7 @@ export type OrderCreateManySellerInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -1778,10 +2296,16 @@ export type OrderUpdateWithoutBuyerInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1789,6 +2313,7 @@ export type OrderUpdateWithoutBuyerInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
@@ -1796,6 +2321,7 @@ export type OrderUpdateWithoutBuyerInput = {
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutBuyerInput = {
@@ -1808,10 +2334,16 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1819,10 +2351,12 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutBuyerInput = {
@@ -1835,10 +2369,16 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1846,6 +2386,7 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1856,10 +2397,16 @@ export type OrderUpdateWithoutSellerInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1867,6 +2414,7 @@ export type OrderUpdateWithoutSellerInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
@@ -1874,6 +2422,7 @@ export type OrderUpdateWithoutSellerInput = {
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutSellerInput = {
@@ -1886,10 +2435,16 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1897,10 +2452,12 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutSellerInput = {
@@ -1913,10 +2470,16 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1924,6 +2487,7 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1937,10 +2501,16 @@ export type OrderCreateManyEventInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1948,6 +2518,7 @@ export type OrderCreateManyEventInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -1958,10 +2529,16 @@ export type OrderUpdateWithoutEventInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1969,6 +2546,7 @@ export type OrderUpdateWithoutEventInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   listing?: Prisma.ListingUpdateOneRequiredWithoutOrdersNestedInput
   buyer?: Prisma.UserUpdateOneRequiredWithoutPurchasesNestedInput
@@ -1976,6 +2554,7 @@ export type OrderUpdateWithoutEventInput = {
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutEventInput = {
@@ -1988,10 +2567,16 @@ export type OrderUncheckedUpdateWithoutEventInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1999,10 +2584,12 @@ export type OrderUncheckedUpdateWithoutEventInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutEventInput = {
@@ -2015,10 +2602,16 @@ export type OrderUncheckedUpdateManyWithoutEventInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2026,6 +2619,7 @@ export type OrderUncheckedUpdateManyWithoutEventInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -2039,10 +2633,16 @@ export type OrderCreateManyListingInput = {
   unitPriceCents: number
   subtotalCents: number
   feeCents: number
+  paymentFeeCents?: number
   totalCents: number
   sellerPayoutCents: number
   status?: string
   paymentMethod?: string | null
+  paymentProvider?: string | null
+  externalPaymentId?: string | null
+  pixQrCode?: string | null
+  pixCopyPaste?: string | null
+  paymentUrl?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2050,6 +2650,7 @@ export type OrderCreateManyListingInput = {
   confirmedAt?: Date | string | null
   releasedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  reservedUntil?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -2060,10 +2661,16 @@ export type OrderUpdateWithoutListingInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2071,6 +2678,7 @@ export type OrderUpdateWithoutListingInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutOrdersNestedInput
   buyer?: Prisma.UserUpdateOneRequiredWithoutPurchasesNestedInput
@@ -2078,6 +2686,7 @@ export type OrderUpdateWithoutListingInput = {
   dispute?: Prisma.DisputeUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutListingInput = {
@@ -2090,10 +2699,16 @@ export type OrderUncheckedUpdateWithoutListingInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2101,10 +2716,12 @@ export type OrderUncheckedUpdateWithoutListingInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dispute?: Prisma.DisputeUncheckedUpdateOneWithoutOrderNestedInput
   timeline?: Prisma.OrderEventUncheckedUpdateManyWithoutOrderNestedInput
   commissions?: Prisma.CommissionUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutListingInput = {
@@ -2117,10 +2734,16 @@ export type OrderUncheckedUpdateManyWithoutListingInput = {
   unitPriceCents?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalCents?: Prisma.IntFieldUpdateOperationsInput | number
   feeCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentFeeCents?: Prisma.IntFieldUpdateOperationsInput | number
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
   sellerPayoutCents?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2128,6 +2751,7 @@ export type OrderUncheckedUpdateManyWithoutListingInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -2139,11 +2763,13 @@ export type OrderUncheckedUpdateManyWithoutListingInput = {
 export type OrderCountOutputType = {
   timeline: number
   commissions: number
+  messages: number
 }
 
 export type OrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   timeline?: boolean | OrderCountOutputTypeCountTimelineArgs
   commissions?: boolean | OrderCountOutputTypeCountCommissionsArgs
+  messages?: boolean | OrderCountOutputTypeCountMessagesArgs
 }
 
 /**
@@ -2170,6 +2796,13 @@ export type OrderCountOutputTypeCountCommissionsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.CommissionWhereInput
 }
 
+/**
+ * OrderCountOutputType without action
+ */
+export type OrderCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderMessageWhereInput
+}
+
 
 export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2182,10 +2815,16 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   unitPriceCents?: boolean
   subtotalCents?: boolean
   feeCents?: boolean
+  paymentFeeCents?: boolean
   totalCents?: boolean
   sellerPayoutCents?: boolean
   status?: boolean
   paymentMethod?: boolean
+  paymentProvider?: boolean
+  externalPaymentId?: boolean
+  pixQrCode?: boolean
+  pixCopyPaste?: boolean
+  paymentUrl?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2193,6 +2832,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   confirmedAt?: boolean
   releasedAt?: boolean
   cancelledAt?: boolean
+  reservedUntil?: boolean
   createdAt?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -2201,6 +2841,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   dispute?: boolean | Prisma.Order$disputeArgs<ExtArgs>
   timeline?: boolean | Prisma.Order$timelineArgs<ExtArgs>
   commissions?: boolean | Prisma.Order$commissionsArgs<ExtArgs>
+  messages?: boolean | Prisma.Order$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -2215,10 +2856,16 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   unitPriceCents?: boolean
   subtotalCents?: boolean
   feeCents?: boolean
+  paymentFeeCents?: boolean
   totalCents?: boolean
   sellerPayoutCents?: boolean
   status?: boolean
   paymentMethod?: boolean
+  paymentProvider?: boolean
+  externalPaymentId?: boolean
+  pixQrCode?: boolean
+  pixCopyPaste?: boolean
+  paymentUrl?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2226,6 +2873,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   confirmedAt?: boolean
   releasedAt?: boolean
   cancelledAt?: boolean
+  reservedUntil?: boolean
   createdAt?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -2244,10 +2892,16 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   unitPriceCents?: boolean
   subtotalCents?: boolean
   feeCents?: boolean
+  paymentFeeCents?: boolean
   totalCents?: boolean
   sellerPayoutCents?: boolean
   status?: boolean
   paymentMethod?: boolean
+  paymentProvider?: boolean
+  externalPaymentId?: boolean
+  pixQrCode?: boolean
+  pixCopyPaste?: boolean
+  paymentUrl?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2255,6 +2909,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   confirmedAt?: boolean
   releasedAt?: boolean
   cancelledAt?: boolean
+  reservedUntil?: boolean
   createdAt?: boolean
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -2273,10 +2928,16 @@ export type OrderSelectScalar = {
   unitPriceCents?: boolean
   subtotalCents?: boolean
   feeCents?: boolean
+  paymentFeeCents?: boolean
   totalCents?: boolean
   sellerPayoutCents?: boolean
   status?: boolean
   paymentMethod?: boolean
+  paymentProvider?: boolean
+  externalPaymentId?: boolean
+  pixQrCode?: boolean
+  pixCopyPaste?: boolean
+  paymentUrl?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2284,10 +2945,11 @@ export type OrderSelectScalar = {
   confirmedAt?: boolean
   releasedAt?: boolean
   cancelledAt?: boolean
+  reservedUntil?: boolean
   createdAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "listingId" | "eventId" | "buyerId" | "sellerId" | "quantity" | "unitPriceCents" | "subtotalCents" | "feeCents" | "totalCents" | "sellerPayoutCents" | "status" | "paymentMethod" | "deliveryNote" | "deliveryFileUrl" | "paidAt" | "deliveredAt" | "confirmedAt" | "releasedAt" | "cancelledAt" | "createdAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "listingId" | "eventId" | "buyerId" | "sellerId" | "quantity" | "unitPriceCents" | "subtotalCents" | "feeCents" | "paymentFeeCents" | "totalCents" | "sellerPayoutCents" | "status" | "paymentMethod" | "paymentProvider" | "externalPaymentId" | "pixQrCode" | "pixCopyPaste" | "paymentUrl" | "deliveryNote" | "deliveryFileUrl" | "paidAt" | "deliveredAt" | "confirmedAt" | "releasedAt" | "cancelledAt" | "reservedUntil" | "createdAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -2296,6 +2958,7 @@ export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   dispute?: boolean | Prisma.Order$disputeArgs<ExtArgs>
   timeline?: boolean | Prisma.Order$timelineArgs<ExtArgs>
   commissions?: boolean | Prisma.Order$commissionsArgs<ExtArgs>
+  messages?: boolean | Prisma.Order$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2321,6 +2984,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     dispute: Prisma.$DisputePayload<ExtArgs> | null
     timeline: Prisma.$OrderEventPayload<ExtArgs>[]
     commissions: Prisma.$CommissionPayload<ExtArgs>[]
+    messages: Prisma.$OrderMessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2333,10 +2997,16 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     unitPriceCents: number
     subtotalCents: number
     feeCents: number
+    paymentFeeCents: number
     totalCents: number
     sellerPayoutCents: number
     status: string
     paymentMethod: string | null
+    paymentProvider: string | null
+    externalPaymentId: string | null
+    pixQrCode: string | null
+    pixCopyPaste: string | null
+    paymentUrl: string | null
     deliveryNote: string | null
     deliveryFileUrl: string | null
     paidAt: Date | null
@@ -2344,6 +3014,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     confirmedAt: Date | null
     releasedAt: Date | null
     cancelledAt: Date | null
+    reservedUntil: Date | null
     createdAt: Date
   }, ExtArgs["result"]["order"]>
   composites: {}
@@ -2746,6 +3417,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   dispute<T extends Prisma.Order$disputeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$disputeArgs<ExtArgs>>): Prisma.Prisma__DisputeClient<runtime.Types.Result.GetResult<Prisma.$DisputePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   timeline<T extends Prisma.Order$timelineArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$timelineArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   commissions<T extends Prisma.Order$commissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$commissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messages<T extends Prisma.Order$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2785,10 +3457,16 @@ export interface OrderFieldRefs {
   readonly unitPriceCents: Prisma.FieldRef<"Order", 'Int'>
   readonly subtotalCents: Prisma.FieldRef<"Order", 'Int'>
   readonly feeCents: Prisma.FieldRef<"Order", 'Int'>
+  readonly paymentFeeCents: Prisma.FieldRef<"Order", 'Int'>
   readonly totalCents: Prisma.FieldRef<"Order", 'Int'>
   readonly sellerPayoutCents: Prisma.FieldRef<"Order", 'Int'>
   readonly status: Prisma.FieldRef<"Order", 'String'>
   readonly paymentMethod: Prisma.FieldRef<"Order", 'String'>
+  readonly paymentProvider: Prisma.FieldRef<"Order", 'String'>
+  readonly externalPaymentId: Prisma.FieldRef<"Order", 'String'>
+  readonly pixQrCode: Prisma.FieldRef<"Order", 'String'>
+  readonly pixCopyPaste: Prisma.FieldRef<"Order", 'String'>
+  readonly paymentUrl: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryNote: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryFileUrl: Prisma.FieldRef<"Order", 'String'>
   readonly paidAt: Prisma.FieldRef<"Order", 'DateTime'>
@@ -2796,6 +3474,7 @@ export interface OrderFieldRefs {
   readonly confirmedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly releasedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly reservedUntil: Prisma.FieldRef<"Order", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
 }
     
@@ -3260,6 +3939,30 @@ export type Order$commissionsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.CommissionScalarFieldEnum | Prisma.CommissionScalarFieldEnum[]
+}
+
+/**
+ * Order.messages
+ */
+export type Order$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderMessage
+   */
+  select?: Prisma.OrderMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderMessage
+   */
+  omit?: Prisma.OrderMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderMessageInclude<ExtArgs> | null
+  where?: Prisma.OrderMessageWhereInput
+  orderBy?: Prisma.OrderMessageOrderByWithRelationInput | Prisma.OrderMessageOrderByWithRelationInput[]
+  cursor?: Prisma.OrderMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderMessageScalarFieldEnum | Prisma.OrderMessageScalarFieldEnum[]
 }
 
 /**

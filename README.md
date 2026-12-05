@@ -1,8 +1,9 @@
 # Zayora
 
-Marketplace de compra e revenda de ingressos com **pagamento em custódia**: o comprador paga, o valor fica retido pela plataforma e o vendedor só recebe depois que a entrega é confirmada. Taxa fixa de **3%**, cobrada do vendedor apenas em vendas concluídas.
+Marketplace independente de compra e revenda de ingressos entre pessoas físicas com **pagamento em custódia (escrow)**: o comprador paga, o valor fica retido pela plataforma e o vendedor só recebe depois que a entrega do ingresso é confirmada (ou após a realização do evento).
 
-Projeto de demonstração — nenhum pagamento real é processado.
+- **Taxa da plataforma:** fixa em **3%**, cobrada exclusivamente do vendedor apenas em vendas concluídas (vendedor recebe **97%**).
+- **Para o comprador:** **0%** de taxa de serviço do Zayora — incide somente a tarifa operacional do meio de pagamento escolhido no checkout (Pix R$ 1,99 ou Cartão R$ 0,49 + 2,99%).
 
 ## Stack
 
@@ -10,84 +11,68 @@ Projeto de demonstração — nenhum pagamento real é processado.
 | --- | --- |
 | Framework | Next.js 16 (App Router, Server Actions, Turbopack) |
 | Linguagem | TypeScript |
-| Estilo | Tailwind CSS v4 + tokens próprios (tema claro/escuro) |
-| Banco | SQLite via Prisma 7 (driver adapter `better-sqlite3`) |
-| Autenticação | Sessão própria: bcrypt + JWT (`jose`) em cookie httpOnly |
-| IA | Camada plugável: heurística local (padrão) ou API da Claude |
+| Estilo | Tailwind CSS v4 + Design System próprio (tema escuro/claro sem flash) |
+| Banco | SQLite em desenvolvimento (`better-sqlite3`) / PostgreSQL em produção (`@prisma/adapter-pg`) |
+| Autenticação | Sessão própria (`bcrypt` + JWT `jose` em cookie `httpOnly`) + Google OAuth 2.0 + Recuperação de senha |
+| Pagamentos e Saques | Camada plugável: modo simulado local (padrão) ou **Asaas** (Pix QR Code, Cartão e saques Pix via API) |
+| Armazenamento | Privado fora de `public/`: disco local em dev ou **Cloudflare R2 / S3** em produção |
+| IA | Camada plugável: heurística determinística local (padrão) ou API da Claude |
 
-## Como rodar
+## Como rodar localmente
 
 ```bash
 npm install
-cp .env.example .env          # e defina um AUTH_SECRET longo
-npx prisma migrate dev        # cria o banco
+cp .env.example .env          # defina AUTH_SECRET e CRON_SECRET
+npx prisma migrate deploy     # aplica as migrations
 npm run db:seed               # popula com dados de demonstração
 npm run dev                   # http://localhost:3000
 ```
 
-### Contas de demonstração
+### Contas de demonstração (senha: `zayora123`)
 
-Todas usam a senha `zayora123`:
-
-| E-mail | Papel |
+| E-mail | Papel / Estado |
 | --- | --- |
-| `demo@zayora.com` | comprador e vendedor (conta principal para testar) |
-| `admin@zayora.com` | administrador (moderação e disputas) |
-| `ana@exemplo.com`, `bruno@exemplo.com` | vendedores |
+| `demo@zayora.com` | Compradora/vendedora verificada (possui pedido ativo em custódia `ZY-8PMR3T`) |
+| `admin@zayora.com` | Administrador (moderação de anúncios e mediação de disputas) |
+| `ana@exemplo.com`, `bruno@exemplo.com`, `carla@exemplo.com` | Vendedores verificados |
+| `diego@exemplo.com` | Conta ainda não verificada (para testar o KYC instantâneo de CPF + WhatsApp em `/anunciar`) |
 
 ## Scripts
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | servidor de desenvolvimento |
-| `npm run build` / `npm start` | build e execução de produção |
-| `npm run typecheck` | gera os tipos de rota e roda o `tsc` |
-| `npm run db:seed` | recria os dados de demonstração |
-| `npm run db:reset` | apaga o banco e reaplica as migrations |
-| `npm run db:studio` | Prisma Studio |
-| `npm run covers` | regenera as capas SVG dos eventos |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` / `npm start` | Build e execução de produção |
+| `npm run typecheck` | Gera tipos de rota e valida TypeScript (`tsc --noEmit`) |
+| `npm run lint` | Executa o ESLint |
+| `npm run db:seed` | Recria os dados de demonstração |
+| `npm run db:use:postgres` / `npm run db:use:sqlite` | Alterna o provider do Prisma entre PostgreSQL e SQLite |
+| `npm run pedidos:manutencao` | Executa localmente os prazos automáticos da custódia e propostas |
+| `npm run check:encoding` | Verifica integridade de acentuação UTF-8 nos fontes |
 
-## O fluxo da custódia
-
-```
-anúncio → moderação → compra → pagamento → CUSTÓDIA → entrega → confirmação → liberação
-                                                 └── disputa → mediação → reembolso ou liberação
-```
-
-Estados do pedido: `AGUARDANDO_PAGAMENTO`, `EM_CUSTODIA`, `ENTREGUE`, `CONCLUIDO`, `EM_DISPUTA`, `CANCELADO`, `REEMBOLSADO` (ver `src/lib/domain.ts`).
-
-O comprador paga exatamente o preço anunciado; a taxa de 3% sai do repasse ao vendedor. Quem indicou o comprador recebe 20% dessa taxa como comissão quando o pedido é concluído.
-
-## Camada de IA
-
-`src/lib/ai/` define um contrato (`AiProvider`) com duas implementações:
-
-- **`heuristic.ts`** — padrão. Regras determinísticas sobre os próprios dados da plataforma. Funciona offline, sem chave de API.
-- **`claude.ts`** — usa `@anthropic-ai/sdk` com saída estruturada (JSON Schema). Ativado ao definir `ANTHROPIC_API_KEY` no `.env`. Cada método cai de volta na heurística se a chamada falhar.
-
-Casos de uso: leitura de print do ingresso (visão), busca em linguagem natural, estimativa de preço justo, análise de risco do anúncio, resumo de disputa e descrição de eventos novos.
-
-Toda informação gerada por IA aparece com o selo `AiBadge`, e decisões críticas (aprovar anúncio, resolver disputa) continuam humanas.
-
-## Estrutura
+## O fluxo da custódia e prazos automáticos
 
 ```
-prisma/schema.prisma        modelo de dados
-prisma/seed.ts              dados de demonstração
-src/lib/domain.ts           estados, rótulos e regra da taxa
-src/lib/auth.ts             sessão, hash de senha, guardas
-src/lib/ai/                 camada de IA plugável
-src/app/(auth)/             login e cadastro
-src/app/eventos/            listagem, busca e página do evento
-src/app/anunciar/           criação de anúncio e alerta de compra
-src/app/pedidos/[code]/     pedido e ciclo da custódia
-src/app/conta/              compras, anúncios, carteira, notificações, perfil
-src/app/admin/              moderação de anúncios e disputas
+anúncio (KYC CPF+WhatsApp) → análise antifraude → compra (reserva 15m) → pagamento → CUSTÓDIA → entrega → confirmação → liberação (97%)
+                                                                                       └── disputa → mediação humana → reembolso ou liberação
 ```
 
-## Limitações conhecidas
+Estados do pedido (`src/lib/domain.ts`): `AGUARDANDO_PAGAMENTO`, `EM_CUSTODIA`, `ENTREGUE`, `CONCLUIDO`, `EM_DISPUTA`, `CANCELADO`, `REEMBOLSADO`.
 
-- **Pagamentos são simulados.** Integrar um gateway real (Mercado Pago, Stripe, Asaas) é o próximo passo natural — a máquina de estados do pedido já está pronta para receber webhooks.
-- **Uploads vão para `public/uploads`.** Em produção, trocar por um bucket (S3/R2).
-- **SQLite** serve bem ao desenvolvimento; para produção, mudar o `provider` do datasource para Postgres.
-- `npm audit` aponta um aviso em `deepmerge-ts`, dependência transitiva do **CLI** do Prisma (ferramenta de build, não código de runtime). Corrigir exige voltar ao Prisma 6.
+### Prazos automáticos (`src/lib/order-maintenance.ts`)
+
+| Situação | Prazo | O que acontece |
+| --- | --- | --- |
+| Compra direta não paga | 15 min após a abertura (30 min com cobrança Asaas gerada) | Cancelado e estoque devolvido ao anúncio |
+| Proposta aceita e não paga | 24h após a criação do pedido | Cancelado |
+| Proposta pendente sem resposta | 48h após o envio | Marcada como `EXPIRED` |
+| Pago (`EM_CUSTODIA`), sem entrega | 24h após o pagamento, ou 12h antes do evento — o que vier primeiro (mínimo de 2h) | Comprador reembolsado e ingressos devolvidos ao anúncio |
+| Entregue (`ENTREGUE`), sem confirmação | 24h após o evento, ou 48h após a entrega — o que vier depois | Pagamento liberado ao vendedor (e comissão de 20% da taxa paga a quem indicou o comprador) |
+
+Pedidos em `EM_DISPUTA` ficam congelados até decisão humana no painel `/admin/disputas`. Na Vercel, o agendamento de hora em hora já está configurado em `vercel.json` (`/api/cron/pedidos` protegido por `CRON_SECRET`).
+
+## Conformidade Jurídica e LGPD
+
+- **Documentos integrados:** Termos de Serviço (`/termos`), Política de Privacidade (`/privacidade`) e Política de Reembolso (`/reembolso`).
+- **Gestão de cookies:** banner com escolha granular (`essential` vs `all`) e reabertura permanente no rodapé (*Preferências de cookies*).
+- **Direitos do titular (Art. 18 da LGPD):** autoatendimento em `/conta` para **exportação completa de dados em JSON** (`/api/conta/dados`) e **exclusão/anonimização de conta**, além de minimização de dados públicos (`publicName`) e arquivos privados autenticados (`/api/arquivos/...`).

@@ -8,6 +8,7 @@ import {
   AUTO_RELEASE_AFTER_EVENT_HOURS,
   BUYER_REVIEW_WINDOW_HOURS,
   MIN_DELIVERY_WINDOW_HOURS,
+  OFFER_EXPIRES_HOURS,
   UNPAID_ORDER_EXPIRES_HOURS,
   autoReleaseAt,
   deliveryDeadlineAt,
@@ -29,6 +30,7 @@ export type MaintenanceReport = {
   expiredUnpaid: string[];
   refundedUndelivered: string[];
   releasedToSeller: string[];
+  expiredOffers: number;
 };
 
 /** Pedidos criados e nunca pagos são encerrados. */
@@ -36,25 +38,48 @@ async function expireUnpaidOrders(now: Date) {
   const orders = await prisma.order.findMany({
     where: {
       status: "AGUARDANDO_PAGAMENTO",
-      createdAt: { lt: hoursAgo(now, UNPAID_ORDER_EXPIRES_HOURS) },
+      OR: [
+        { reservedUntil: { lte: now } },
+        {
+          reservedUntil: null,
+          createdAt: { lt: hoursAgo(now, UNPAID_ORDER_EXPIRES_HOURS) },
+        },
+      ],
     },
-    include: { event: { select: { title: true } } },
+    include: {
+      event: { select: { title: true } },
+      listing: { select: { status: true } },
+    },
   });
 
   for (const order of orders) {
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "CANCELADO", cancelledAt: now },
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.order.updateMany({
+        where: { id: order.id, status: "AGUARDANDO_PAGAMENTO" },
+        data: { status: "CANCELADO", cancelledAt: now },
+      });
+      if (updated.count === 0) return;
+
+      // Pedidos com reserva de checkout já tinham abatido o estoque na criação.
+      if (order.reservedUntil) {
+        await tx.listing.update({
+          where: { id: order.listingId },
+          data: {
+            quantity: { increment: order.quantity },
+            ...(order.listing.status === "SOLD" ? { status: "APPROVED" } : {}),
+          },
+        });
+      }
     });
 
     await logOrderEvent(
       order.id,
       "CANCELADO",
-      `Pedido cancelado automaticamente: pagamento não foi feito em ${UNPAID_ORDER_EXPIRES_HOURS}h.`,
+      order.reservedUntil
+        ? "Pedido cancelado automaticamente: a reserva de checkout expirou sem pagamento."
+        : `Pedido cancelado automaticamente: pagamento não foi feito em ${UNPAID_ORDER_EXPIRES_HOURS}h.`,
     );
 
-    // Só o comprador é avisado: sem pagamento, o anúncio nunca foi reservado
-    // e o vendedor não tinha nada a fazer.
     await notify({
       userId: order.buyerId,
       type: "ORDER_EXPIRED",
@@ -139,11 +164,19 @@ export async function runOrderMaintenance(
   const expiredUnpaid = await expireUnpaidOrders(now);
   const refundedUndelivered = await refundUndeliveredOrders(now);
   const releasedToSeller = await releaseDeliveredOrders(now);
+  const expiredOffers = await prisma.offer.updateMany({
+    where: {
+      status: "PENDING",
+      createdAt: { lt: hoursAgo(now, OFFER_EXPIRES_HOURS) },
+    },
+    data: { status: "EXPIRED" },
+  });
 
   return {
     ranAt: formatDateTime(now),
     expiredUnpaid,
     refundedUndelivered,
     releasedToSeller,
+    expiredOffers: expiredOffers.count,
   };
 }

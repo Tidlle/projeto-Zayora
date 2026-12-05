@@ -1,18 +1,27 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
-import { notify } from "@/lib/notifications";
-import { formatBRL } from "@/lib/format";
-import { calcOrderAmounts } from "@/lib/domain";
+import { destroySession, hashPassword, requireUser } from "@/lib/auth";
+import { notify, notifyMany } from "@/lib/notifications";
+import { payments } from "@/lib/payments";
+import { formatBRL, parseBRLToCents } from "@/lib/format";
+import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
+import { calcOrderAmounts, MIN_WITHDRAW_CENTS } from "@/lib/domain";
 import { generateOrderCode } from "@/lib/orders";
+import {
+  isValidCPF,
+  normalizePhone,
+  onlyDigits,
+  validatePixKeyAgainstUser,
+} from "@/lib/validation";
 
 export type AccountState = { error?: string; success?: string } | undefined;
 
-/** Aceitar uma proposta cria o pedido já no valor negociado. */
+/** Aceitar uma proposta cria o pedido já no valor e quantidade negociados. */
 export async function acceptOffer(formData: FormData) {
   const user = await requireUser();
   const offerId = String(formData.get("offerId"));
@@ -24,9 +33,14 @@ export async function acceptOffer(formData: FormData) {
 
   if (!offer || offer.status !== "PENDING") return;
   if (offer.listing.sellerId !== user.id) return;
-  if (offer.listing.status !== "APPROVED" || offer.listing.quantity < 1) return;
+  if (
+    offer.listing.status !== "APPROVED" ||
+    offer.listing.quantity < offer.quantity
+  ) {
+    return;
+  }
 
-  const amounts = calcOrderAmounts(offer.amountCents, 1);
+  const amounts = calcOrderAmounts(offer.amountCents, offer.quantity);
 
   const order = await prisma.order.create({
     data: {
@@ -35,7 +49,7 @@ export async function acceptOffer(formData: FormData) {
       eventId: offer.listing.eventId,
       buyerId: offer.buyerId,
       sellerId: user.id,
-      quantity: 1,
+      quantity: offer.quantity,
       unitPriceCents: offer.amountCents,
       ...amounts,
       status: "AGUARDANDO_PAGAMENTO",
@@ -51,7 +65,7 @@ export async function acceptOffer(formData: FormData) {
       data: {
         orderId: order.id,
         type: "CRIADO",
-        message: `Proposta de ${formatBRL(offer.amountCents)} aceita pelo vendedor.`,
+        message: `Proposta de ${formatBRL(offer.amountCents)} (${offer.quantity} un.) aceita pelo vendedor.`,
       },
     }),
   ]);
@@ -60,7 +74,7 @@ export async function acceptOffer(formData: FormData) {
     userId: offer.buyerId,
     type: "OFFER_ACCEPTED",
     title: "Sua proposta foi aceita",
-    body: `${offer.listing.event.title}: finalize o pagamento de ${formatBRL(amounts.totalCents)} para garantir o ingresso.`,
+    body: `${offer.listing.event.title}: finalize o pagamento de ${formatBRL(amounts.subtotalCents)} para garantir ${offer.quantity} ingresso(s).`,
     link: `/pedidos/${order.code}`,
   });
 
@@ -93,6 +107,74 @@ export async function rejectOffer(formData: FormData) {
   });
 
   revalidatePath("/conta/anuncios");
+}
+
+export async function updateListingPrice(formData: FormData) {
+  const user = await requireUser();
+  const listingId = String(formData.get("listingId"));
+  const newPriceCents = parseBRLToCents(String(formData.get("price") ?? ""));
+
+  if (!newPriceCents || newPriceCents < 500) return;
+
+  const listing = await prisma.listing.findUnique({
+    where: { id: listingId },
+    include: { event: true },
+  });
+  if (!listing || listing.sellerId !== user.id || listing.status !== "APPROVED") {
+    return;
+  }
+  if (newPriceCents === listing.priceCents) return;
+
+  const lowered = newPriceCents < listing.priceCents;
+
+  await prisma.listing.update({
+    where: { id: listingId },
+    data: {
+      priceCents: newPriceCents,
+      previousPriceCents: lowered
+        ? (listing.previousPriceCents &&
+          listing.previousPriceCents > listing.priceCents
+            ? listing.previousPriceCents
+            : listing.priceCents)
+        : null,
+    },
+  });
+
+  if (lowered) {
+    const alerts = await prisma.priceAlert.findMany({
+      where: {
+        eventId: listing.eventId,
+        active: true,
+        userId: { not: user.id },
+        maxPriceCents: { gte: newPriceCents, lt: listing.priceCents },
+      },
+    });
+    if (alerts.length) {
+      await notifyMany(
+        alerts.map((alert) => ({
+          userId: alert.userId,
+          type: "PRICE_ALERT",
+          title: "Preço baixou no seu alerta!",
+          body: `${listing.event.title}: ingresso caiu para ${formatBRL(newPriceCents)}.`,
+          link: `/eventos/${listing.event.slug}`,
+        })),
+      );
+    }
+
+    await triggerCompetitorReactions({
+      eventId: listing.eventId,
+      eventTitle: listing.event.title,
+      eventSlug: listing.event.slug,
+      excludeListingId: listing.id,
+      excludeSellerId: user.id,
+      sector: listing.sector,
+      priceCents: newPriceCents,
+      moment: "PUBLISH",
+    });
+  }
+
+  revalidatePath("/conta/anuncios");
+  revalidatePath(`/eventos/${listing.event.slug}`);
 }
 
 export async function cancelListing(formData: FormData) {
@@ -128,12 +210,14 @@ export async function updateProfile(
   const parsed = z
     .object({
       name: z.string().trim().min(3, "Informe seu nome completo."),
-      phone: z.string().trim().max(20).optional(),
+      document: z.string().trim().optional(),
+      phone: z.string().trim().optional(),
       pixKey: z.string().trim().max(120).optional(),
       bio: z.string().trim().max(300).optional(),
     })
     .safeParse({
       name: formData.get("name"),
+      document: formData.get("document") || undefined,
       phone: formData.get("phone") || undefined,
       pixKey: formData.get("pixKey") || undefined,
       bio: formData.get("bio") || undefined,
@@ -141,18 +225,113 @@ export async function updateProfile(
 
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  let cpfDigits = user.document;
+  if (parsed.data.document) {
+    const candidate = onlyDigits(parsed.data.document);
+    if (!isValidCPF(candidate)) {
+      return { error: "Informe um CPF válido com 11 dígitos." };
+    }
+    if (user.document && user.document !== candidate) {
+      return {
+        error: "O CPF vinculado à conta não pode ser alterado após validado.",
+      };
+    }
+    const existing = await prisma.user.findUnique({
+      where: { document: candidate },
+      select: { id: true },
+    });
+    if (existing && existing.id !== user.id) {
+      return {
+        error: "Este CPF já está vinculado a outra conta no Zayora.",
+      };
+    }
+    cpfDigits = candidate;
+  }
+
+  let phoneDigits: string | null = null;
+  if (parsed.data.phone) {
+    phoneDigits = normalizePhone(parsed.data.phone);
+    if (!phoneDigits) {
+      return {
+        error: "Informe um WhatsApp/telefone válido com DDD, ex.: (11) 99999-9999.",
+      };
+    }
+  }
+
+  let normalizedPix: string | null = null;
+  if (parsed.data.pixKey) {
+    const pixValidation = validatePixKeyAgainstUser(
+      parsed.data.pixKey,
+      cpfDigits,
+    );
+    if (!pixValidation.ok) return { error: pixValidation.error };
+    normalizedPix = pixValidation.normalized;
+  }
+
+  // Regra definida: CPF + WhatsApp válidos verificam a identidade na hora.
+  const verified = Boolean(cpfDigits && phoneDigits);
+
   await prisma.user.update({
     where: { id: user.id },
     data: {
       name: parsed.data.name,
-      phone: parsed.data.phone ?? null,
-      pixKey: parsed.data.pixKey ?? null,
+      document: cpfDigits,
+      phone: phoneDigits,
+      pixKey: normalizedPix,
       bio: parsed.data.bio ?? null,
+      verified,
     },
   });
 
   revalidatePath("/conta");
-  return { success: "Perfil atualizado." };
+  revalidatePath("/anunciar");
+  return {
+    success: verified
+      ? "Perfil atualizado! Sua conta está com Identidade Verificada."
+      : "Perfil atualizado.",
+  };
+}
+
+export async function completeSellerKyc(
+  _state: AccountState,
+  formData: FormData,
+): Promise<AccountState> {
+  const user = await requireUser();
+
+  const rawDoc = String(formData.get("document") ?? "").trim();
+  const rawPhone = String(formData.get("phone") ?? "").trim();
+
+  const cpfDigits = user.document ?? onlyDigits(rawDoc);
+  if (!cpfDigits || !isValidCPF(cpfDigits)) {
+    return { error: "Informe um CPF válido (11 dígitos)." };
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { document: cpfDigits },
+    select: { id: true },
+  });
+  if (existing && existing.id !== user.id) {
+    return { error: "Este CPF já está cadastrado em outra conta." };
+  }
+
+  const phoneDigits = normalizePhone(rawPhone);
+  if (!phoneDigits) {
+    return { error: "Informe seu WhatsApp com DDD, ex.: (11) 99999-9999." };
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      document: cpfDigits,
+      phone: phoneDigits,
+      pixKey: user.pixKey ?? cpfDigits,
+      verified: true,
+    },
+  });
+
+  revalidatePath("/anunciar");
+  revalidatePath("/conta");
+  return { success: "Identidade verificada! Você já pode publicar seu anúncio." };
 }
 
 export async function markAllRead() {
@@ -170,40 +349,190 @@ export async function requestWithdraw(
 ): Promise<AccountState> {
   const user = await requireUser();
 
+  if (!user.document) {
+    return {
+      error: "Cadastre seu CPF na aba Perfil antes de solicitar o saque.",
+    };
+  }
   if (!user.pixKey) {
     return {
       error: "Cadastre sua chave Pix no perfil antes de solicitar o saque.",
     };
   }
-  if (user.balanceCents <= 0) {
-    return { error: "Você não tem saldo disponível para saque." };
+
+  const pixCheck = validatePixKeyAgainstUser(user.pixKey, user.document);
+  if (!pixCheck.ok) return { error: pixCheck.error };
+
+  if (user.balanceCents < MIN_WITHDRAW_CENTS) {
+    return {
+      error: `O valor mínimo para saque é ${formatBRL(MIN_WITHDRAW_CENTS)}.`,
+    };
   }
 
-  const amount = user.balanceCents;
+  const rawAmount = String(formData.get("amount") ?? "").trim();
+  const amountCents = rawAmount
+    ? parseBRLToCents(rawAmount)
+    : user.balanceCents;
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: user.id },
-      data: { balanceCents: 0 },
-    }),
-    prisma.notification.create({
+  if (!amountCents || amountCents < MIN_WITHDRAW_CENTS) {
+    return {
+      error: `Informe um valor de no mínimo ${formatBRL(MIN_WITHDRAW_CENTS)}.`,
+    };
+  }
+  if (amountCents > user.balanceCents) {
+    return { error: "O valor solicitado é maior que o seu saldo disponível." };
+  }
+
+  const transfer = await payments().createPixTransfer({
+    amountCents,
+    pixKey: pixCheck.normalized,
+    userCpfDigits: user.document,
+    description: `Saque carteira Zayora — ${user.name}`,
+  });
+
+  if (!transfer.ok) {
+    return { error: transfer.error };
+  }
+
+  const debited = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.updateMany({
+      where: { id: user.id, balanceCents: { gte: amountCents } },
+      data: { balanceCents: { decrement: amountCents } },
+    });
+    if (updated.count === 0) return false;
+
+    await tx.withdrawal.create({
+      data: {
+        userId: user.id,
+        amountCents,
+        pixKey: pixCheck.normalized,
+        status: transfer.status,
+        externalTransferId: transfer.externalTransferId,
+        processedAt: transfer.status === "PROCESSADO" ? new Date() : null,
+      },
+    });
+
+    await tx.notification.create({
       data: {
         userId: user.id,
         type: "WITHDRAW",
-        title: "Saque solicitado",
-        body: `${formatBRL(amount)} serão enviados para a chave Pix ${user.pixKey}. (Simulação — nenhum valor real é transferido.)`,
+        title:
+          transfer.status === "PROCESSADO"
+            ? "Saque via Pix realizado"
+            : "Saque em processamento",
+        body:
+          transfer.provider === "ASAAS"
+            ? `Transferência Pix de ${formatBRL(amountCents)} iniciada para ${pixCheck.normalized}.`
+            : `${formatBRL(amountCents)} enviados para a chave Pix ${pixCheck.normalized} (simulação local).`,
         link: "/conta/carteira",
       },
-    }),
-  ]);
+    });
 
-  // formData fica disponível para uma futura escolha de valor parcial.
-  void formData;
+    return true;
+  });
+
+  if (!debited) {
+    return { error: "Saldo insuficiente para concluir o saque." };
+  }
 
   revalidatePath("/conta/carteira");
-  return { success: `Saque de ${formatBRL(amount)} solicitado.` };
+  revalidatePath("/conta");
+  return {
+    success: `Saque de ${formatBRL(amountCents)} solicitado com sucesso.`,
+  };
 }
 
 export async function goToOrder(formData: FormData) {
   redirect(`/pedidos/${String(formData.get("code"))}`);
+}
+
+/**
+ * Eliminação / anonimização de dados pessoais a pedido do titular (Art. 18, VI, LGPD),
+ * preservando registros transacionais anonimizados quando exigido por lei (Art. 16, I).
+ */
+export async function deleteMyAccount(
+  _state: AccountState,
+  formData: FormData,
+): Promise<AccountState> {
+  const user = await requireUser();
+
+  const confirmation = String(formData.get("confirmation") ?? "")
+    .trim()
+    .toUpperCase();
+  if (confirmation !== "EXCLUIR") {
+    return { error: 'Digite a palavra "EXCLUIR" para confirmar.' };
+  }
+
+  if (user.balanceCents > 0) {
+    return {
+      error:
+        "Você ainda possui saldo disponível na carteira. Solicite o saque antes de excluir sua conta.",
+    };
+  }
+
+  const [activeOrders, pendingWithdrawals, totalOrders] = await Promise.all([
+    prisma.order.count({
+      where: {
+        OR: [{ buyerId: user.id }, { sellerId: user.id }],
+        status: {
+          in: ["AGUARDANDO_PAGAMENTO", "EM_CUSTODIA", "ENTREGUE", "EM_DISPUTA"],
+        },
+      },
+    }),
+    prisma.withdrawal.count({
+      where: { userId: user.id, status: "PENDENTE" },
+    }),
+    prisma.order.count({
+      where: { OR: [{ buyerId: user.id }, { sellerId: user.id }] },
+    }),
+  ]);
+
+  if (activeOrders > 0) {
+    return {
+      error:
+        "Existem pedidos em andamento vinculados à sua conta. Conclua ou cancele os pedidos antes da exclusão.",
+    };
+  }
+
+  if (pendingWithdrawals > 0) {
+    return {
+      error:
+        "Aguarde a conclusão do seu saque em processamento antes de excluir a conta.",
+    };
+  }
+
+  if (totalOrders === 0) {
+    await prisma.user.delete({ where: { id: user.id } });
+  } else {
+    const anonHash = await hashPassword(randomBytes(32).toString("hex"));
+    await prisma.$transaction([
+      prisma.listing.updateMany({
+        where: { sellerId: user.id, status: { in: ["PENDING", "APPROVED"] } },
+        data: { status: "CANCELLED" },
+      }),
+      prisma.priceAlert.deleteMany({ where: { userId: user.id } }),
+      prisma.comment.deleteMany({ where: { userId: user.id } }),
+      prisma.notification.deleteMany({ where: { userId: user.id } }),
+      prisma.passwordResetToken.deleteMany({ where: { userId: user.id } }),
+      prisma.user.update({
+        where: { id: user.id },
+        data: {
+          name: "Titular Anonimizado",
+          email: `anon-${user.id}@excluido.zayora.invalid`,
+          passwordHash: anonHash,
+          phone: null,
+          document: null,
+          googleId: null,
+          avatarUrl: null,
+          bio: null,
+          pixKey: null,
+          verified: false,
+          lastSeenAt: null,
+        },
+      }),
+    ]);
+  }
+
+  await destroySession();
+  redirect("/?conta=excluida");
 }

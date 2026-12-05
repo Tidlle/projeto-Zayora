@@ -1,14 +1,14 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { formatBRL, publicName } from "@/lib/format";
 import { Avatar } from "@/components/ui/primitives";
+import { TabNav } from "@/components/layout/tab-nav";
 
 const tabs = [
   { href: "/conta/compras", label: "Compras" },
   { href: "/conta/anuncios", label: "Anúncios" },
   { href: "/conta/carteira", label: "Carteira" },
   { href: "/conta/notificacoes", label: "Notificações" },
-  { href: "/conta", label: "Perfil" },
+  { href: "/conta", label: "Perfil", exact: true },
 ];
 
 export default async function AccountLayout({
@@ -33,20 +33,7 @@ export default async function AccountLayout({
         </div>
       </header>
 
-      <nav
-        aria-label="Seções da conta"
-        className="mt-8 flex gap-1 overflow-x-auto border-b border-border"
-      >
-        {tabs.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className="-mb-px whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-fg-muted transition hover:border-border-strong hover:text-fg"
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
+      <TabNav tabs={tabs} label="Seções da conta" className="mt-8" />
 
       <div className="mt-8">{children}</div>
     </div>

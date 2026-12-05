@@ -12,8 +12,20 @@ export const metadata: Metadata = {
     "Venda seu ingresso com pagamento garantido pela plataforma ou crie um alerta de compra.",
 };
 
+function parseJsonDates(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((d): d is string => typeof d === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function AnnouncePage(props: PageProps<"/anunciar">) {
-  await requireUser("/entrar?next=/anunciar");
+  const user = await requireUser("/entrar?next=/anunciar");
 
   const { evento } = await props.searchParams;
   const slug = typeof evento === "string" ? evento : undefined;
@@ -27,17 +39,54 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
         slug: true,
         title: true,
         date: true,
+        extraDates: true,
         city: true,
         state: true,
         venue: { select: { name: true } },
+        listings: {
+          where: { status: { in: ["APPROVED", "SOLD"] } },
+          select: { sector: true, ticketType: true, priceCents: true },
+        },
       },
     });
     if (event) {
+      const primaryIso = event.date.toISOString().slice(0, 10);
+      const dates = Array.from(
+        new Set([primaryIso, ...parseJsonDates(event.extraDates)]),
+      ).sort();
+      const existingSectors = Array.from(
+        new Set(
+          event.listings
+            .map((l) => l.sector?.trim())
+            .filter((s): s is string => Boolean(s)),
+        ),
+      );
+
       initialEvent = {
         id: event.id,
         slug: event.slug,
         title: event.title,
+        city: event.city,
+        state: event.state,
+        venueName: event.venue?.name ?? null,
         subtitle: `${formatDateShort(event.date)} · ${event.venue ? `${event.venue.name}, ` : ""}${event.city}/${event.state}`,
+        dates,
+        sectors: existingSectors.length
+          ? existingSectors
+          : ["Pista", "Pista Premium", "VIP", "Camarote"],
+        categories: Array.from(
+          new Set([
+            "INTEIRA",
+            "MEIA",
+            "SOLIDARIA",
+            ...event.listings.map((l) => l.ticketType),
+          ]),
+        ),
+        marketPrices: event.listings.map((l) => ({
+          sector: l.sector,
+          ticketType: l.ticketType,
+          priceCents: l.priceCents,
+        })),
       };
     }
   }
@@ -49,11 +98,16 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
       </h1>
       <p className="mt-2 flex items-center gap-2 text-sm text-fg-muted">
         <ShieldCheck className="h-4 w-4 text-[color:var(--success)]" aria-hidden />
-        Venda com segurança — o pagamento é garantido pela plataforma.
+        Venda com segurança — pagamento garantido pela plataforma.
       </p>
 
       <div className="mt-8">
-        <AnnounceTabs initialEvent={initialEvent} />
+        <AnnounceTabs
+          initialEvent={initialEvent}
+          sellerVerified={user.verified}
+          defaultDocument={user.document}
+          defaultPhone={user.phone}
+        />
       </div>
     </div>
   );

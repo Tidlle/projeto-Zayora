@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/primitives";
+import { formatCPF, formatPhone } from "@/lib/validation";
 import { updateProfile, type AccountState } from "./actions";
 
 export function ProfileForm({
@@ -11,6 +12,7 @@ export function ProfileForm({
   user: {
     name: string;
     email: string;
+    document: string | null;
     phone: string | null;
     pixKey: string | null;
     bio: string | null;
@@ -31,17 +33,40 @@ export function ProfileForm({
         <Input value={user.email} readOnly disabled />
       </Field>
 
-      <Field label="Telefone (opcional)">
-        <Input
-          name="phone"
-          defaultValue={user.phone ?? ""}
-          placeholder="(11) 90000-0000"
-        />
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="CPF"
+          hint={
+            user.document
+              ? "CPF validado e vinculado à conta."
+              : "Necessário para anunciar e sacar."
+          }
+        >
+          <Input
+            name="document"
+            inputMode="numeric"
+            defaultValue={user.document ? formatCPF(user.document) : ""}
+            readOnly={Boolean(user.document)}
+            placeholder="000.000.000-00"
+          />
+        </Field>
+
+        <Field
+          label="WhatsApp"
+          hint="Usado para avisos importantes de compra e venda."
+        >
+          <Input
+            name="phone"
+            inputMode="tel"
+            defaultValue={user.phone ? formatPhone(user.phone) : ""}
+            placeholder="(11) 90000-0000"
+          />
+        </Field>
+      </div>
 
       <Field
-        label="Chave Pix (opcional)"
-        hint="Usada para receber o valor das suas vendas."
+        label="Chave Pix"
+        hint="Usada para receber suas vendas (se for CPF, precisa ser o mesmo da conta)."
       >
         <Input
           name="pixKey"

@@ -2,14 +2,27 @@
  * Popula o Zayora com dados de demonstração.
  * Rodar: npm run db:seed  (ou npx prisma db seed)
  */
+import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-const adapter = new PrismaBetterSqlite3({
-  url: process.env.DATABASE_URL ?? "file:./dev.db",
-});
-const prisma = new PrismaClient({ adapter });
+function createSeedPrisma() {
+  const url = process.env.DATABASE_URL ?? "file:./dev.db";
+  if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
+    const pool = new Pool({
+      connectionString: url,
+      ...(url.includes("supabase") ? { ssl: { rejectUnauthorized: false } } : {}),
+    });
+    return new PrismaClient({ adapter: new PrismaPg(pool) });
+  }
+  const adapter = new PrismaBetterSqlite3({ url });
+  return new PrismaClient({ adapter });
+}
+
+const prisma = createSeedPrisma();
 
 const DEMO_PASSWORD = "zayora123";
 
@@ -31,6 +44,9 @@ const cover = (n: number) => `/capas/${String(n).padStart(2, "0")}.svg`;
 
 async function main() {
   console.log("Limpando dados anteriores...");
+  await prisma.passwordResetToken.deleteMany();
+  await prisma.withdrawal.deleteMany();
+  await prisma.orderMessage.deleteMany();
   await prisma.commission.deleteMany();
   await prisma.orderEvent.deleteMany();
   await prisma.dispute.deleteMany();
@@ -65,9 +81,13 @@ async function main() {
       name: "Marina Costa",
       email: "demo@zayora.com",
       passwordHash,
+      document: "52998224725",
+      phone: "11988887777",
       verified: true,
       referralCode: "DEMO2026",
-      pixKey: "demo@zayora.com",
+      pixKey: "52998224725",
+      bio: "Apaixonada por música eletrônica e festivais em SP.",
+      lastSeenAt: new Date(),
     },
   });
 
@@ -77,8 +97,12 @@ async function main() {
         name: "Ana Ribeiro",
         email: "ana@exemplo.com",
         passwordHash,
+        document: "11144477735",
+        phone: "11977776666",
         verified: true,
         referralCode: "ANARIB01",
+        pixKey: "ana@exemplo.com",
+        lastSeenAt: new Date(Date.now() - 4 * 60 * 1000),
       },
     }),
     prisma.user.create({
@@ -86,8 +110,12 @@ async function main() {
         name: "Bruno Prado",
         email: "bruno@exemplo.com",
         passwordHash,
+        document: "12345678909",
+        phone: "19988885555",
         verified: true,
         referralCode: "BRUNOP02",
+        pixKey: "12345678909",
+        lastSeenAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
       },
     }),
     prisma.user.create({
@@ -95,7 +123,12 @@ async function main() {
         name: "Carla Menezes",
         email: "carla@exemplo.com",
         passwordHash,
+        document: "98765432100",
+        phone: "21999994444",
+        verified: true,
         referralCode: "CARLAM03",
+        pixKey: "98765432100",
+        lastSeenAt: daysAgo(1),
       },
     }),
     prisma.user.create({
@@ -103,6 +136,7 @@ async function main() {
         name: "Diego Fontes",
         email: "diego@exemplo.com",
         passwordHash,
+        verified: false,
         referralCode: "DIEGOF04",
       },
     }),
@@ -143,9 +177,10 @@ async function main() {
       category: "FESTIVAL",
       venue: "estadio-mineirao",
       days: 6,
+      extraDays: [7, 8],
       boxOffice: "Ticketmaster",
       description:
-        "Dois palcos, mais de 20 atrações nacionais e internacionais em uma noite única no Mineirão.",
+        "Três dias de festival, dois palcos e mais de 20 atrações nacionais e internacionais no Mineirão.",
     },
     {
       slug: "alok-rave-the-world",
@@ -252,6 +287,14 @@ async function main() {
     await Promise.all(
       eventSeeds.map(async (seed, index) => {
         const venue = venues[seed.venue];
+        const extraDates =
+          "extraDays" in seed && Array.isArray(seed.extraDays)
+            ? JSON.stringify(
+                seed.extraDays.map((d) =>
+                  daysFromNow(d).toISOString().slice(0, 10),
+                ),
+              )
+            : null;
         return [
           seed.slug,
           await prisma.event.create({
@@ -260,6 +303,7 @@ async function main() {
               title: seed.title,
               description: seed.description,
               date: daysFromNow(seed.days),
+              extraDates,
               category: seed.category,
               imageUrl: cover((index % 8) + 1),
               city: venue.city,
@@ -272,22 +316,27 @@ async function main() {
         ];
       }),
     ),
-  ) as Record<string, { id: string }>;
+  ) as Record<string, { id: string; date: Date; extraDates: string | null }>;
 
   console.log("Criando anúncios...");
+  const cerradoPassaporteDates = JSON.stringify([
+    daysFromNow(6).toISOString().slice(0, 10),
+    daysFromNow(7).toISOString().slice(0, 10),
+    daysFromNow(8).toISOString().slice(0, 10),
+  ]);
   const listingSeeds = [
-    { event: "cerrado-festival-2026", seller: ana, qty: 2, price: 12000, type: "MEIA", sector: "Pista", offers: true, createdDaysAgo: 11 },
-    { event: "cerrado-festival-2026", seller: bruno, qty: 1, price: 18500, type: "INTEIRA", sector: "Pista Premium", offers: false, createdDaysAgo: 6 },
-    { event: "agents-of-time-ame", seller: bruno, qty: 4, price: 24500, type: "INTEIRA", sector: "Pista", offers: true, createdDaysAgo: 9 },
-    { event: "agents-of-time-ame", seller: diego, qty: 2, price: 29000, type: "VIP", sector: "Lounge", offers: false, createdDaysAgo: 3 },
-    { event: "sven-vath-sp", seller: ana, qty: 1, price: 21000, type: "INTEIRA", sector: "Pista", offers: true, createdDaysAgo: 5 },
+    { event: "cerrado-festival-2026", seller: ana, qty: 2, price: 12000, prevPrice: 14500, origPrice: 16000, type: "MEIA", sector: "Pista", offers: true, autoAcceptMinCents: 11000, absorbsBuyerFee: true, together: false, createdDaysAgo: 11 },
+    { event: "cerrado-festival-2026", seller: bruno, qty: 1, price: 18500, origPrice: 22000, eventDates: cerradoPassaporteDates, type: "INTEIRA", sector: "Pista Premium", offers: false, competitorRule: "UNDERCUT_ON_PUBLISH", minPriceCents: 16500, together: false, createdDaysAgo: 6 },
+    { event: "agents-of-time-ame", seller: bruno, qty: 4, price: 24500, prevPrice: 28000, origPrice: 29000, type: "INTEIRA", sector: "Pista", offers: true, absorbsBuyerFee: true, together: false, createdDaysAgo: 9 },
+    { event: "agents-of-time-ame", seller: diego, qty: 2, price: 29000, type: "VIP", sector: "Lounge", offers: false, together: true, createdDaysAgo: 3 },
+    { event: "sven-vath-sp", seller: ana, qty: 1, price: 21000, type: "INTEIRA", sector: "Pista", offers: true, autoAcceptMinCents: 19500, createdDaysAgo: 5 },
     { event: "meduza-live-rio", seller: carla, qty: 3, price: 14000, type: "MEIA", sector: "Pista", offers: true, createdDaysAgo: 8 },
     { event: "churrasquinho-menos-e-mais", seller: diego, qty: 2, price: 27500, type: "INTEIRA", sector: "Área VIP", offers: false, createdDaysAgo: 2 },
     { event: "solomun-curitiba", seller: bruno, qty: 6, price: 38400, type: "INTEIRA", sector: "Pista", offers: true, createdDaysAgo: 12 },
     { event: "turne-nacional-allianz", seller: ana, qty: 2, price: 45000, type: "INTEIRA", sector: "Cadeira Superior", offers: false, createdDaysAgo: 4 },
-    { event: "turne-nacional-allianz", seller: demo, qty: 1, price: 39000, type: "MEIA", sector: "Pista", offers: true, createdDaysAgo: 1 },
+    { event: "turne-nacional-allianz", seller: demo, qty: 1, price: 39000, origPrice: 44000, type: "MEIA", sector: "Pista", offers: true, absorbsBuyerFee: true, autoAcceptMinCents: 36000, competitorRule: "UNDERCUT_ON_PUBLISH", minPriceCents: 35000, createdDaysAgo: 1 },
     { event: "keinemusik-sp-2026", seller: diego, qty: 5, price: 41500, type: "INTEIRA", sector: "Pista", offers: true, createdDaysAgo: 7 },
-    { event: "classico-decisivo-mineirao", seller: carla, qty: 2, price: 16000, type: "MEIA", sector: "Arquibancada", offers: true, createdDaysAgo: 10 },
+    { event: "classico-decisivo-mineirao", seller: carla, qty: 2, price: 16000, type: "MEIA", sector: "Arquibancada", deliveryMethod: "EM_MAOS", physicalState: "MG", physicalCity: "Belo Horizonte", offers: true, createdDaysAgo: 10 },
     { event: "musical-broadway-rio", seller: ana, qty: 2, price: 22000, type: "INTEIRA", sector: "Plateia", offers: false, createdDaysAgo: 5 },
     { event: "reveillon-praia-2027", seller: bruno, qty: 4, price: 68000, type: "CAMAROTE", sector: "Camarote Open Bar", offers: true, createdDaysAgo: 13 },
   ];
@@ -300,10 +349,54 @@ async function main() {
           sellerId: seed.seller.id,
           quantity: seed.qty,
           priceCents: seed.price,
+          previousPriceCents:
+            "prevPrice" in seed && typeof seed.prevPrice === "number"
+              ? seed.prevPrice
+              : null,
+          originalPriceCents:
+            "origPrice" in seed && typeof seed.origPrice === "number"
+              ? seed.origPrice
+              : null,
+          eventDates:
+            "eventDates" in seed && typeof seed.eventDates === "string"
+              ? seed.eventDates
+              : null,
           ticketType: seed.type,
           sector: seed.sector,
           acceptsOffers: seed.offers,
-          deliveryMethod: "TRANSFERENCIA",
+          autoAcceptMinCents:
+            "autoAcceptMinCents" in seed &&
+            typeof seed.autoAcceptMinCents === "number"
+              ? seed.autoAcceptMinCents
+              : null,
+          absorbsBuyerFee:
+            "absorbsBuyerFee" in seed && typeof seed.absorbsBuyerFee === "boolean"
+              ? seed.absorbsBuyerFee
+              : false,
+          competitorRule:
+            "competitorRule" in seed && typeof seed.competitorRule === "string"
+              ? seed.competitorRule
+              : "OFF",
+          minPriceCents:
+            "minPriceCents" in seed && typeof seed.minPriceCents === "number"
+              ? seed.minPriceCents
+              : null,
+          sellTogether:
+            "together" in seed && typeof seed.together === "boolean"
+              ? seed.together
+              : false,
+          deliveryMethod:
+            "deliveryMethod" in seed && typeof seed.deliveryMethod === "string"
+              ? seed.deliveryMethod
+              : "TRANSFERENCIA",
+          physicalState:
+            "physicalState" in seed && typeof seed.physicalState === "string"
+              ? seed.physicalState
+              : null,
+          physicalCity:
+            "physicalCity" in seed && typeof seed.physicalCity === "string"
+              ? seed.physicalCity
+              : null,
           status: "APPROVED",
           notes: "Transferência feita na plataforma oficial logo após a confirmação.",
           createdAt: daysAgo(seed.createdDaysAgo),
@@ -411,6 +504,7 @@ async function main() {
     },
   });
 
+  const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
   const escrowListing = createdListings[2]; // Agents of Time, do Bruno
   const inEscrow = await prisma.order.create({
     data: {
@@ -423,13 +517,17 @@ async function main() {
       unitPriceCents: escrowListing.priceCents,
       subtotalCents: escrowListing.priceCents,
       feeCents: Math.round(escrowListing.priceCents * 0.03),
+      paymentFeeCents: 0,
       totalCents: escrowListing.priceCents,
       sellerPayoutCents:
-        escrowListing.priceCents - Math.round(escrowListing.priceCents * 0.03),
+        escrowListing.priceCents -
+        Math.round(escrowListing.priceCents * 0.03) -
+        199,
       status: "EM_CUSTODIA",
       paymentMethod: "PIX",
-      paidAt: daysAgo(1),
-      createdAt: daysAgo(1),
+      paymentProvider: "SIMULADO",
+      paidAt: twoHoursAgo,
+      createdAt: twoHoursAgo,
     },
   });
 
@@ -439,14 +537,43 @@ async function main() {
       { orderId: completed.id, type: "PAGO", message: "Pagamento confirmado via PIX. Valor retido em custódia.", createdAt: daysAgo(6) },
       { orderId: completed.id, type: "ENTREGUE", message: "Vendedora registrou a transferência do ingresso.", createdAt: daysAgo(6) },
       { orderId: completed.id, type: "CONCLUIDO", message: "Comprador confirmou o recebimento. Pagamento liberado.", createdAt: daysAgo(5) },
-      { orderId: inEscrow.id, type: "CRIADO", message: "Pedido aberto.", createdAt: daysAgo(1) },
-      { orderId: inEscrow.id, type: "PAGO", message: "Pagamento confirmado via PIX. Valor retido em custódia.", createdAt: daysAgo(1) },
+      { orderId: inEscrow.id, type: "CRIADO", message: "Pedido aberto.", createdAt: twoHoursAgo },
+      { orderId: inEscrow.id, type: "PAGO", message: "Pagamento confirmado via PIX. Valor retido em custódia.", createdAt: twoHoursAgo },
+    ],
+  });
+
+  await prisma.orderMessage.createMany({
+    data: [
+      {
+        orderId: inEscrow.id,
+        senderId: demo.id,
+        body: "Oi Bruno! Acabei de pagar via Pix. Meu e-mail da Ingresse é demo@zayora.com.",
+        createdAt: twoHoursAgo,
+      },
+      {
+        orderId: inEscrow.id,
+        senderId: bruno.id,
+        body: "Perfeito, Marina! Vou iniciar a transferência nominal na Ingresse agora mesmo e já marco a entrega aqui.",
+        createdAt: new Date(twoHoursAgo.getTime() + 10 * 60 * 1000),
+      },
     ],
   });
 
   await prisma.user.update({
     where: { id: carla.id },
-    data: { balanceCents: completed.sellerPayoutCents },
+    data: { balanceCents: completed.sellerPayoutCents - 5000 },
+  });
+
+  await prisma.withdrawal.create({
+    data: {
+      userId: carla.id,
+      amountCents: 5000,
+      pixKey: "98765432100",
+      status: "PROCESSADO",
+      externalTransferId: "sim_tx_seed_01",
+      createdAt: daysAgo(4),
+      processedAt: daysAgo(4),
+    },
   });
 
   await prisma.commission.create({

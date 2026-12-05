@@ -8,13 +8,18 @@ import {
   LISTING_STATUS_LABEL,
   ORDER_STATUS_LABEL,
   ORDER_STATUS_TONE,
-  TICKET_TYPES,
+  formatTicketCategory,
   type ListingStatus,
   type OrderStatus,
 } from "@/lib/domain";
-import { Badge, Card, EmptyState } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState, Input } from "@/components/ui/primitives";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { acceptOffer, cancelListing, rejectOffer } from "../actions";
+import {
+  acceptOffer,
+  cancelListing,
+  rejectOffer,
+  updateListingPrice,
+} from "../actions";
 
 export const metadata: Metadata = { title: "Meus anúncios" };
 
@@ -65,9 +70,16 @@ export default async function ListingsPage() {
           <ul className="space-y-4">
             {listings.map((listing) => {
               const status = listing.status as ListingStatus;
-              const ticketLabel =
-                TICKET_TYPES.find((type) => type.value === listing.ticketType)
-                  ?.label ?? listing.ticketType;
+              const ticketLabel = formatTicketCategory(listing.ticketType);
+              let datesCount = 0;
+              if (listing.eventDates) {
+                try {
+                  const parsed = JSON.parse(listing.eventDates);
+                  if (Array.isArray(parsed)) datesCount = parsed.length;
+                } catch {
+                  datesCount = 0;
+                }
+              }
 
               return (
                 <li key={listing.id}>
@@ -84,10 +96,38 @@ export default async function ListingsPage() {
                           {formatDateShort(listing.event.date)} · {ticketLabel}
                           {listing.sector ? ` · ${listing.sector}` : ""} ·{" "}
                           {listing.quantity} disponível(is)
+                          {listing.sellTogether ? " · só vende junto" : ""}
                         </p>
                         <p className="mt-1 text-xs text-fg-subtle">
                           Criado {relativeTime(listing.createdAt)}
                         </p>
+                        {(listing.absorbsBuyerFee ||
+                          listing.autoAcceptMinCents ||
+                          listing.competitorRule !== "OFF" ||
+                          datesCount > 1) && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {datesCount > 1 && (
+                              <Badge tone="brand">
+                                Passaporte · {datesCount} dias
+                              </Badge>
+                            )}
+                            {listing.absorbsBuyerFee && (
+                              <Badge tone="success">Sem taxa p/ comprador</Badge>
+                            )}
+                            {listing.autoAcceptMinCents && (
+                              <Badge tone="info">
+                                Aceite auto &ge; {formatBRL(listing.autoAcceptMinCents)}
+                              </Badge>
+                            )}
+                            {listing.competitorRule !== "OFF" && (
+                              <Badge tone="neutral">
+                                {listing.competitorRule.startsWith("UNDERCUT")
+                                  ? `Auto-ajuste${listing.minPriceCents ? ` (mín. ${formatBRL(listing.minPriceCents)})` : ""}`
+                                  : "Alerta de concorrente"}
+                              </Badge>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <div className="text-right">
                         <p className="font-display text-lg font-semibold text-fg">
@@ -129,7 +169,8 @@ export default async function ListingsPage() {
                             <div className="min-w-0">
                               <p className="text-sm text-fg">
                                 {publicName(offer.buyer.name)} ofereceu{" "}
-                                <strong>{formatBRL(offer.amountCents)}</strong>
+                                <strong>{formatBRL(offer.amountCents)}</strong>{" "}
+                                por ingresso ({offer.quantity} un.)
                               </p>
                               {offer.message && (
                                 <p className="text-xs text-fg-subtle">
@@ -165,16 +206,42 @@ export default async function ListingsPage() {
                     )}
 
                     {["PENDING", "APPROVED"].includes(status) && (
-                      <form action={cancelListing} className="mt-4">
-                        <input
-                          type="hidden"
-                          name="listingId"
-                          value={listing.id}
-                        />
-                        <Button type="submit" variant="ghost" size="sm">
-                          Cancelar anúncio
-                        </Button>
-                      </form>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                        {status === "APPROVED" && (
+                          <form
+                            action={updateListingPrice}
+                            className="flex items-center gap-2"
+                          >
+                            <input
+                              type="hidden"
+                              name="listingId"
+                              value={listing.id}
+                            />
+                            <Input
+                              name="price"
+                              inputMode="decimal"
+                              defaultValue={(listing.priceCents / 100)
+                                .toFixed(2)
+                                .replace(".", ",")}
+                              aria-label="Novo preço por ingresso"
+                              className="h-9 w-32 text-xs"
+                            />
+                            <Button type="submit" variant="secondary" size="sm">
+                              Atualizar preço
+                            </Button>
+                          </form>
+                        )}
+                        <form action={cancelListing}>
+                          <input
+                            type="hidden"
+                            name="listingId"
+                            value={listing.id}
+                          />
+                          <Button type="submit" variant="ghost" size="sm">
+                            Cancelar anúncio
+                          </Button>
+                        </form>
+                      </div>
                     )}
                   </Card>
                 </li>

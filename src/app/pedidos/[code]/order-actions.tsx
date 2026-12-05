@@ -1,10 +1,26 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { CreditCard, QrCode } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Check,
+  Copy,
+  CreditCard,
+  ExternalLink,
+  Paperclip,
+  QrCode,
+  Send,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/primitives";
-import { DISPUTE_REASONS } from "@/lib/domain";
+import {
+  ConfirmModal,
+  FileDropzone,
+  HoldToConfirmButton,
+  useToast,
+} from "@/components/ui/interactive";
+import { calcPaymentFeeCents, DISPUTE_REASONS } from "@/lib/domain";
+import { formatBRL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   cancelOrder,
@@ -12,6 +28,7 @@ import {
   markDelivered,
   openDispute,
   payOrder,
+  sendOrderMessage,
   type ActionState,
 } from "../actions";
 
@@ -33,82 +50,215 @@ function Feedback({ state }: { state: ActionState }) {
 
 export function PaymentPanel({
   orderId,
-  total,
+  subtotalCents,
+  absorbsBuyerFee = false,
+  isLiveGateway,
+  existingCharge,
 }: {
   orderId: string;
-  total: string;
+  subtotalCents: number;
+  absorbsBuyerFee?: boolean;
+  isLiveGateway: boolean;
+  existingCharge?: {
+    method: string | null;
+    pixQrCode: string | null;
+    pixCopyPaste: string | null;
+    paymentUrl: string | null;
+  };
 }) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     payOrder,
     undefined,
   );
-  const [method, setMethod] = useState<"PIX" | "CARTAO">("PIX");
+  const [method, setMethod] = useState<"PIX" | "CARTAO">(
+    existingCharge?.method === "CARTAO" ? "CARTAO" : "PIX",
+  );
+  const [copied, setCopied] = useState(false);
+
+  const rawFee = calcPaymentFeeCents(subtotalCents, method);
+  const feeCents = absorbsBuyerFee ? 0 : rawFee;
+  const totalCents = subtotalCents + feeCents;
+  const hasPendingExternal = Boolean(
+    existingCharge?.pixCopyPaste || existingCharge?.paymentUrl,
+  );
+
+  useEffect(() => {
+    if (!hasPendingExternal) return;
+    const timer = setInterval(() => {
+      router.refresh();
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [hasPendingExternal, router]);
+
+  async function copyPix() {
+    if (!existingCharge?.pixCopyPaste) return;
+    await navigator.clipboard.writeText(existingCharge.pixCopyPaste);
+    setCopied(true);
+    toast({
+      title: "Código Pix copiado!",
+      description: "Cole no aplicativo do seu banco para concluir o pagamento.",
+      tone: "success",
+    });
+    setTimeout(() => setCopied(false), 2500);
+  }
 
   return (
-    <form action={action} className="space-y-4">
-      <input type="hidden" name="orderId" value={orderId} />
-      <input type="hidden" name="method" value={method} />
+    <div className="space-y-4">
+      <form action={action} className="space-y-4">
+        <input type="hidden" name="orderId" value={orderId} />
+        <input type="hidden" name="method" value={method} />
 
-      <div className="grid grid-cols-2 gap-3">
-        {(
-          [
-            { key: "PIX" as const, icon: QrCode, label: "Pix", hint: "Aprovação imediata" },
-            {
-              key: "CARTAO" as const,
-              icon: CreditCard,
-              label: "Cartão",
-              hint: "Em até 12x",
-            },
-          ]
-        ).map((option) => (
-          <button
-            key={option.key}
-            type="button"
-            onClick={() => setMethod(option.key)}
-            aria-pressed={method === option.key}
-            className={cn(
-              "rounded-xl border p-3.5 text-left transition",
-              method === option.key
-                ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)]"
-                : "border-border hover:border-border-strong",
-            )}
-          >
-            <option.icon
+        <div className="grid grid-cols-2 gap-3">
+          {(
+            [
+              {
+                key: "PIX" as const,
+                icon: QrCode,
+                label: "Pix",
+                hint: absorbsBuyerFee
+                  ? "Sem taxa extra"
+                  : `Taxa fixa ${formatBRL(calcPaymentFeeCents(subtotalCents, "PIX"))}`,
+              },
+              {
+                key: "CARTAO" as const,
+                icon: CreditCard,
+                label: "Cartão",
+                hint: absorbsBuyerFee
+                  ? "Sem taxa extra"
+                  : `Taxa ${formatBRL(calcPaymentFeeCents(subtotalCents, "CARTAO"))}`,
+              },
+            ]
+          ).map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              onClick={() => setMethod(option.key)}
+              aria-pressed={method === option.key}
               className={cn(
-                "mb-1.5 h-4.5 w-4.5",
+                "rounded-xl border p-3.5 text-left transition",
                 method === option.key
-                  ? "text-[color:var(--brand)]"
-                  : "text-fg-subtle",
+                  ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)]"
+                  : "border-border hover:border-border-strong",
               )}
-              aria-hidden
-            />
-            <span className="block text-sm font-medium text-fg">
-              {option.label}
+            >
+              <option.icon
+                className={cn(
+                  "mb-1.5 h-4.5 w-4.5",
+                  method === option.key
+                    ? "text-[color:var(--brand)]"
+                    : "text-fg-subtle",
+                )}
+                aria-hidden
+              />
+              <span className="block text-sm font-medium text-fg">
+                {option.label}
+              </span>
+              <span className="block text-xs text-fg-subtle">{option.hint}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="rounded-xl bg-bg px-3.5 py-2.5 text-xs text-fg-muted space-y-1">
+          <div className="flex justify-between">
+            <span>Ingressos</span>
+            <span>{formatBRL(subtotalCents)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Taxa do meio de pagamento ({method === "PIX" ? "Pix" : "Cartão"})</span>
+            <span>
+              {absorbsBuyerFee ? "Grátis (paga pelo vendedor)" : formatBRL(feeCents)}
             </span>
-            <span className="block text-xs text-fg-subtle">{option.hint}</span>
-          </button>
-        ))}
-      </div>
+          </div>
+          <div className="flex justify-between border-t border-border pt-1.5 font-medium text-fg">
+            <span>Total a pagar</span>
+            <span>{formatBRL(totalCents)}</span>
+          </div>
+        </div>
 
-      <p className="rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-fg-subtle">
-        Ambiente de demonstração: nenhum pagamento real é processado. Ao
-        confirmar, o pedido segue para custódia como se tivesse sido pago.
-      </p>
+        {!isLiveGateway && (
+          <p className="rounded-xl border border-dashed border-border px-3 py-2.5 text-xs text-fg-subtle">
+            Modo demonstração local (Asaas sem chave configurada): ao clicar, o
+            pagamento é aprovado na hora e entra em custódia.
+          </p>
+        )}
 
-      <Feedback state={state} />
+        <Feedback state={state} />
 
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Processando..." : `Pagar ${total}`}
-      </Button>
-    </form>
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          {pending
+            ? "Processando..."
+            : isLiveGateway
+              ? `Gerar pagamento (${formatBRL(totalCents)})`
+              : `Pagar ${formatBRL(totalCents)}`}
+        </Button>
+      </form>
+
+      {existingCharge?.pixQrCode && (
+        <div className="rounded-xl border border-border bg-bg p-4 text-center space-y-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={existingCharge.pixQrCode}
+            alt="QR Code Pix"
+            className="mx-auto h-44 w-44 rounded-lg bg-white p-2"
+          />
+          {existingCharge.pixCopyPaste && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={copyPix}
+              className="w-full"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden /> Código copiado!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden /> Copiar Pix Copia e Cola
+                </>
+              )}
+            </Button>
+          )}
+          <p className="text-xs text-fg-subtle">
+            Assim que o banco confirmar o Pix, seu pedido avança sozinho.
+          </p>
+        </div>
+      )}
+
+      {existingCharge?.paymentUrl && (
+        <a
+          href={existingCharge.paymentUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-pill border border-border-strong px-5 text-sm font-medium text-fg transition hover:bg-surface-hover"
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden />
+          Abrir fatura segura no Asaas
+        </a>
+      )}
+    </div>
   );
 }
 
 export function DeliveryPanel({ orderId }: { orderId: string }) {
+  const { toast } = useToast();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     markDelivered,
     undefined,
   );
+
+  useEffect(() => {
+    if (state?.success) {
+      toast({
+        title: "Entrega registrada!",
+        description: "O comprador já foi notificado para conferir o ingresso.",
+        tone: "success",
+      });
+    }
+  }, [state, toast]);
 
   return (
     <form action={action} className="space-y-4">
@@ -120,9 +270,22 @@ export function DeliveryPanel({ orderId }: { orderId: string }) {
         placeholder="Descreva como você entregou o ingresso. Ex.: transferi a titularidade no app da bilheteria para o e-mail do comprador."
         aria-label="Como você entregou o ingresso"
       />
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-fg-muted">
+          Anexar ingresso ou comprovante
+        </label>
+        <FileDropzone
+          name="file"
+          compact
+          disabled={pending}
+          label="Arraste o PDF/print aqui ou clique"
+          hint="PNG, JPG, WebP ou PDF até 8 MB"
+        />
+      </div>
       <Input
         name="fileUrl"
-        placeholder="Link do ingresso ou do comprovante (opcional)"
+        type="url"
+        placeholder="Ou cole um link HTTPS (opcional)"
         aria-label="Link do ingresso"
       />
       <Feedback state={state} />
@@ -134,22 +297,71 @@ export function DeliveryPanel({ orderId }: { orderId: string }) {
 }
 
 export function ConfirmPanel({ orderId }: { orderId: string }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const { toast } = useToast();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     confirmReceipt,
     undefined,
   );
 
+  useEffect(() => {
+    if (state?.success) {
+      toast({
+        title: "Pagamento liberado!",
+        description: "Pedido concluído com sucesso. Bom evento!",
+        tone: "success",
+      });
+    }
+  }, [state, toast]);
+
   return (
-    <form action={action} className="space-y-3">
-      <input type="hidden" name="orderId" value={orderId} />
-      <Feedback state={state} />
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Confirmando..." : "Confirmar recebimento e liberar pagamento"}
-      </Button>
+    <div className="space-y-3">
+      <form ref={formRef} action={action} className="space-y-3">
+        <input type="hidden" name="orderId" value={orderId} />
+        <Feedback state={state} />
+        <Button
+          type="button"
+          size="lg"
+          className="w-full"
+          disabled={pending}
+          onClick={() => setModalOpen(true)}
+        >
+          {pending
+            ? "Confirmando..."
+            : "Confirmar recebimento e liberar pagamento"}
+        </Button>
+      </form>
       <p className="text-center text-xs text-fg-subtle">
         Só confirme depois de checar que o ingresso está no seu nome ou em mãos.
       </p>
-    </form>
+
+      <ConfirmModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Liberar pagamento ao vendedor?"
+        description="Esta ação encerra a custódia e transfere imediatamente o saldo para a carteira do vendedor. Confirme apenas se o ingresso já está ativo no seu nome."
+      >
+        <div className="space-y-3">
+          <HoldToConfirmButton
+            disabled={pending}
+            onConfirmed={() => {
+              setModalOpen(false);
+              formRef.current?.requestSubmit();
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="w-full"
+            onClick={() => setModalOpen(false)}
+          >
+            Ainda vou conferir o ingresso
+          </Button>
+        </div>
+      </ConfirmModal>
+    </div>
   );
 }
 
@@ -229,5 +441,145 @@ export function DisputePanel({ orderId }: { orderId: string }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+export type ChatMessageItem = {
+  id: string;
+  senderId: string;
+  senderName: string;
+  body: string;
+  attachmentUrl: string | null;
+  createdAtLabel: string;
+};
+
+export function OrderChat({
+  orderId,
+  currentUserId,
+  messages,
+  closed,
+}: {
+  orderId: string;
+  currentUserId: string;
+  messages: ChatMessageItem[];
+  closed: boolean;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [state, action, pending] = useActionState<ActionState, FormData>(
+    sendOrderMessage,
+    undefined,
+  );
+
+  useEffect(() => {
+    if (state?.success) {
+      formRef.current?.reset();
+      toast({ title: "Mensagem enviada", tone: "success" });
+    }
+  }, [state, toast]);
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [messages.length]);
+
+  useEffect(() => {
+    if (closed) return;
+    const timer = setInterval(() => {
+      router.refresh();
+    }, 12000);
+    return () => clearInterval(timer);
+  }, [closed, router]);
+
+  return (
+    <div className="space-y-4">
+      {messages.length > 0 ? (
+        <ul
+          ref={listRef}
+          className="max-h-80 space-y-3 overflow-y-auto rounded-xl border border-border bg-bg p-3.5"
+        >
+          {messages.map((msg) => {
+            const mine = msg.senderId === currentUserId;
+            return (
+              <li
+                key={msg.id}
+                className={cn(
+                  "flex flex-col",
+                  mine ? "items-end" : "items-start",
+                )}
+              >
+                <div
+                  className={cn(
+                    "max-w-[85%] px-3.5 py-2.5 text-sm shadow-sm",
+                    mine
+                      ? "rounded-2xl rounded-br-sm gradient-brand text-white"
+                      : "rounded-2xl rounded-bl-sm border border-border bg-surface text-fg",
+                  )}
+                >
+                  <p
+                    className={cn(
+                      "mb-0.5 text-[11px] font-medium",
+                      mine ? "text-white/80" : "text-fg-subtle",
+                    )}
+                  >
+                    {mine ? "Você" : msg.senderName} · {msg.createdAtLabel}
+                  </p>
+                  <p className="whitespace-pre-wrap">{msg.body}</p>
+                  {msg.attachmentUrl && (
+                    <a
+                      href={msg.attachmentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={cn(
+                        "mt-1.5 inline-flex items-center gap-1 text-xs font-semibold underline",
+                        mine ? "text-white" : "text-[color:var(--brand)]",
+                      )}
+                    >
+                      <Paperclip className="h-3.5 w-3.5" aria-hidden />
+                      Abrir anexo
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="rounded-xl border border-dashed border-border bg-bg px-3 py-5 text-center text-xs text-fg-subtle">
+          Use este chat para combinar a transferência do ingresso ou tirar dúvidas com segurança.
+        </p>
+      )}
+
+      {!closed && (
+        <form ref={formRef} action={action} className="space-y-2.5">
+          <input type="hidden" name="orderId" value={orderId} />
+          <Textarea
+            name="body"
+            rows={2}
+            required
+            maxLength={1500}
+            placeholder="Escreva uma mensagem para a outra parte..."
+            aria-label="Mensagem no pedido"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <input
+              type="file"
+              name="attachment"
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              aria-label="Anexar arquivo"
+              className="max-w-[230px] text-xs text-fg-muted file:mr-2 file:rounded-pill file:border-0 file:bg-surface-hover file:px-3 file:py-1 file:text-xs file:font-medium file:text-fg hover:file:bg-border"
+            />
+            <Button type="submit" size="sm" disabled={pending}>
+              <Send className="h-3.5 w-3.5" aria-hidden />
+              {pending ? "Enviando..." : "Enviar"}
+            </Button>
+          </div>
+          {state?.error && <Feedback state={state} />}
+        </form>
+      )}
+    </div>
   );
 }

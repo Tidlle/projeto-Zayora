@@ -9,6 +9,17 @@ export const PLATFORM_FEE_RATE = 0.03;
 /** Fatia da taxa repassada a quem indicou o comprador. */
 export const REFERRAL_SHARE_RATE = 0.2;
 
+/** Valor mínimo para solicitar saque via Pix na carteira (R$ 10,00). */
+export const MIN_WITHDRAW_CENTS = 1000;
+
+/** Taxas padrão de processamento Asaas repassadas ao comprador no checkout. */
+export const PIX_GATEWAY_FEE_CENTS = 199;
+export const CARD_GATEWAY_FIXED_CENTS = 49;
+export const CARD_GATEWAY_RATE = 0.0299;
+
+/** Prazo em horas para uma proposta sem resposta expirar. */
+export const OFFER_EXPIRES_HOURS = 48;
+
 export type Role = "USER" | "ADMIN";
 
 export type EventCategory =
@@ -28,15 +39,31 @@ export const EVENT_CATEGORIES: { value: EventCategory; label: string }[] = [
   { value: "OUTROS", label: "Outros" },
 ];
 
-export type TicketType = "INTEIRA" | "MEIA" | "SOLIDARIA" | "VIP" | "CAMAROTE";
+export type TicketType =
+  | "INTEIRA"
+  | "MEIA"
+  | "SOLIDARIA"
+  | "VIP"
+  | "CAMAROTE"
+  | (string & {});
 
-export const TICKET_TYPES: { value: TicketType; label: string }[] = [
+export const TICKET_TYPES: { value: string; label: string }[] = [
   { value: "INTEIRA", label: "Inteira" },
   { value: "MEIA", label: "Meia" },
-  { value: "SOLIDARIA", label: "Solidária" },
+  { value: "SOLIDARIA", label: "Solidária / Social" },
   { value: "VIP", label: "VIP" },
   { value: "CAMAROTE", label: "Camarote" },
 ];
+
+export const DEFAULT_TICKET_CATEGORIES: { value: string; label: string }[] = [
+  { value: "INTEIRA", label: "Inteira" },
+  { value: "MEIA", label: "Meia" },
+  { value: "SOLIDARIA", label: "Solidária / Social" },
+];
+
+export function formatTicketCategory(value: string): string {
+  return TICKET_TYPES.find((t) => t.value === value)?.label ?? value;
+}
 
 export type DeliveryMethod = "TRANSFERENCIA" | "PDF" | "LOGIN" | "FISICO";
 
@@ -156,18 +183,37 @@ export const DISPUTE_STATUS_LABEL: Record<DisputeStatus, string> = {
 };
 
 /**
- * Quebra do valor de um pedido. A taxa sai do vendedor: o comprador paga
- * exatamente o preço anunciado.
+ * Quebra do valor base de um pedido. A taxa do Zayora (3%) sai do vendedor;
+ * a tarifa do meio de pagamento (Pix/Cartão) vai para o comprador por padrão,
+ * ou é descontada do vendedor quando o anúncio tem o selo "Sem taxa" (`absorbsBuyerFee`).
  */
-export function calcOrderAmounts(unitPriceCents: number, quantity: number) {
+export function calcOrderAmounts(
+  unitPriceCents: number,
+  quantity: number,
+  paymentFeeCents = 0,
+  absorbsBuyerFee = false,
+) {
   const subtotalCents = unitPriceCents * quantity;
   const feeCents = Math.round(subtotalCents * PLATFORM_FEE_RATE);
   return {
     subtotalCents,
     feeCents,
-    totalCents: subtotalCents,
-    sellerPayoutCents: subtotalCents - feeCents,
+    paymentFeeCents,
+    totalCents: absorbsBuyerFee ? subtotalCents : subtotalCents + paymentFeeCents,
+    sellerPayoutCents: Math.max(
+      0,
+      subtotalCents - feeCents - (absorbsBuyerFee ? paymentFeeCents : 0),
+    ),
   };
+}
+
+/** Calcula a tarifa de processamento do gateway (Asaas) por método. */
+export function calcPaymentFeeCents(
+  subtotalCents: number,
+  method: "PIX" | "CARTAO",
+): number {
+  if (method === "PIX") return PIX_GATEWAY_FEE_CENTS;
+  return CARD_GATEWAY_FIXED_CENTS + Math.round(subtotalCents * CARD_GATEWAY_RATE);
 }
 
 /* ---------------------------------------------------------------------------
@@ -178,14 +224,17 @@ export function calcOrderAmounts(unitPriceCents: number, quantity: number) {
  * As três janelas abaixo fecham esses buracos.
  * ------------------------------------------------------------------------- */
 
-/** Pedido criado e não pago vira abóbora depois disso. */
+/** Tempo que um ingresso fica reservado durante o checkout. */
+export const CHECKOUT_RESERVATION_MINUTES = 15;
+
+/** Pedido criado e não pago (sem reserva explícita) expira depois disso. */
 export const UNPAID_ORDER_EXPIRES_HOURS = 24;
 
 /** Janela mínima de entrega, mesmo em evento de última hora. */
-export const MIN_DELIVERY_WINDOW_HOURS = 6;
+export const MIN_DELIVERY_WINDOW_HOURS = 2;
 
 /** Janela máxima de entrega para eventos distantes. */
-export const MAX_DELIVERY_WINDOW_HOURS = 72;
+export const MAX_DELIVERY_WINDOW_HOURS = 24;
 
 /** O ingresso precisa chegar com folga antes do evento. */
 export const DELIVERY_CUTOFF_BEFORE_EVENT_HOURS = 12;
@@ -196,11 +245,34 @@ export const AUTO_RELEASE_AFTER_EVENT_HOURS = 24;
 /** Mesmo em entrega atrasada, o comprador tem esse tempo para reclamar. */
 export const BUYER_REVIEW_WINDOW_HOURS = 48;
 
+const minutes = (amount: number) => amount * 60 * 1000;
 const hours = (amount: number) => amount * 60 * 60 * 1000;
 
+/** Quando a reserva de checkout de um pedido `AGUARDANDO_PAGAMENTO` vence. */
+export function checkoutReservationExpiresAt(createdAt: Date) {
+  return new Date(createdAt.getTime() + minutes(CHECKOUT_RESERVATION_MINUTES));
+}
+
 /** Quando um pedido `AGUARDANDO_PAGAMENTO` é cancelado sozinho. */
-export function unpaidOrderExpiresAt(createdAt: Date) {
+export function unpaidOrderExpiresAt(
+  createdAt: Date,
+  reservedUntil?: Date | null,
+) {
+  if (reservedUntil) return reservedUntil;
   return new Date(createdAt.getTime() + hours(UNPAID_ORDER_EXPIRES_HOURS));
+}
+
+/** Valida que uma URL de arquivo/comprovante usa protocolo seguro ou rota interna. */
+export function isSafeFileUrl(raw: string): boolean {
+  const value = raw.trim();
+  if (!value) return false;
+  if (value.startsWith("/api/arquivos/")) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 /**

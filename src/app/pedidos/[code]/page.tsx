@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, MapPin, ShieldCheck } from "lucide-react";
+import {
+  BadgeCheck,
+  BookOpen,
+  CalendarDays,
+  Clock,
+  MapPin,
+  ShieldCheck,
+  Ticket,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { paymentsIsLive } from "@/lib/payments";
+import { findBoxOfficeGuide } from "@/lib/box-offices";
 import { formatBRL, formatDateLong, formatDateTime, publicName } from "@/lib/format";
 import {
   DELIVERY_METHODS,
@@ -11,16 +21,22 @@ import {
   ORDER_STATUS_HINT,
   ORDER_STATUS_LABEL,
   ORDER_STATUS_TONE,
-  TICKET_TYPES,
+  formatTicketCategory,
+  autoReleaseAt,
+  deliveryDeadlineAt,
+  isSafeFileUrl,
+  unpaidOrderExpiresAt,
   type DisputeStatus,
   type OrderStatus,
 } from "@/lib/domain";
 import { Badge, Card } from "@/components/ui/primitives";
+import { HorizontalStepper } from "@/components/ui/interactive";
 import {
   CancelButton,
   ConfirmPanel,
   DeliveryPanel,
   DisputePanel,
+  OrderChat,
   PaymentPanel,
 } from "./order-actions";
 
@@ -42,10 +58,14 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
     include: {
       event: { include: { venue: true } },
       listing: true,
-      buyer: { select: { id: true, name: true } },
-      seller: { select: { id: true, name: true } },
+      buyer: { select: { id: true, name: true, verified: true } },
+      seller: { select: { id: true, name: true, verified: true } },
       dispute: true,
       timeline: { orderBy: { createdAt: "asc" } },
+      messages: {
+        orderBy: { createdAt: "asc" },
+        include: { sender: { select: { id: true, name: true } } },
+      },
     },
   });
 
@@ -57,12 +77,42 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
 
   const status = order.status as OrderStatus;
   const currentStep = STEPS.findIndex((step) => step.key === status);
-  const ticketLabel =
-    TICKET_TYPES.find((type) => type.value === order.listing.ticketType)?.label ??
-    order.listing.ticketType;
+  const ticketLabel = formatTicketCategory(order.listing.ticketType);
   const delivery = DELIVERY_METHODS.find(
     (method) => method.value === order.listing.deliveryMethod,
   );
+  const boxOfficeGuide = findBoxOfficeGuide(order.event.boxOffice);
+  const counterpart = isBuyer ? order.seller : order.buyer;
+
+  // Cada parte precisa ver o prazo que corre contra ela — a rotina automática
+  // não pode ser uma surpresa.
+  const deadline = (() => {
+    if (status === "AGUARDANDO_PAGAMENTO") {
+      return {
+        at: unpaidOrderExpiresAt(order.createdAt, order.reservedUntil),
+        text: isBuyer
+          ? "Se o pagamento não for feito até lá, cancelamos o pedido automaticamente."
+          : "Se o comprador não pagar até lá, o pedido é cancelado automaticamente.",
+      };
+    }
+    if (status === "EM_CUSTODIA" && order.paidAt) {
+      return {
+        at: deliveryDeadlineAt(order.paidAt, order.event.date),
+        text: isBuyer
+          ? "O vendedor tem até lá para enviar. Passado o prazo, devolvemos seu dinheiro automaticamente."
+          : "Registre a entrega até lá. Passado o prazo, o valor volta automaticamente para o comprador.",
+      };
+    }
+    if (status === "ENTREGUE" && order.deliveredAt) {
+      return {
+        at: autoReleaseAt(order.deliveredAt, order.event.date),
+        text: isBuyer
+          ? "Se você não confirmar até lá, liberamos o pagamento ao vendedor automaticamente."
+          : "Se o comprador não confirmar até lá, o pagamento é liberado automaticamente.",
+      };
+    }
+    return null;
+  })();
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
@@ -82,33 +132,52 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
 
       <p className="mt-3 text-sm text-fg-muted">{ORDER_STATUS_HINT[status]}</p>
 
-      {/* Trilha da custódia */}
+      {deadline && (
+        <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-border bg-bg-elevated px-4 py-3 text-sm text-fg-muted">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--brand)]" aria-hidden />
+          <span>
+            Prazo:{" "}
+            <strong className="font-medium text-fg">
+              {formatDateTime(deadline.at)}
+            </strong>
+            . {deadline.text}
+          </span>
+        </p>
+      )}
+
+      {/* Trilha da custódia (Etapas Horizontais) */}
       {!["CANCELADO", "REEMBOLSADO", "EM_DISPUTA"].includes(status) && (
-        <ol className="mt-8 grid grid-cols-4 gap-2">
-          {STEPS.map((step, index) => {
-            const done = index <= currentStep;
-            return (
-              <li key={step.key}>
-                <div
-                  className={`h-1 rounded-full ${done ? "gradient-brand" : "bg-border"}`}
-                  aria-hidden
-                />
-                <p
-                  className={`mt-2 text-xs ${done ? "font-medium text-fg" : "text-fg-subtle"}`}
-                >
-                  {step.label}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
+        <HorizontalStepper steps={STEPS} currentIndex={currentStep} />
       )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          <Card className="p-5">
-            <h2 className="font-medium text-fg">Detalhes do ingresso</h2>
-            <dl className="mt-4 space-y-2.5 text-sm">
+          {/* Card de Ingresso com recorte lateral */}
+          <Card className="relative overflow-hidden p-0">
+            <div className="flex items-center justify-between gap-3 bg-bg-elevated px-5 py-3.5">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--brand)]">
+                <Ticket className="h-4 w-4" aria-hidden />
+                Ingresso custodiado
+              </span>
+              <span className="font-mono text-xs font-semibold tracking-widest text-fg-muted">
+                {order.code}
+              </span>
+            </div>
+
+            <div className="relative flex items-center">
+              <span
+                aria-hidden
+                className=" -ml-3 h-6 w-6 shrink-0 rounded-full border border-border bg-bg"
+              />
+              <div className="w-full border-t border-dashed border-border-strong" />
+              <span
+                aria-hidden
+                className="-mr-3 h-6 w-6 shrink-0 rounded-full border border-border bg-bg"
+              />
+            </div>
+
+            <div className="px-5 pb-5 pt-3">
+              <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-fg-muted">Evento</dt>
                 <dd className="text-right text-fg">
@@ -149,17 +218,50 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-fg-muted">Forma de entrega</dt>
-                <dd className="text-right text-fg">{delivery?.label}</dd>
+                <dd className="text-right text-fg">
+                  {delivery?.label}
+                  {order.listing.deliveryMethod === "FISICO" &&
+                  order.listing.physicalCity
+                    ? ` (${order.listing.physicalCity}/${order.listing.physicalState})`
+                    : ""}
+                </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-fg-muted">
                   {isBuyer ? "Vendedor" : "Comprador"}
                 </dt>
                 <dd className="text-right text-fg">
-                  {publicName(isBuyer ? order.seller.name : order.buyer.name)}
+                  <Link
+                    href={`/u/${counterpart.id}`}
+                    className="inline-flex items-center gap-1 font-medium hover:text-[color:var(--brand)] hover:underline"
+                  >
+                    {publicName(counterpart.name)}
+                    {counterpart.verified && (
+                      <BadgeCheck
+                        className="h-4 w-4 text-[color:var(--success)]"
+                        aria-label="Identidade verificada"
+                      />
+                    )}
+                  </Link>
                 </dd>
               </div>
+              {boxOfficeGuide && (
+                <div className="flex justify-between gap-4 border-t border-border pt-2.5">
+                  <dt className="flex items-center gap-1.5 text-fg-muted">
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden /> Bilheteria
+                  </dt>
+                  <dd className="text-right">
+                    <Link
+                      href={`/bilheterias/${boxOfficeGuide.slug}`}
+                      className="text-xs font-medium text-[color:var(--brand)] hover:underline"
+                    >
+                      Como transferir na {boxOfficeGuide.name} →
+                    </Link>
+                  </dd>
+                </div>
+              )}
             </dl>
+            </div>
           </Card>
 
           {order.deliveryNote && (
@@ -168,7 +270,7 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               <p className="mt-2 whitespace-pre-wrap text-sm text-fg-muted">
                 {order.deliveryNote}
               </p>
-              {order.deliveryFileUrl && (
+              {order.deliveryFileUrl && isSafeFileUrl(order.deliveryFileUrl) && (
                 <a
                   href={order.deliveryFileUrl}
                   target="_blank"
@@ -201,6 +303,28 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
           )}
 
           <Card className="p-5">
+            <h2 className="mb-4 font-medium text-fg">
+              Mensagens entre comprador e vendedor
+            </h2>
+            <OrderChat
+              orderId={order.id}
+              currentUserId={user.id}
+              closed={["CANCELADO", "REEMBOLSADO"].includes(status)}
+              messages={order.messages.map((msg) => ({
+                id: msg.id,
+                senderId: msg.senderId,
+                senderName: publicName(msg.sender.name),
+                body: msg.body,
+                attachmentUrl:
+                  msg.attachmentUrl && isSafeFileUrl(msg.attachmentUrl)
+                    ? msg.attachmentUrl
+                    : null,
+                createdAtLabel: formatDateTime(msg.createdAt),
+              }))}
+            />
+          </Card>
+
+          <Card className="p-5">
             <h2 className="font-medium text-fg">Histórico</h2>
             <ol className="mt-4 space-y-4">
               {order.timeline.map((item) => (
@@ -231,11 +355,31 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                 </dt>
                 <dd className="text-fg">{formatBRL(order.subtotalCents)}</dd>
               </div>
-              {isSeller && (
-                <div className="flex justify-between">
-                  <dt className="text-fg-muted">Taxa Zayora (3%)</dt>
-                  <dd className="text-fg">−{formatBRL(order.feeCents)}</dd>
-                </div>
+              {isSeller ? (
+                <>
+                  <div className="flex justify-between">
+                    <dt className="text-fg-muted">Taxa Zayora (3%)</dt>
+                    <dd className="text-fg">−{formatBRL(order.feeCents)}</dd>
+                  </div>
+                  {order.listing.absorbsBuyerFee && order.paymentFeeCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-fg-muted">Tarifa assumida (Sem taxa)</dt>
+                      <dd className="text-fg">
+                        −{formatBRL(order.paymentFeeCents)}
+                      </dd>
+                    </div>
+                  )}
+                </>
+              ) : (
+                !order.listing.absorbsBuyerFee &&
+                order.paymentFeeCents > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-fg-muted">Taxa de processamento</dt>
+                    <dd className="text-fg">
+                      {formatBRL(order.paymentFeeCents)}
+                    </dd>
+                  </div>
+                )
               )}
               <div className="mt-3 flex justify-between border-t border-border pt-3">
                 <dt className="font-medium text-fg">
@@ -251,9 +395,18 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
 
             <p className="mt-4 flex items-start gap-2 text-xs text-fg-subtle">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--success)]" aria-hidden />
-              {isSeller
-                ? "O valor é liberado na sua carteira assim que o comprador confirmar."
-                : "Seu dinheiro fica retido pelo Zayora até você confirmar o recebimento."}
+              <span>
+                {isSeller
+                  ? "O valor é liberado na sua carteira assim que o comprador confirmar (ou após o evento)."
+                  : "Seu dinheiro fica retido pelo Zayora até você confirmar o recebimento."}{" "}
+                <Link
+                  href="/reembolso"
+                  className="font-medium text-[color:var(--brand)] hover:underline"
+                >
+                  Ver política de reembolso
+                </Link>
+                .
+              </span>
             </p>
           </Card>
 
@@ -262,7 +415,15 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               <h2 className="mb-4 font-medium text-fg">Pagamento</h2>
               <PaymentPanel
                 orderId={order.id}
-                total={formatBRL(order.totalCents)}
+                subtotalCents={order.subtotalCents}
+                absorbsBuyerFee={order.listing.absorbsBuyerFee}
+                isLiveGateway={paymentsIsLive()}
+                existingCharge={{
+                  method: order.paymentMethod,
+                  pixQrCode: order.pixQrCode,
+                  pixCopyPaste: order.pixCopyPaste,
+                  paymentUrl: order.paymentUrl,
+                }}
               />
             </Card>
           )}
@@ -281,7 +442,8 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
             </Card>
           )}
 
-          {["AGUARDANDO_PAGAMENTO", "EM_CUSTODIA"].includes(status) && (
+          {(status === "AGUARDANDO_PAGAMENTO" ||
+            (status === "EM_CUSTODIA" && (isBuyer || user.role === "ADMIN"))) && (
             <Card className="p-4">
               <CancelButton orderId={order.id} />
             </Card>

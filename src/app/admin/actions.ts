@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { notify, notifyMany } from "@/lib/notifications";
 import { formatBRL } from "@/lib/format";
+import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
 import { refundBuyer, releaseEscrowToSeller } from "@/lib/orders";
 
 export async function approveListing(formData: FormData) {
@@ -52,6 +53,17 @@ export async function approveListing(formData: FormData) {
       link: `/eventos/${listing.event.slug}`,
     })),
   );
+
+  await triggerCompetitorReactions({
+    eventId: listing.eventId,
+    eventTitle: listing.event.title,
+    eventSlug: listing.event.slug,
+    excludeListingId: listing.id,
+    excludeSellerId: listing.sellerId,
+    sector: listing.sector,
+    priceCents: listing.priceCents,
+    moment: "PUBLISH",
+  });
 
   revalidatePath("/admin/anuncios");
 }

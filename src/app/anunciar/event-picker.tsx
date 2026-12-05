@@ -1,34 +1,76 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Plus, Search, X } from "lucide-react";
+import { Check, Flame, Loader2, Plus, Search, X } from "lucide-react";
 import { EVENT_CATEGORIES } from "@/lib/domain";
-import { Field, Input, Select } from "@/components/ui/primitives";
+import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
+import { AiBadge, Field, Input, Select } from "@/components/ui/primitives";
+import { FileDropzone } from "@/components/ui/interactive";
+
+export type MarketPriceSample = {
+  sector: string | null;
+  ticketType: string;
+  priceCents: number;
+};
 
 export type EventOption = {
   id: string;
   slug: string;
   title: string;
   subtitle: string;
+  city?: string;
+  state?: string;
+  venueName?: string | null;
+  dates?: string[];
+  sectors?: string[];
+  categories?: string[];
+  marketPrices?: MarketPriceSample[];
 };
 
 export function EventPicker({
   initial,
   allowCreate = true,
   prefill,
+  onEventChange,
 }: {
   initial?: EventOption | null;
   allowCreate?: boolean;
-  /** Sugestões vindas da leitura do print pela IA. */
   prefill?: { title?: string | null; date?: string | null; city?: string | null };
+  onEventChange?: (
+    event: EventOption | null,
+    creatingNew: boolean,
+    newEventDate?: string,
+  ) => void;
 }) {
   const [selected, setSelected] = useState<EventOption | null>(initial ?? null);
   const [term, setTerm] = useState("");
+  const [focused, setFocused] = useState(false);
   const [options, setOptions] = useState<EventOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
+
+  // Estado do modo "Cadastrar novo evento"
+  const [newTitle, setNewTitle] = useState(prefill?.title ?? "");
+  const [newDate, setNewDate] = useState(prefill?.date ?? "");
+  const [newUf, setNewUf] = useState("SP");
+  const [newCity, setNewCity] = useState(prefill?.city ?? "");
+  const [customCityMode, setCustomCityMode] = useState(Boolean(prefill?.city));
+  const [didYouMean, setDidYouMean] = useState<EventOption | null>(null);
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+
   const boxRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (!boxRef.current?.contains(e.target as Node)) {
+        setFocused(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Busca normal + lista "Em alta" ao focar com termo vazio
   useEffect(() => {
     if (selected || creating) return;
     const controller = new AbortController();
@@ -39,19 +81,73 @@ export function EventPicker({
           `/api/eventos/buscar?q=${encodeURIComponent(term)}`,
           { signal: controller.signal },
         );
-        setOptions(await response.json());
+        if (response.ok) {
+          setOptions(await response.json());
+        }
       } catch {
-        // Busca cancelada ou offline: mantemos a lista anterior.
+        // Ignorado em abort
       } finally {
         setLoading(false);
       }
-    }, 250);
+    }, 200);
 
     return () => {
       controller.abort();
       clearTimeout(timer);
     };
   }, [term, selected, creating]);
+
+  // Sugestão inteligente "Você quis dizer?" ao digitar nome de novo evento
+  useEffect(() => {
+    if (!creating || newTitle.trim().length < 4) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/eventos/buscar?suggest=1&q=${encodeURIComponent(newTitle.trim())}`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) return;
+        const matches = (await res.json()) as EventOption[];
+        const hit = matches.find((m) => !dismissedIds.includes(m.id)) ?? null;
+        setDidYouMean(hit);
+      } catch {
+        // Silencioso
+      }
+    }, 400);
+
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [creating, newTitle, dismissedIds]);
+
+  const activeSuggestion =
+    creating &&
+    newTitle.trim().length >= 4 &&
+    didYouMean &&
+    !dismissedIds.includes(didYouMean.id)
+      ? didYouMean
+      : null;
+
+  function chooseExisting(option: EventOption) {
+    setSelected(option);
+    setCreating(false);
+    setFocused(false);
+    onEventChange?.(option, false);
+  }
+
+  function clearSelection() {
+    setSelected(null);
+    setCreating(false);
+    onEventChange?.(null, false);
+  }
+
+  function enterCreateMode() {
+    setSelected(null);
+    setCreating(true);
+    onEventChange?.(null, true, newDate);
+  }
 
   if (selected) {
     return (
@@ -69,8 +165,8 @@ export function EventPicker({
           </div>
           <button
             type="button"
-            onClick={() => setSelected(null)}
-            aria-label="Trocar evento"
+            onClick={clearSelection}
+            aria-label="Limpar evento"
             className="shrink-0 rounded-full p-1 text-fg-subtle transition hover:bg-surface-hover hover:text-fg"
           >
             <X className="h-4 w-4" />
@@ -81,16 +177,22 @@ export function EventPicker({
   }
 
   if (creating) {
+    const stateCities = citiesForState(newUf);
+    const todayIso = new Date().toISOString().slice(0, 10);
+
     return (
       <div className="space-y-4 rounded-xl border border-border bg-bg p-4">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-fg">Cadastrar novo evento</p>
           <button
             type="button"
-            onClick={() => setCreating(false)}
-            className="text-xs text-fg-subtle transition hover:text-fg"
+            onClick={() => {
+              setCreating(false);
+              onEventChange?.(null, false);
+            }}
+            className="text-xs font-medium text-[color:var(--brand)] transition hover:underline"
           >
-            Voltar para a busca
+            ← Voltar à busca
           </button>
         </div>
 
@@ -98,21 +200,57 @@ export function EventPicker({
           <Input
             name="newEventTitle"
             required
-            defaultValue={prefill?.title ?? ""}
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
             placeholder="Ex.: Festival de Verão 2027"
           />
         </Field>
 
+        {activeSuggestion && (
+          <div className="ring-gradient rounded-xl bg-bg-elevated p-3.5 text-xs space-y-2.5">
+            <div className="flex items-center gap-2 font-medium text-fg">
+              <AiBadge /> Você quis dizer este evento já cadastrado?
+            </div>
+            <p className="text-fg-muted">
+              <strong className="text-fg">{activeSuggestion.title}</strong> ·{" "}
+              {activeSuggestion.subtitle}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => chooseExisting(activeSuggestion)}
+                className="rounded-pill gradient-brand px-3 py-1 font-semibold text-white"
+              >
+                Usar este evento
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setDismissedIds((prev) => [...prev, activeSuggestion.id])
+                }
+                className="rounded-pill border border-border px-3 py-1 text-fg-muted hover:text-fg"
+              >
+                Descartar sugestão
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Data" required>
+          <Field label="Data principal" required>
             <Input
               name="newEventDate"
               type="date"
+              min={todayIso}
               required
-              defaultValue={prefill?.date ?? ""}
+              value={newDate}
+              onChange={(e) => {
+                setNewDate(e.target.value);
+                onEventChange?.(null, true, e.target.value);
+              }}
             />
           </Field>
-          <Field label="Categoria">
+          <Field label="Categoria do evento">
             <Select name="newEventCategory" defaultValue="SHOW">
               {EVENT_CATEGORIES.map((category) => (
                 <option key={category.value} value={category.value}>
@@ -123,41 +261,112 @@ export function EventPicker({
           </Field>
         </div>
 
-        <Field label="Local (opcional)">
+        <div className="grid gap-4 sm:grid-cols-[170px_1fr]">
+          <Field label="Estado (UF)" required>
+            <Select
+              name="newEventState"
+              value={newUf}
+              onChange={(e) => {
+                const uf = e.target.value;
+                setNewUf(uf);
+                const list = citiesForState(uf);
+                setNewCity(list[0] ?? "");
+                setCustomCityMode(false);
+              }}
+            >
+              {BRAZIL_STATES.map((st) => (
+                <option key={st.uf} value={st.uf}>
+                  {st.name} ({st.uf})
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Cidade" required>
+            {customCityMode ? (
+              <div className="flex gap-2">
+                <Input
+                  name="newEventCity"
+                  required
+                  value={newCity}
+                  onChange={(e) => setNewCity(e.target.value)}
+                  placeholder="Digite o nome da cidade"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomCityMode(false);
+                    setNewCity(stateCities[0] ?? "");
+                  }}
+                  className="shrink-0 text-xs text-[color:var(--brand)] hover:underline"
+                >
+                  Lista
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Select
+                  name="newEventCity"
+                  required
+                  value={newCity || stateCities[0] || ""}
+                  onChange={(e) => setNewCity(e.target.value)}
+                >
+                  {stateCities.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </Select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomCityMode(true);
+                    setNewCity("");
+                  }}
+                  title="Cadastrar outra cidade"
+                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-xs font-medium text-fg hover:border-border-strong"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden /> Outra
+                </button>
+              </div>
+            )}
+          </Field>
+        </div>
+
+        <Field label="Local / Casa de show (opcional)">
           <Input name="newEventVenue" placeholder="Ex.: Allianz Parque" />
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-          <Field label="Cidade" required>
-            <Input
-              name="newEventCity"
-              required
-              defaultValue={prefill?.city ?? ""}
-              placeholder="Ex.: São Paulo"
-            />
-          </Field>
-          <Field label="UF" required>
-            <Input
-              name="newEventState"
-              required
-              maxLength={2}
-              placeholder="SP"
-              className="uppercase"
-            />
-          </Field>
-        </div>
+        <Field
+          label="Foto / Capa do evento (opcional)"
+          hint="Deixa a página do evento mais atrativa para compradores."
+        >
+          <FileDropzone
+            name="eventImage"
+            accept="image/png,image/jpeg,image/webp"
+            compact
+            label="Arraste uma capa para o evento ou clique para enviar"
+            hint="PNG, JPG ou WebP até 8 MB"
+          />
+        </Field>
       </div>
     );
   }
 
+  const showDropdown = focused && options.length > 0;
+
   return (
-    <div ref={boxRef}>
+    <div ref={boxRef} className="relative">
       <div className="flex h-11 items-center gap-2 rounded-xl border border-border bg-bg-elevated px-3.5 focus-within:border-[color:var(--brand)]">
         <Search className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />
         <input
           value={term}
-          onChange={(event) => setTerm(event.target.value)}
-          placeholder="Busque o evento pelo nome..."
+          onFocus={() => setFocused(true)}
+          onChange={(event) => {
+            setTerm(event.target.value);
+            setFocused(true);
+          }}
+          placeholder="Busque pelo evento, cidade ou local..."
           aria-label="Buscar evento"
           className="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
         />
@@ -166,31 +375,38 @@ export function EventPicker({
         )}
       </div>
 
-      {options.length > 0 && (
-        <ul className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-border bg-bg-elevated">
-          {options.map((option) => (
-            <li key={option.id}>
-              <button
-                type="button"
-                onClick={() => setSelected(option)}
-                className="w-full px-4 py-2.5 text-left transition hover:bg-surface-hover"
-              >
-                <span className="block text-sm font-medium text-fg">
-                  {option.title}
-                </span>
-                <span className="block text-xs text-fg-subtle">
-                  {option.subtitle}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {showDropdown && (
+        <div className="mt-2 overflow-hidden rounded-xl border border-border-strong bg-bg-elevated shadow-soft">
+          {!term.trim() && (
+            <p className="flex items-center gap-1.5 border-b border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--brand)]">
+              <Flame className="h-3.5 w-3.5" aria-hidden /> Em alta no Zayora
+            </p>
+          )}
+          <ul className="max-h-64 overflow-y-auto">
+            {options.map((option) => (
+              <li key={option.id}>
+                <button
+                  type="button"
+                  onClick={() => chooseExisting(option)}
+                  className="w-full px-4 py-2.5 text-left transition hover:bg-surface-hover"
+                >
+                  <span className="block text-sm font-medium text-fg">
+                    {option.title}
+                  </span>
+                  <span className="block text-xs text-fg-subtle">
+                    {option.subtitle}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {allowCreate && (
         <button
           type="button"
-          onClick={() => setCreating(true)}
+          onClick={enterCreateMode}
           className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--brand)] hover:underline"
         >
           <Plus className="h-4 w-4" aria-hidden />

@@ -1,37 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LifeBuoy, Mail, MessageCircle, ShieldAlert } from "lucide-react";
+import {
+  LifeBuoy,
+  Mail,
+  MessageCircle,
+  Shield,
+  ShieldAlert,
+} from "lucide-react";
 import { Card } from "@/components/ui/primitives";
+import { paymentsIsLive } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: "Fale conosco",
-  description: "Canais de atendimento do Zayora.",
+  description: "Canais de atendimento, mediação e privacidade (LGPD) do Zayora.",
 };
 
 const channels = [
   {
     icon: Mail,
-    title: "Suporte por e-mail",
-    text: "suporte@zayora.com — respondemos em até 24 horas, todos os dias.",
+    title: "Suporte geral por e-mail",
+    text: "suporte@zayora.com — atendimento todos os dias, com resposta em até 24 horas.",
   },
   {
     icon: ShieldAlert,
     title: "Problema em um pedido",
-    text: "Abra a disputa direto na página do pedido: assim a equipe recebe todo o histórico junto.",
+    text: "Abra a disputa direto na página do pedido: isso congela a custódia e envia todo o histórico para a equipe de mediação.",
+  },
+  {
+    icon: Shield,
+    title: "Privacidade e LGPD (DPO)",
+    text: "privacidade@zayora.com — canal direto com o Encarregado de Dados (Art. 41 da LGPD), com retorno completo em até 15 dias.",
   },
   {
     icon: MessageCircle,
     title: "Dúvidas sobre um evento",
-    text: "Use a aba Comentários na página do evento — outros compradores costumam responder rápido.",
+    text: "Use a aba Comentários na página do evento ou os Guias de Bilheterias para conferir o passo a passo da transferência.",
   },
   {
     icon: LifeBuoy,
-    title: "Parcerias e imprensa",
-    text: "parcerias@zayora.com para produtoras, casas de eventos e bilheterias.",
+    title: "Parcerias e produtoras",
+    text: "parcerias@zayora.com para produtoras, casas de eventos e bilheterias oficiais.",
   },
 ];
 
 export default function ContactPage() {
+  const livePayments = paymentsIsLive();
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
       <h1 className="font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
@@ -52,22 +66,37 @@ export default function ContactPage() {
         ))}
       </div>
 
-      <Card className="mt-8 p-5">
+      <Card className="mt-8 space-y-2 p-5">
         <p className="text-sm text-fg-muted">
-          Este é um projeto de demonstração: os endereços acima são fictícios e
-          nenhum pagamento real é processado. Veja os{" "}
-          <Link href="/termos" className="text-[color:var(--brand)] hover:underline">
-            termos de uso
-          </Link>{" "}
-          e a{" "}
+          Consulte também nossos documentos oficiais:{" "}
+          <Link
+            href="/termos"
+            className="font-medium text-[color:var(--brand)] hover:underline"
+          >
+            Termos de Serviço
+          </Link>
+          ,{" "}
           <Link
             href="/privacidade"
-            className="text-[color:var(--brand)] hover:underline"
+            className="font-medium text-[color:var(--brand)] hover:underline"
           >
-            política de privacidade
+            Política de Privacidade (LGPD)
+          </Link>{" "}
+          e{" "}
+          <Link
+            href="/reembolso"
+            className="font-medium text-[color:var(--brand)] hover:underline"
+          >
+            Política de Reembolso
           </Link>
           .
         </p>
+        {!livePayments && (
+          <p className="text-xs text-fg-subtle">
+            Instalação em modo de demonstração local (sem chave do gateway Asaas
+            configurada): os pagamentos e saques são simulados.
+          </p>
+        )}
       </Card>
     </div>
   );
