@@ -489,10 +489,10 @@ async function main() {
       quantity: 1,
       unitPriceCents: soldListing.priceCents,
       subtotalCents: soldListing.priceCents,
-      feeCents: Math.round(soldListing.priceCents * 0.03),
+      feeCents: Math.round(soldListing.priceCents * 0.04),
       totalCents: soldListing.priceCents,
       sellerPayoutCents:
-        soldListing.priceCents - Math.round(soldListing.priceCents * 0.03),
+        soldListing.priceCents - Math.round(soldListing.priceCents * 0.04),
       status: "CONCLUIDO",
       paymentMethod: "PIX",
       deliveryNote: "Transferência confirmada pelo app da bilheteria.",
@@ -516,12 +516,12 @@ async function main() {
       quantity: 1,
       unitPriceCents: escrowListing.priceCents,
       subtotalCents: escrowListing.priceCents,
-      feeCents: Math.round(escrowListing.priceCents * 0.03),
+      feeCents: Math.round(escrowListing.priceCents * 0.04),
       paymentFeeCents: 0,
       totalCents: escrowListing.priceCents,
       sellerPayoutCents:
         escrowListing.priceCents -
-        Math.round(escrowListing.priceCents * 0.03) -
+        Math.round(escrowListing.priceCents * 0.04) -
         199,
       status: "EM_CUSTODIA",
       paymentMethod: "PIX",

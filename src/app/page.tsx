@@ -66,7 +66,7 @@ const custodySteps = [
     text: "O vendedor transfere na bilheteria oficial ou envia o arquivo dentro do pedido.",
   },
   {
-    title: "Confirmação e repasse de 97%",
+    title: `Confirmação e repasse de ${100 - Math.round(PLATFORM_FEE_RATE * 100)}%`,
     text: "O comprador confirma o ingresso (ou o evento acontece) e o saldo cai na hora.",
   },
 ];
@@ -82,7 +82,7 @@ const testimonialsRowA = [
     name: "Fernanda R.",
     role: "Vendeu 2 ingressos · Allianz Parque",
     quote:
-      "Imprevisto na semana do show e não queria arriscar golpe em grupo de rede social. Vendi rápido e paguei só 3% de taxa.",
+      `Imprevisto na semana do show e não queria arriscar golpe em grupo de rede social. Vendi rápido e paguei só ${Math.round(PLATFORM_FEE_RATE * 100)}% de taxa.`,
   },
   {
     name: "Gabriel T.",
@@ -280,7 +280,7 @@ export default async function HomePage() {
               <div className="flex items-center justify-between rounded-xl border border-border bg-bg px-4 py-3">
                 <span className="text-sm font-medium text-fg">Zayora</span>
                 <span className="font-display text-lg font-semibold text-[color:var(--success)]">
-                  3%
+                  {Math.round(PLATFORM_FEE_RATE * 100)}%
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-border bg-bg px-4 py-3">

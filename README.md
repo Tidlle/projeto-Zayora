@@ -2,7 +2,7 @@
 
 Marketplace independente de compra e revenda de ingressos entre pessoas físicas com **pagamento em custódia (escrow)**: o comprador paga, o valor fica retido pela plataforma e o vendedor só recebe depois que a entrega do ingresso é confirmada (ou após a realização do evento).
 
-- **Taxa da plataforma:** fixa em **3%**, cobrada exclusivamente do vendedor apenas em vendas concluídas (vendedor recebe **97%**).
+- **Taxa da plataforma:** fixa em **4%**, cobrada exclusivamente do vendedor apenas em vendas concluídas (vendedor recebe **96%**).
 - **Para o comprador:** **0%** de taxa de serviço do Zayora — incide somente a tarifa operacional do meio de pagamento escolhido no checkout (Pix R$ 1,99 ou Cartão R$ 0,49 + 2,99%).
 
 ## Stack
@@ -53,7 +53,7 @@ npm run dev                   # http://localhost:3000
 ## O fluxo da custódia e prazos automáticos
 
 ```
-anúncio (KYC CPF+WhatsApp) → análise antifraude → compra (reserva 15m) → pagamento → CUSTÓDIA → entrega → confirmação → liberação (97%)
+anúncio (KYC CPF+WhatsApp) → análise antifraude → compra (reserva 15m) → pagamento → CUSTÓDIA → entrega → confirmação → liberação (96%)
                                                                                        └── disputa → mediação humana → reembolso ou liberação
 ```
 

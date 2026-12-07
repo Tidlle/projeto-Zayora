@@ -21,6 +21,7 @@ import {
   ORDER_STATUS_HINT,
   ORDER_STATUS_LABEL,
   ORDER_STATUS_TONE,
+  PLATFORM_FEE_RATE,
   formatTicketCategory,
   autoReleaseAt,
   deliveryDeadlineAt,
@@ -358,7 +359,9 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               {isSeller ? (
                 <>
                   <div className="flex justify-between">
-                    <dt className="text-fg-muted">Taxa Zayora (3%)</dt>
+                    <dt className="text-fg-muted">
+                      Taxa Zayora ({Math.round(PLATFORM_FEE_RATE * 100)}%)
+                    </dt>
                     <dd className="text-fg">−{formatBRL(order.feeCents)}</dd>
                   </div>
                   {order.listing.absorbsBuyerFee && order.paymentFeeCents > 0 && (

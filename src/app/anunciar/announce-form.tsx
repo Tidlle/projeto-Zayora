@@ -37,6 +37,7 @@ import {
   DEFAULT_TICKET_CATEGORIES,
   DELIVERY_METHODS,
   formatTicketCategory,
+  PLATFORM_FEE_RATE,
 } from "@/lib/domain";
 import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
@@ -1495,7 +1496,8 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
           </Button>
 
           <p className="text-center text-xs text-fg-subtle">
-            Sem custo para anunciar. A taxa de 3% só é cobrada quando a venda é
+            Sem custo para anunciar. A taxa de{" "}
+            {Math.round(PLATFORM_FEE_RATE * 100)}% só é cobrada quando a venda é
             concluída.
           </p>
         </Card>

@@ -4,7 +4,7 @@
  */
 
 /** Taxa da plataforma cobrada do vendedor sobre o valor do anúncio. */
-export const PLATFORM_FEE_RATE = 0.03;
+export const PLATFORM_FEE_RATE = 0.04;
 
 /** Fatia da taxa repassada a quem indicou o comprador. */
 export const REFERRAL_SHARE_RATE = 0.2;
@@ -183,7 +183,7 @@ export const DISPUTE_STATUS_LABEL: Record<DisputeStatus, string> = {
 };
 
 /**
- * Quebra do valor base de um pedido. A taxa do Zayora (3%) sai do vendedor;
+ * Quebra do valor base de um pedido. A taxa do Zayora (4%) sai do vendedor;
  * a tarifa do meio de pagamento (Pix/Cartão) vai para o comprador por padrão,
  * ou é descontada do vendedor quando o anúncio tem o selo "Sem taxa" (`absorbsBuyerFee`).
  */

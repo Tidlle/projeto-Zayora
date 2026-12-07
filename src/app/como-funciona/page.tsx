@@ -106,7 +106,7 @@ export default function HowItWorksPage() {
       <section className="mt-16">
         <SectionTitle
           title="A menor taxa do mercado de revenda"
-          description="Outras plataformas chegam a cobrar até 20% de taxa de serviço. No Zayora a taxa de intermediação é fixa em 3% e sai apenas do vendedor — o comprador paga somente o valor do ingresso mais a tarifa operacional do meio de pagamento escolhido (Pix ou Cartão)."
+          description={`Outras plataformas chegam a cobrar até 20% de taxa de serviço. No Zayora a taxa de intermediação é fixa em ${Math.round(PLATFORM_FEE_RATE * 100)}% e sai apenas do vendedor — o comprador paga somente o valor do ingresso mais a tarifa operacional do meio de pagamento escolhido (Pix ou Cartão).`}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Card className="ring-gradient p-6">
@@ -218,8 +218,7 @@ export default function HowItWorksPage() {
             },
             {
               question: "Como funcionam os saques da carteira?",
-              answer:
-                "Assim que a venda é concluída, 97% do valor anunciado entra no seu saldo disponível. Basta cadastrar seu CPF e chave Pix no perfil e solicitar o saque (mínimo de R$ 10,00).",
+              answer: `Assim que a venda é concluída, ${100 - Math.round(PLATFORM_FEE_RATE * 100)}% do valor anunciado entra no seu saldo disponível. Basta cadastrar seu CPF e chave Pix no perfil e solicitar o saque (mínimo de R$ 10,00).`,
             },
           ]}
         />
