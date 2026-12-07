@@ -186,13 +186,6 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong className="text-fg">
-                    <code>zayora-theme</code> (Funcional · 1 ano):
-                  </strong>{" "}
-                  memoriza sua escolha entre tema claro e tema escuro sem
-                  piscar a tela.
-                </li>
-                <li>
-                  <strong className="text-fg">
                     <code>zayora_cookies</code> (Essencial · 1 ano):
                   </strong>{" "}
                   registra sua escolha no banner de consentimento (

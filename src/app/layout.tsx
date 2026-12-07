@@ -34,19 +34,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1017" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
-  ],
+  themeColor: "#0b1017",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [session, cookieStore] = await Promise.all([getSession(), cookies()]);
 
-  // O tema escolhido vem do cookie e já sai renderizado no HTML — sem script
-  // inline e sem flash. Sem cookie, o CSS segue a preferência do sistema.
-  const saved = cookieStore.get("zayora-theme")?.value;
-  const theme = saved === "light" || saved === "dark" ? saved : undefined;
   const savedConsent = cookieStore.get("zayora_cookies")?.value;
   const cookieConsent: CookieConsentValue | undefined =
     savedConsent === "all" || savedConsent === "essential"
@@ -56,7 +49,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      data-theme={theme}
       className={`${sans.variable} ${display.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col pb-16 lg:pb-0">

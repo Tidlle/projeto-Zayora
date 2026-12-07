@@ -75,9 +75,8 @@ export function CookieBanner({
               </p>
               <p className="mt-1 text-xs leading-relaxed text-fg-muted sm:text-sm">
                 Usamos cookies estritamente necessários para manter sua sessão
-                segura, lembrar o tema visual e proteger pagamentos em custódia.
-                Cookies opcionais de métricas só são ativados se você autorizar.
-                Saiba mais na{" "}
+                segura e proteger pagamentos em custódia. Cookies opcionais de
+                métricas só são ativados se você autorizar. Saiba mais na{" "}
                 <Link
                   href="/privacidade#cookies"
                   className="font-medium text-[color:var(--brand)] hover:underline"
@@ -109,8 +108,8 @@ export function CookieBanner({
                   Cookies estritamente necessários
                 </p>
                 <p className="text-fg-subtle">
-                  Autenticação (`zayora_session`), segurança OAuth, preferência
-                  de tema (`zayora-theme`) e registro deste consentimento.
+                  Autenticação (`zayora_session`), segurança OAuth e registro
+                  deste consentimento.
                 </p>
               </div>
               <span className="shrink-0 rounded-pill bg-surface px-2.5 py-1 font-medium text-fg-muted">

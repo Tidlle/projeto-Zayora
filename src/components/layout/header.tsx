@@ -4,7 +4,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Logo } from "@/components/brand/logo";
 import { SearchBar } from "./search-bar";
-import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -51,8 +50,6 @@ export async function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <ThemeToggle />
-
           {user ? (
             <>
               <Link

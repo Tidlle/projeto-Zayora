@@ -52,55 +52,6 @@
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
 
-/* Sem escolha explícita, seguimos a preferência do sistema. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-
-    --bg: #f7f8fb;
-    --bg-elevated: #ffffff;
-    --surface: #ffffff;
-    --surface-hover: #f1f4f9;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --fg: #1f2937;
-    --fg-muted: #5a6b7d;
-    --fg-subtle: #8494a5;
-
-    --brand: #8b3ddb;
-    --success: #0f9d68;
-    --warning: #b45309;
-    --danger: #dc2626;
-    --info: #2563eb;
-
-    --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.06),
-      0 12px 32px -18px rgb(15 23 42 / 0.35);
-  }
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #f7f8fb;
-  --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-hover: #f1f4f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --fg: #1f2937;
-  --fg-muted: #5a6b7d;
-  --fg-subtle: #8494a5;
-
-  --brand: #8b3ddb;
-  --brand-contrast: #ffffff;
-  --success: #0f9d68;
-  --warning: #b45309;
-  --danger: #dc2626;
-  --info: #2563eb;
-
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -18px rgb(15 23 42 / 0.35);
-}
-
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-elevated: var(--bg-elevated);
@@ -183,30 +134,6 @@
 }
 
 @layer components {
-  /* Ícone do botão de tema: quem decide é o CSS, não o JavaScript. */
-  .theme-action-light {
-    display: block;
-  }
-  .theme-action-dark {
-    display: none;
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme]) .theme-action-light {
-      display: none;
-    }
-    :root:not([data-theme]) .theme-action-dark {
-      display: block;
-    }
-  }
-
-  :root[data-theme="light"] .theme-action-light {
-    display: none;
-  }
-  :root[data-theme="light"] .theme-action-dark {
-    display: block;
-  }
-
   .ring-gradient::before {
     content: "";
     position: absolute;
