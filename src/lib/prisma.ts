@@ -13,6 +13,9 @@ function createClient() {
   if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
     const pool = new Pool({
       connectionString: url,
+      max: process.env.VERCEL ? 1 : 5,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 10_000,
       ...(url.includes("supabase") ? { ssl: { rejectUnauthorized: false } } : {}),
     });
     const adapter = new PrismaPg(pool);
@@ -25,6 +28,4 @@ function createClient() {
 
 export const prisma = globalForPrisma.prisma ?? createClient();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+globalForPrisma.prisma = prisma;
