@@ -7,7 +7,7 @@ export function LogoMark({ className }: { className?: string }) {
       viewBox="0 0 64 64"
       role="img"
       aria-label="Zayora"
-      className={cn("h-8 w-8", className)}
+      className={cn("block h-8 w-8 shrink-0", className)}
     >
       <defs>
         <linearGradient id="zy-mark" x1="8%" y1="10%" x2="92%" y2="90%">
@@ -53,10 +53,10 @@ export function Logo({
   showWordmark?: boolean;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={cn("inline-flex items-center gap-2.5 leading-none", className)}>
       <LogoMark />
       {showWordmark && (
-        <span className="font-display text-xl font-semibold tracking-[0.18em] text-fg">
+        <span className="font-display text-xl font-semibold leading-none tracking-[0.18em] text-fg translate-y-[0.5px]">
           ZAYORA
         </span>
       )}
