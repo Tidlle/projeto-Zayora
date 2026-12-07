@@ -527,7 +527,7 @@ export function OrderChat({
                   >
                     {mine ? "Você" : msg.senderName} · {msg.createdAtLabel}
                   </p>
-                  <p className="whitespace-pre-wrap">{msg.body}</p>
+                  <p className="whitespace-pre-wrap break-words">{msg.body}</p>
                   {msg.attachmentUrl && (
                     <a
                       href={msg.attachmentUrl}
@@ -570,7 +570,7 @@ export function OrderChat({
               name="attachment"
               accept="image/png,image/jpeg,image/webp,application/pdf"
               aria-label="Anexar arquivo"
-              className="max-w-[230px] text-xs text-fg-muted file:mr-2 file:rounded-pill file:border-0 file:bg-surface-hover file:px-3 file:py-1 file:text-xs file:font-medium file:text-fg hover:file:bg-border"
+              className="min-w-0 max-w-[195px] text-xs text-fg-muted file:mr-2 file:rounded-pill file:border-0 file:bg-surface-hover file:px-3 file:py-1 file:text-xs file:font-medium file:text-fg hover:file:bg-border sm:max-w-[230px]"
             />
             <Button type="submit" size="sm" disabled={pending}>
               <Send className="h-3.5 w-3.5" aria-hidden />

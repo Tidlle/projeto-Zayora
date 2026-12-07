@@ -36,7 +36,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill border px-2.5 py-0.5 text-xs font-medium",
         toneClasses[tone],
         className,
       )}
@@ -59,7 +59,7 @@ export function AiBadge({
     <span
       title={title}
       className={cn(
-        "ring-gradient inline-flex items-center gap-1 rounded-pill bg-bg-elevated px-2 py-0.5 text-[11px] font-semibold tracking-wide text-fg",
+        "ring-gradient inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-pill bg-bg-elevated px-2 py-0.5 text-[11px] font-semibold tracking-wide text-fg",
         className,
       )}
     >

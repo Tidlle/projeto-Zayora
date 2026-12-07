@@ -320,14 +320,17 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
       )}
 
       {/* Abas */}
-      <nav className="mt-8 flex gap-1 border-b border-border" aria-label="Seções do evento">
+      <nav
+        className="no-scrollbar mt-8 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border"
+        aria-label="Seções do evento"
+      >
         {TABS.map((item) => (
           <Link
             key={item.key}
             href={tabHref(item.key)}
             aria-current={tab === item.key ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition",
+              "shrink-0 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-medium transition sm:px-4",
               tab === item.key
                 ? "border-[color:var(--brand)] text-fg"
                 : "border-transparent text-fg-muted hover:text-fg",
@@ -344,7 +347,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
       </nav>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
-        <div>
+        <div className="min-w-0">
           {tab === "ingressos" && (
             <>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -522,7 +525,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           {totalTickets > 0 && (
             <div className="rounded-card border border-border bg-surface p-5">
               <p className="text-xs text-fg-subtle">A partir de</p>

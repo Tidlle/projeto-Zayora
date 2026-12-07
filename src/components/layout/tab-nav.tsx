@@ -19,7 +19,7 @@ export function TabNav({
     <nav
       aria-label={label}
       className={cn(
-        "flex gap-1 overflow-x-auto border-b border-border",
+        "no-scrollbar flex gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border sm:gap-1",
         className,
       )}
     >
@@ -34,7 +34,7 @@ export function TabNav({
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition",
+              "shrink-0 whitespace-nowrap border-b-2 px-2 py-2.5 text-xs font-medium transition sm:px-4 sm:text-sm",
               active
                 ? "border-[color:var(--brand)] text-fg"
                 : "border-transparent text-fg-muted hover:border-border-strong hover:text-fg",

@@ -151,15 +151,15 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
       )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* Card de Ingresso com recorte lateral */}
           <Card className="relative overflow-hidden p-0">
-            <div className="flex items-center justify-between gap-3 bg-bg-elevated px-5 py-3.5">
+            <div className="flex items-center justify-between gap-3 bg-bg-elevated px-4 py-3.5 sm:px-5">
               <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--brand)]">
-                <Ticket className="h-4 w-4" aria-hidden />
+                <Ticket className="h-4 w-4 shrink-0" aria-hidden />
                 Ingresso custodiado
               </span>
-              <span className="font-mono text-xs font-semibold tracking-widest text-fg-muted">
+              <span className="shrink-0 font-mono text-xs font-semibold tracking-widest text-fg-muted">
                 {order.code}
               </span>
             </div>
@@ -176,11 +176,11 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               />
             </div>
 
-            <div className="px-5 pb-5 pt-3">
+            <div className="px-4 pb-5 pt-3 sm:px-5">
               <dl className="space-y-2.5 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">Evento</dt>
-                <dd className="text-right text-fg">
+              <div className="flex justify-between gap-3">
+                <dt className="shrink-0 text-fg-muted">Evento</dt>
+                <dd className="min-w-0 break-words text-right text-fg">
                   <Link
                     href={`/eventos/${order.event.slug}`}
                     className="hover:underline"
@@ -189,36 +189,36 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                   </Link>
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="flex items-center gap-1.5 text-fg-muted">
+              <div className="flex justify-between gap-3">
+                <dt className="flex shrink-0 items-center gap-1.5 text-fg-muted">
                   <CalendarDays className="h-3.5 w-3.5" aria-hidden /> Data
                 </dt>
-                <dd className="text-right text-fg">
+                <dd className="min-w-0 break-words text-right text-fg">
                   {formatDateLong(order.event.date)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="flex items-center gap-1.5 text-fg-muted">
+              <div className="flex justify-between gap-3">
+                <dt className="flex shrink-0 items-center gap-1.5 text-fg-muted">
                   <MapPin className="h-3.5 w-3.5" aria-hidden /> Local
                 </dt>
-                <dd className="text-right text-fg">
+                <dd className="min-w-0 break-words text-right text-fg">
                   {order.event.venue?.name ?? order.event.city}, {order.event.state}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">Tipo</dt>
-                <dd className="text-right text-fg">
+              <div className="flex justify-between gap-3">
+                <dt className="shrink-0 text-fg-muted">Tipo</dt>
+                <dd className="min-w-0 break-words text-right text-fg">
                   {ticketLabel}
                   {order.listing.sector ? ` · ${order.listing.sector}` : ""}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">Quantidade</dt>
+              <div className="flex justify-between gap-3">
+                <dt className="shrink-0 text-fg-muted">Quantidade</dt>
                 <dd className="text-right text-fg">{order.quantity}</dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">Forma de entrega</dt>
-                <dd className="text-right text-fg">
+              <div className="flex justify-between gap-3">
+                <dt className="shrink-0 text-fg-muted">Forma de entrega</dt>
+                <dd className="min-w-0 break-words text-right text-fg">
                   {delivery?.label}
                   {order.listing.deliveryMethod === "FISICO" &&
                   order.listing.physicalCity
@@ -226,11 +226,11 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                     : ""}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-fg-muted">
+              <div className="flex justify-between gap-3">
+                <dt className="shrink-0 text-fg-muted">
                   {isBuyer ? "Vendedor" : "Comprador"}
                 </dt>
-                <dd className="text-right text-fg">
+                <dd className="min-w-0 text-right text-fg">
                   <Link
                     href={`/u/${counterpart.id}`}
                     className="inline-flex items-center gap-1 font-medium hover:text-[color:var(--brand)] hover:underline"
@@ -238,7 +238,7 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                     {publicName(counterpart.name)}
                     {counterpart.verified && (
                       <BadgeCheck
-                        className="h-4 w-4 text-[color:var(--success)]"
+                        className="h-4 w-4 shrink-0 text-[color:var(--success)]"
                         aria-label="Identidade verificada"
                       />
                     )}
@@ -246,11 +246,11 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                 </dd>
               </div>
               {boxOfficeGuide && (
-                <div className="flex justify-between gap-4 border-t border-border pt-2.5">
-                  <dt className="flex items-center gap-1.5 text-fg-muted">
+                <div className="flex justify-between gap-3 border-t border-border pt-2.5">
+                  <dt className="flex shrink-0 items-center gap-1.5 text-fg-muted">
                     <BookOpen className="h-3.5 w-3.5" aria-hidden /> Bilheteria
                   </dt>
-                  <dd className="text-right">
+                  <dd className="min-w-0 break-words text-right">
                     <Link
                       href={`/bilheterias/${boxOfficeGuide.slug}`}
                       className="text-xs font-medium text-[color:var(--brand)] hover:underline"
@@ -345,7 +345,7 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
           </Card>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           <Card className="p-5">
             <h2 className="font-medium text-fg">Resumo</h2>
             <dl className="mt-4 space-y-2 text-sm">

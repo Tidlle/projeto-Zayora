@@ -55,10 +55,10 @@ export function TrendsChart({ points }: { points: TrendPoint[] }) {
         calculada automaticamente.
       </p>
 
-      <div className="overflow-x-auto">
+      <div className="w-full max-w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          className="h-[260px] w-full min-w-[560px]"
+          className="h-[240px] w-full min-w-[480px] sm:h-[260px] sm:min-w-[560px]"
           role="img"
           aria-label="Gráfico de oferta e demanda por dia"
         >

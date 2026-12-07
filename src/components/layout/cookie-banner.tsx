@@ -61,9 +61,9 @@ export function CookieBanner({
   return (
     <aside
       aria-label="Aviso e preferências de cookies"
-      className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-3xl lg:bottom-5"
+      className="fixed inset-x-3 bottom-[4.5rem] z-50 mx-auto max-w-3xl sm:inset-x-4 lg:bottom-5"
     >
-      <div className="ring-gradient rounded-card border border-border-strong bg-bg-elevated/95 p-5 shadow-soft backdrop-blur-xl">
+      <div className="ring-gradient max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-card border border-border-strong bg-bg-elevated/95 p-4 shadow-soft backdrop-blur-xl sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-[color:var(--brand)]">

@@ -136,7 +136,7 @@ export default async function ModerationPage() {
                     name="reason"
                     placeholder="Motivo da recusa (opcional)"
                     aria-label="Motivo da recusa"
-                    className="h-9 min-w-[220px] flex-1"
+                    className="h-9 min-w-[180px] flex-1"
                   />
                   <Button type="submit" size="sm" variant="secondary">
                     Recusar

@@ -107,7 +107,7 @@ export default async function DisputesPage() {
                     name="resolution"
                     placeholder="Justificativa da decisão"
                     aria-label="Justificativa"
-                    className="h-9 min-w-[240px] flex-1"
+                    className="h-9 min-w-[180px] flex-1"
                   />
                   <Button
                     type="submit"

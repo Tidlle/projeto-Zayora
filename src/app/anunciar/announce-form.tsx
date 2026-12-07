@@ -1427,8 +1427,8 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                 {/* 3. Assumir taxa do comprador */}
                 <div className="py-4">
                   <label className="flex cursor-pointer items-start justify-between gap-3">
-                    <div>
-                      <p className="flex items-center gap-2 text-sm font-medium text-fg">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-fg">
                         Assumir a tarifa do comprador
                         <Badge tone="success">Selo Sem taxa</Badge>
                       </p>

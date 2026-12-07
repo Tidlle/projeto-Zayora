@@ -15,10 +15,12 @@ export function SearchBar({
   className,
   defaultValue = "",
   autoFocus,
+  compact = false,
 }: {
   className?: string;
   defaultValue?: string;
   autoFocus?: boolean;
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(defaultValue);
@@ -49,7 +51,8 @@ export function SearchBar({
       onSubmit={submit}
       role="search"
       className={cn(
-        "flex h-11 w-full items-center gap-2 rounded-pill border border-border bg-bg-elevated pl-3.5 pr-1.5 transition focus-within:border-[color:var(--brand)]",
+        "flex w-full min-w-0 items-center gap-1.5 rounded-pill border border-border bg-bg-elevated pl-3 pr-1.5 transition focus-within:border-[color:var(--brand)] sm:gap-2 sm:pl-3.5",
+        compact ? "h-10" : "h-11",
         className,
       )}
     >
@@ -62,7 +65,7 @@ export function SearchBar({
           smart ? AI_PLACEHOLDERS[hint] : "Buscar eventos, artistas ou locais..."
         }
         aria-label="Buscar eventos"
-        className="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
+        className="min-w-0 flex-1 bg-transparent text-xs text-fg outline-none placeholder:text-fg-subtle sm:text-sm"
       />
       <button
         type="button"
@@ -74,18 +77,18 @@ export function SearchBar({
             : "Ativar busca inteligente"
         }
         className={cn(
-          "inline-flex h-8 items-center gap-1 rounded-pill px-2.5 text-[11px] font-semibold transition",
+          "inline-flex h-7 shrink-0 items-center gap-1 rounded-pill px-2 text-[11px] font-semibold transition sm:h-8 sm:px-2.5",
           smart
             ? "gradient-brand text-white"
             : "text-fg-subtle hover:bg-surface-hover hover:text-fg",
         )}
       >
-        <Sparkles className="h-3.5 w-3.5" aria-hidden />
+        <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden />
         IA
       </button>
       <button
         type="submit"
-        className="inline-flex h-8 items-center rounded-pill bg-surface-hover px-3 text-xs font-medium text-fg transition hover:bg-border"
+        className="inline-flex h-7 shrink-0 items-center rounded-pill bg-surface-hover px-2.5 text-xs font-medium text-fg transition hover:bg-border sm:h-8 sm:px-3"
       >
         Buscar
       </button>

@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-pill font-medium transition disabled:pointer-events-none disabled:opacity-50 whitespace-nowrap";
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-pill text-center font-medium leading-snug transition disabled:pointer-events-none disabled:opacity-50 sm:whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
   primary:
@@ -21,9 +21,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-7 text-base",
+  sm: "min-h-9 px-4 py-1.5 text-sm",
+  md: "min-h-11 px-5 py-2 text-sm",
+  lg: "min-h-12 px-5 py-2.5 text-sm sm:px-7 sm:text-base",
 };
 
 export function buttonClasses(

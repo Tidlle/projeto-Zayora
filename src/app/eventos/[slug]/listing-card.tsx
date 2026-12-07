@@ -308,27 +308,37 @@ export function ListingCard({
           <input type="hidden" name="listingId" value={listing.id} />
           <input type="hidden" name="slug" value={slug} />
           <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
-            <Input
-              name="amount"
-              inputMode="decimal"
-              placeholder={`Valor por ingresso — menos de ${formatBRL(listing.priceCents)}`}
-              aria-label="Valor da proposta por ingresso"
-              required
-            />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-fg-muted">
+                Valor por ingresso (menor que {formatBRL(listing.priceCents)})
+              </label>
+              <Input
+                name="amount"
+                inputMode="decimal"
+                placeholder="Ex.: 100,00"
+                aria-label="Valor da proposta por ingresso"
+                required
+              />
+            </div>
             {listing.quantity > 1 ? (
-              <Select
-                name="quantity"
-                aria-label="Quantidade na proposta"
-                defaultValue="1"
-              >
-                {Array.from({ length: listing.quantity }, (_, i) => i + 1).map(
-                  (n) => (
-                    <option key={n} value={n}>
-                      {n} un.
-                    </option>
-                  ),
-                )}
-              </Select>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-fg-muted">
+                  Quantidade
+                </label>
+                <Select
+                  name="quantity"
+                  aria-label="Quantidade na proposta"
+                  defaultValue="1"
+                >
+                  {Array.from({ length: listing.quantity }, (_, i) => i + 1).map(
+                    (n) => (
+                      <option key={n} value={n}>
+                        {n} un.
+                      </option>
+                    ),
+                  )}
+                </Select>
+              </div>
             ) : (
               <input type="hidden" name="quantity" value={1} />
             )}

@@ -126,12 +126,14 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
   ::selection {
@@ -170,6 +172,14 @@
 
 @utility shadow-soft {
   box-shadow: var(--shadow-soft);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer components {

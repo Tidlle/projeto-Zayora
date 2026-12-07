@@ -56,7 +56,7 @@ export function Logo({
     <span className={cn("inline-flex items-center gap-2.5 leading-none", className)}>
       <LogoMark />
       {showWordmark && (
-        <span className="font-display text-xl font-semibold leading-none tracking-[0.18em] text-fg translate-y-[0.5px]">
+        <span className="font-display text-base font-semibold leading-none tracking-[0.16em] text-fg translate-y-[0.5px] sm:text-xl sm:tracking-[0.18em]">
           ZAYORA
         </span>
       )}
