@@ -15,6 +15,7 @@ import { isImage, saveUpload } from "@/lib/uploads";
 import {
   DELIVERY_METHODS,
   EVENT_CATEGORIES,
+  matchesPriceAlert,
   type DeliveryMethod,
 } from "@/lib/domain";
 
@@ -377,7 +378,7 @@ export async function createListing(
   });
 
   if (listing.status === "APPROVED") {
-    const alerts = await prisma.priceAlert.findMany({
+    const rawAlerts = await prisma.priceAlert.findMany({
       where: {
         eventId,
         active: true,
@@ -385,6 +386,15 @@ export async function createListing(
         OR: [{ maxPriceCents: null }, { maxPriceCents: { gte: priceCents } }],
       },
     });
+    const alerts = rawAlerts.filter((alert) =>
+      matchesPriceAlert(alert, {
+        sector: listing.sector,
+        ticketType: listing.ticketType,
+        deliveryMethod: listing.deliveryMethod,
+        eventDates: listing.eventDates,
+        quantity: listing.quantity,
+      }),
+    );
 
     if (alerts.length) {
       await notifyMany(
@@ -436,14 +446,46 @@ export async function createWantedAlert(
   }
 
   const quantity = Math.min(
-    10,
+    20,
     Math.max(1, Number(formData.get("quantity") ?? 1) || 1),
   );
 
+  const selectedDates = parseDatesList(formData.get("selectedDates"));
+  const eventDatesJson = selectedDates.length
+    ? JSON.stringify(selectedDates)
+    : null;
+
+  const sector = String(formData.get("sector") ?? "").trim().slice(0, 50) || null;
+  const ticketType =
+    String(formData.get("ticketType") ?? "").trim().slice(0, 40) || null;
+
+  const rawDelivery = String(formData.get("deliveryMethod") ?? "").trim();
+  const validDeliveries = new Set<string>(
+    DELIVERY_METHODS.map((d) => d.value),
+  );
+  const deliveryMethod = validDeliveries.has(rawDelivery) ? rawDelivery : null;
+
   await prisma.priceAlert.upsert({
     where: { eventId_userId: { eventId, userId: user.id } },
-    update: { maxPriceCents, quantity, active: true },
-    create: { eventId, userId: user.id, maxPriceCents, quantity },
+    update: {
+      maxPriceCents,
+      quantity,
+      eventDates: eventDatesJson,
+      sector,
+      ticketType,
+      deliveryMethod,
+      active: true,
+    },
+    create: {
+      eventId,
+      userId: user.id,
+      maxPriceCents,
+      quantity,
+      eventDates: eventDatesJson,
+      sector,
+      ticketType,
+      deliveryMethod,
+    },
   });
 
   await prisma.interest.create({ data: { eventId, userId: user.id } });

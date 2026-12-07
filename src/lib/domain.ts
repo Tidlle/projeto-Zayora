@@ -301,3 +301,70 @@ export function autoReleaseAt(deliveredAt: Date, eventDate: Date) {
     ),
   );
 }
+
+function parseJsonDates(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map((d) => String(d)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Verifica se um anúncio atende aos filtros opcionais de um alerta de compra. */
+export function matchesPriceAlert(
+  alert: {
+    sector?: string | null;
+    ticketType?: string | null;
+    deliveryMethod?: string | null;
+    eventDates?: string | null;
+    quantity?: number;
+  },
+  listing: {
+    sector?: string | null;
+    ticketType: string;
+    deliveryMethod: string;
+    eventDates?: string | null;
+    quantity?: number;
+  },
+): boolean {
+  if (alert.sector) {
+    if (
+      !listing.sector ||
+      listing.sector.trim().toLowerCase() !== alert.sector.trim().toLowerCase()
+    ) {
+      return false;
+    }
+  }
+
+  if (alert.ticketType) {
+    if (
+      listing.ticketType.trim().toUpperCase() !==
+      alert.ticketType.trim().toUpperCase()
+    ) {
+      return false;
+    }
+  }
+
+  if (alert.deliveryMethod && listing.deliveryMethod !== alert.deliveryMethod) {
+    return false;
+  }
+
+  if (alert.quantity && listing.quantity && listing.quantity < alert.quantity) {
+    return false;
+  }
+
+  const wantedDates = parseJsonDates(alert.eventDates);
+  if (wantedDates.length > 0) {
+    const listingDates = parseJsonDates(listing.eventDates);
+    if (
+      listingDates.length > 0 &&
+      !wantedDates.some((d) => listingDates.includes(d))
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+}

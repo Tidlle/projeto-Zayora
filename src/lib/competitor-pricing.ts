@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { notify, notifyMany } from "@/lib/notifications";
 import { formatBRL } from "@/lib/format";
+import { matchesPriceAlert } from "@/lib/domain";
 
 export type CompetitorRule =
   | "OFF"
@@ -95,7 +96,7 @@ export async function triggerCompetitorReactions(params: {
         link: "/conta/anuncios",
       });
 
-      const alerts = await prisma.priceAlert.findMany({
+      const rawAlerts = await prisma.priceAlert.findMany({
         where: {
           eventId: params.eventId,
           active: true,
@@ -103,6 +104,7 @@ export async function triggerCompetitorReactions(params: {
           maxPriceCents: { gte: nextPrice, lt: item.priceCents },
         },
       });
+      const alerts = rawAlerts.filter((a) => matchesPriceAlert(a, item));
       if (alerts.length) {
         await notifyMany(
           alerts.map((a) => ({

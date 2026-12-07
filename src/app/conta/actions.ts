@@ -10,7 +10,11 @@ import { notify, notifyMany } from "@/lib/notifications";
 import { payments } from "@/lib/payments";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
-import { calcOrderAmounts, MIN_WITHDRAW_CENTS } from "@/lib/domain";
+import {
+  calcOrderAmounts,
+  matchesPriceAlert,
+  MIN_WITHDRAW_CENTS,
+} from "@/lib/domain";
 import { generateOrderCode } from "@/lib/orders";
 import {
   isValidCPF,
@@ -141,7 +145,7 @@ export async function updateListingPrice(formData: FormData) {
   });
 
   if (lowered) {
-    const alerts = await prisma.priceAlert.findMany({
+    const rawAlerts = await prisma.priceAlert.findMany({
       where: {
         eventId: listing.eventId,
         active: true,
@@ -149,6 +153,9 @@ export async function updateListingPrice(formData: FormData) {
         maxPriceCents: { gte: newPriceCents, lt: listing.priceCents },
       },
     });
+    const alerts = rawAlerts.filter((alert) =>
+      matchesPriceAlert(alert, listing),
+    );
     if (alerts.length) {
       await notifyMany(
         alerts.map((alert) => ({

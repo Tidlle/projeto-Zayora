@@ -1923,6 +1923,10 @@ export const PriceAlertScalarFieldEnum = {
   userId: 'userId',
   maxPriceCents: 'maxPriceCents',
   quantity: 'quantity',
+  eventDates: 'eventDates',
+  sector: 'sector',
+  ticketType: 'ticketType',
+  deliveryMethod: 'deliveryMethod',
   active: 'active',
   createdAt: 'createdAt'
 } as const

@@ -42,6 +42,10 @@ export type PriceAlertMinAggregateOutputType = {
   userId: string | null
   maxPriceCents: number | null
   quantity: number | null
+  eventDates: string | null
+  sector: string | null
+  ticketType: string | null
+  deliveryMethod: string | null
   active: boolean | null
   createdAt: Date | null
 }
@@ -52,6 +56,10 @@ export type PriceAlertMaxAggregateOutputType = {
   userId: string | null
   maxPriceCents: number | null
   quantity: number | null
+  eventDates: string | null
+  sector: string | null
+  ticketType: string | null
+  deliveryMethod: string | null
   active: boolean | null
   createdAt: Date | null
 }
@@ -62,6 +70,10 @@ export type PriceAlertCountAggregateOutputType = {
   userId: number
   maxPriceCents: number
   quantity: number
+  eventDates: number
+  sector: number
+  ticketType: number
+  deliveryMethod: number
   active: number
   createdAt: number
   _all: number
@@ -84,6 +96,10 @@ export type PriceAlertMinAggregateInputType = {
   userId?: true
   maxPriceCents?: true
   quantity?: true
+  eventDates?: true
+  sector?: true
+  ticketType?: true
+  deliveryMethod?: true
   active?: true
   createdAt?: true
 }
@@ -94,6 +110,10 @@ export type PriceAlertMaxAggregateInputType = {
   userId?: true
   maxPriceCents?: true
   quantity?: true
+  eventDates?: true
+  sector?: true
+  ticketType?: true
+  deliveryMethod?: true
   active?: true
   createdAt?: true
 }
@@ -104,6 +124,10 @@ export type PriceAlertCountAggregateInputType = {
   userId?: true
   maxPriceCents?: true
   quantity?: true
+  eventDates?: true
+  sector?: true
+  ticketType?: true
+  deliveryMethod?: true
   active?: true
   createdAt?: true
   _all?: true
@@ -201,6 +225,10 @@ export type PriceAlertGroupByOutputType = {
   userId: string
   maxPriceCents: number | null
   quantity: number
+  eventDates: string | null
+  sector: string | null
+  ticketType: string | null
+  deliveryMethod: string | null
   active: boolean
   createdAt: Date
   _count: PriceAlertCountAggregateOutputType | null
@@ -234,6 +262,10 @@ export type PriceAlertWhereInput = {
   userId?: Prisma.StringFilter<"PriceAlert"> | string
   maxPriceCents?: Prisma.IntNullableFilter<"PriceAlert"> | number | null
   quantity?: Prisma.IntFilter<"PriceAlert"> | number
+  eventDates?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  sector?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  ticketType?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  deliveryMethod?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
   active?: Prisma.BoolFilter<"PriceAlert"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PriceAlert"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -246,6 +278,10 @@ export type PriceAlertOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   maxPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrderInput | Prisma.SortOrder
+  sector?: Prisma.SortOrderInput | Prisma.SortOrder
+  ticketType?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
@@ -262,6 +298,10 @@ export type PriceAlertWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"PriceAlert"> | string
   maxPriceCents?: Prisma.IntNullableFilter<"PriceAlert"> | number | null
   quantity?: Prisma.IntFilter<"PriceAlert"> | number
+  eventDates?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  sector?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  ticketType?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  deliveryMethod?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
   active?: Prisma.BoolFilter<"PriceAlert"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PriceAlert"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -274,6 +314,10 @@ export type PriceAlertOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   maxPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrderInput | Prisma.SortOrder
+  sector?: Prisma.SortOrderInput | Prisma.SortOrder
+  ticketType?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PriceAlertCountOrderByAggregateInput
@@ -292,6 +336,10 @@ export type PriceAlertScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"PriceAlert"> | string
   maxPriceCents?: Prisma.IntNullableWithAggregatesFilter<"PriceAlert"> | number | null
   quantity?: Prisma.IntWithAggregatesFilter<"PriceAlert"> | number
+  eventDates?: Prisma.StringNullableWithAggregatesFilter<"PriceAlert"> | string | null
+  sector?: Prisma.StringNullableWithAggregatesFilter<"PriceAlert"> | string | null
+  ticketType?: Prisma.StringNullableWithAggregatesFilter<"PriceAlert"> | string | null
+  deliveryMethod?: Prisma.StringNullableWithAggregatesFilter<"PriceAlert"> | string | null
   active?: Prisma.BoolWithAggregatesFilter<"PriceAlert"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PriceAlert"> | Date | string
 }
@@ -300,6 +348,10 @@ export type PriceAlertCreateInput = {
   id?: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutPriceAlertsInput
@@ -312,6 +364,10 @@ export type PriceAlertUncheckedCreateInput = {
   userId: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
 }
@@ -320,6 +376,10 @@ export type PriceAlertUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutPriceAlertsNestedInput
@@ -332,6 +392,10 @@ export type PriceAlertUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -342,6 +406,10 @@ export type PriceAlertCreateManyInput = {
   userId: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
 }
@@ -350,6 +418,10 @@ export type PriceAlertUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -360,6 +432,10 @@ export type PriceAlertUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -385,6 +461,10 @@ export type PriceAlertCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   maxPriceCents?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrder
+  sector?: Prisma.SortOrder
+  ticketType?: Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -400,6 +480,10 @@ export type PriceAlertMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   maxPriceCents?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrder
+  sector?: Prisma.SortOrder
+  ticketType?: Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -410,6 +494,10 @@ export type PriceAlertMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   maxPriceCents?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  eventDates?: Prisma.SortOrder
+  sector?: Prisma.SortOrder
+  ticketType?: Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -507,6 +595,10 @@ export type PriceAlertCreateWithoutUserInput = {
   id?: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutPriceAlertsInput
@@ -517,6 +609,10 @@ export type PriceAlertUncheckedCreateWithoutUserInput = {
   eventId: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
 }
@@ -555,6 +651,10 @@ export type PriceAlertScalarWhereInput = {
   userId?: Prisma.StringFilter<"PriceAlert"> | string
   maxPriceCents?: Prisma.IntNullableFilter<"PriceAlert"> | number | null
   quantity?: Prisma.IntFilter<"PriceAlert"> | number
+  eventDates?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  sector?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  ticketType?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
+  deliveryMethod?: Prisma.StringNullableFilter<"PriceAlert"> | string | null
   active?: Prisma.BoolFilter<"PriceAlert"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PriceAlert"> | Date | string
 }
@@ -563,6 +663,10 @@ export type PriceAlertCreateWithoutEventInput = {
   id?: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPriceAlertsInput
@@ -573,6 +677,10 @@ export type PriceAlertUncheckedCreateWithoutEventInput = {
   userId: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
 }
@@ -607,6 +715,10 @@ export type PriceAlertCreateManyUserInput = {
   eventId: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
 }
@@ -615,6 +727,10 @@ export type PriceAlertUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutPriceAlertsNestedInput
@@ -625,6 +741,10 @@ export type PriceAlertUncheckedUpdateWithoutUserInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -634,6 +754,10 @@ export type PriceAlertUncheckedUpdateManyWithoutUserInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -643,6 +767,10 @@ export type PriceAlertCreateManyEventInput = {
   userId: string
   maxPriceCents?: number | null
   quantity?: number
+  eventDates?: string | null
+  sector?: string | null
+  ticketType?: string | null
+  deliveryMethod?: string | null
   active?: boolean
   createdAt?: Date | string
 }
@@ -651,6 +779,10 @@ export type PriceAlertUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPriceAlertsNestedInput
@@ -661,6 +793,10 @@ export type PriceAlertUncheckedUpdateWithoutEventInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -670,6 +806,10 @@ export type PriceAlertUncheckedUpdateManyWithoutEventInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   maxPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  eventDates?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sector?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ticketType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -682,6 +822,10 @@ export type PriceAlertSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   userId?: boolean
   maxPriceCents?: boolean
   quantity?: boolean
+  eventDates?: boolean
+  sector?: boolean
+  ticketType?: boolean
+  deliveryMethod?: boolean
   active?: boolean
   createdAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -694,6 +838,10 @@ export type PriceAlertSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   userId?: boolean
   maxPriceCents?: boolean
   quantity?: boolean
+  eventDates?: boolean
+  sector?: boolean
+  ticketType?: boolean
+  deliveryMethod?: boolean
   active?: boolean
   createdAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -706,6 +854,10 @@ export type PriceAlertSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   userId?: boolean
   maxPriceCents?: boolean
   quantity?: boolean
+  eventDates?: boolean
+  sector?: boolean
+  ticketType?: boolean
+  deliveryMethod?: boolean
   active?: boolean
   createdAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -718,11 +870,15 @@ export type PriceAlertSelectScalar = {
   userId?: boolean
   maxPriceCents?: boolean
   quantity?: boolean
+  eventDates?: boolean
+  sector?: boolean
+  ticketType?: boolean
+  deliveryMethod?: boolean
   active?: boolean
   createdAt?: boolean
 }
 
-export type PriceAlertOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "userId" | "maxPriceCents" | "quantity" | "active" | "createdAt", ExtArgs["result"]["priceAlert"]>
+export type PriceAlertOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "userId" | "maxPriceCents" | "quantity" | "eventDates" | "sector" | "ticketType" | "deliveryMethod" | "active" | "createdAt", ExtArgs["result"]["priceAlert"]>
 export type PriceAlertInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -748,6 +904,10 @@ export type $PriceAlertPayload<ExtArgs extends runtime.Types.Extensions.Internal
     userId: string
     maxPriceCents: number | null
     quantity: number
+    eventDates: string | null
+    sector: string | null
+    ticketType: string | null
+    deliveryMethod: string | null
     active: boolean
     createdAt: Date
   }, ExtArgs["result"]["priceAlert"]>
@@ -1180,6 +1340,10 @@ export interface PriceAlertFieldRefs {
   readonly userId: Prisma.FieldRef<"PriceAlert", 'String'>
   readonly maxPriceCents: Prisma.FieldRef<"PriceAlert", 'Int'>
   readonly quantity: Prisma.FieldRef<"PriceAlert", 'Int'>
+  readonly eventDates: Prisma.FieldRef<"PriceAlert", 'String'>
+  readonly sector: Prisma.FieldRef<"PriceAlert", 'String'>
+  readonly ticketType: Prisma.FieldRef<"PriceAlert", 'String'>
+  readonly deliveryMethod: Prisma.FieldRef<"PriceAlert", 'String'>
   readonly active: Prisma.FieldRef<"PriceAlert", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"PriceAlert", 'DateTime'>
 }
