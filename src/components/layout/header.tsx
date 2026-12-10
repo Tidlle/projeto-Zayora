@@ -1,19 +1,14 @@
 import Link from "next/link";
 import { Bell, CalendarDays, LayoutDashboard, Shield, Ticket } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getHeaderState } from "@/lib/auth";
 import { Logo } from "@/components/brand/logo";
 import { SearchBar } from "./search-bar";
 import { UserMenu } from "./user-menu";
 import { ButtonLink } from "@/components/ui/button";
 
 export async function Header() {
-  const user = await getCurrentUser();
-  const unreadCount = user
-    ? await prisma.notification.count({
-        where: { userId: user.id, readAt: null },
-      })
-    : 0;
+  const user = await getHeaderState();
+  const unreadCount = user?.unreadCount ?? 0;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-xl">

@@ -132,16 +132,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
  * 2. Cards Holofote (Spotlight Card & Link)
  * ------------------------------------------------------------------------- */
 
+let spotlightRaf = 0;
+
 function updateSpotlight(event: PointerEvent<HTMLElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty(
-    "--spot-x",
-    `${event.clientX - rect.left}px`,
-  );
-  event.currentTarget.style.setProperty(
-    "--spot-y",
-    `${event.clientY - rect.top}px`,
-  );
+  if (event.pointerType !== "mouse") return;
+  if (spotlightRaf) return;
+  const el = event.currentTarget;
+  const clientX = event.clientX;
+  const clientY = event.clientY;
+  spotlightRaf = window.requestAnimationFrame(() => {
+    spotlightRaf = 0;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--spot-x", `${clientX - rect.left}px`);
+    el.style.setProperty("--spot-y", `${clientY - rect.top}px`);
+  });
 }
 
 export function SpotlightCard({

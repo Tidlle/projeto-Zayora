@@ -489,7 +489,9 @@ export function OrderChat({
   useEffect(() => {
     if (closed) return;
     const timer = setInterval(() => {
-      router.refresh();
+      if (document.visibilityState === "visible") {
+        router.refresh();
+      }
     }, 12000);
     return () => clearInterval(timer);
   }, [closed, router]);

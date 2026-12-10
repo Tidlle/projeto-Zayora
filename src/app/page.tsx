@@ -17,7 +17,6 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import { prisma } from "@/lib/prisma";
 import { BOX_OFFICE_GUIDES } from "@/lib/box-offices";
 import {
   formatBRL,
@@ -29,7 +28,7 @@ import {
   PLATFORM_FEE_RATE,
   type EventCategory,
 } from "@/lib/domain";
-import { getUpcomingEvents } from "@/lib/queries";
+import { getHomePageCatalog } from "@/lib/queries";
 import { BoxOfficeLogo } from "@/components/events/box-office-logo";
 import { EventCard } from "@/components/events/event-card";
 import { SearchBar } from "@/components/layout/search-bar";
@@ -180,61 +179,8 @@ const aiPoints = [
 ];
 
 export default async function HomePage() {
-  const now = new Date();
-
-  const [events, catalogMeta, rawDeals] = await Promise.all([
-    getUpcomingEvents(8),
-    prisma.event.findMany({
-      where: { status: "PUBLISHED", date: { gte: now } },
-      select: { category: true, city: true, state: true },
-    }),
-    prisma.listing.findMany({
-      where: {
-        status: "APPROVED",
-        quantity: { gt: 0 },
-        event: { status: "PUBLISHED", date: { gte: now } },
-      },
-      orderBy: [{ absorbsBuyerFee: "desc" }, { priceCents: "asc" }],
-      take: 24,
-      include: {
-        event: {
-          select: { slug: true, title: true, date: true, city: true, state: true },
-        },
-        seller: { select: { name: true, verified: true } },
-      },
-    }),
-  ]);
-
-  // Contagem por categoria e ranking de cidades em alta
-  const categoryCounts = new Map<string, number>();
-  const cityCounts = new Map<string, { city: string; state: string; count: number }>();
-
-  for (const ev of catalogMeta) {
-    categoryCounts.set(ev.category, (categoryCounts.get(ev.category) ?? 0) + 1);
-    const key = `${ev.city}|${ev.state}`;
-    const prev = cityCounts.get(key);
-    if (prev) {
-      prev.count += 1;
-    } else {
-      cityCounts.set(key, { city: ev.city, state: ev.state, count: 1 });
-    }
-  }
-
-  const trendingCities = Array.from(cityCounts.values())
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 6);
-
-  // Seleciona até 4 ofertas que caíram de preço, estão abaixo da bilheteria ou têm Selo Sem taxa
-  const dealListings = rawDeals
-    .filter(
-      (item) =>
-        item.absorbsBuyerFee ||
-        (item.previousPriceCents !== null &&
-          item.previousPriceCents > item.priceCents) ||
-        (item.originalPriceCents !== null &&
-          item.originalPriceCents > item.priceCents),
-    )
-    .slice(0, 4);
+  const { events, categoryCounts, trendingCities, dealListings } =
+    await getHomePageCatalog();
 
   const feePct = Math.round(PLATFORM_FEE_RATE * 100);
   const sellerNetPct = 100 - feePct;
@@ -269,6 +215,7 @@ export default async function HomePage() {
           alt=""
           fill
           priority
+          quality={65}
           sizes="100vw"
           className="pointer-events-none object-cover object-center opacity-55"
         />
@@ -337,7 +284,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {CATEGORY_CARDS.map(({ value, label, subtitle, icon: Icon }) => {
-              const count = categoryCounts.get(value) ?? 0;
+              const count = categoryCounts[value] ?? 0;
               return (
                 <SpotlightLink
                   key={value}
@@ -477,8 +424,8 @@ export default async function HomePage() {
                       {deal.event.title}
                     </p>
                     <p className="mt-0.5 text-xs text-fg-subtle">
-                      {formatDateShort(deal.event.date)} · {deal.event.city}/
-                      {deal.event.state}
+                      {formatDateShort(new Date(deal.event.dateIso))} ·{" "}
+                      {deal.event.city}/{deal.event.state}
                     </p>
                     <p className="mt-2 text-xs text-fg-muted">
                       {deal.sector ? `${deal.sector} · ` : ""}

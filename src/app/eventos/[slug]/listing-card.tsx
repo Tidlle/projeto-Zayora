@@ -112,6 +112,7 @@ export function ListingCard({
   return (
     <li
       onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
         const rect = e.currentTarget.getBoundingClientRect();
         e.currentTarget.style.setProperty(
           "--spot-x",

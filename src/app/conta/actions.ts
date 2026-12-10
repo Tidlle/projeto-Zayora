@@ -16,6 +16,7 @@ import {
   MIN_WITHDRAW_CENTS,
 } from "@/lib/domain";
 import { generateOrderCode } from "@/lib/orders";
+import { revalidateCatalog } from "@/lib/queries";
 import {
   isValidCPF,
   normalizePhone,
@@ -82,6 +83,7 @@ export async function acceptOffer(formData: FormData) {
     link: `/pedidos/${order.code}`,
   });
 
+  revalidateCatalog();
   revalidatePath("/conta/anuncios");
 }
 
@@ -110,6 +112,7 @@ export async function rejectOffer(formData: FormData) {
     link: `/eventos/${offer.listing.event.slug}`,
   });
 
+  revalidateCatalog();
   revalidatePath("/conta/anuncios");
 }
 
@@ -180,6 +183,7 @@ export async function updateListingPrice(formData: FormData) {
     });
   }
 
+  revalidateCatalog();
   revalidatePath("/conta/anuncios");
   revalidatePath(`/eventos/${listing.event.slug}`);
 }
@@ -205,6 +209,7 @@ export async function cancelListing(formData: FormData) {
     data: { status: "CANCELLED" },
   });
 
+  revalidateCatalog();
   revalidatePath("/conta/anuncios");
 }
 

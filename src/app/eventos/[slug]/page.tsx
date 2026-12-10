@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
   CalendarDays,
   Flame,
@@ -37,7 +38,7 @@ const TABS = [
   { key: "tendencias", label: "Tendências" },
 ] as const;
 
-async function loadEvent(slug: string) {
+const loadEvent = cache(async (slug: string) => {
   return prisma.event.findUnique({
     where: { slug },
     include: {
@@ -58,16 +59,13 @@ async function loadEvent(slug: string) {
       },
     },
   });
-}
+});
 
 export async function generateMetadata(
   props: PageProps<"/eventos/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const event = await prisma.event.findUnique({
-    where: { slug },
-    select: { title: true, description: true, city: true, state: true },
-  });
+  const event = await loadEvent(slug);
   if (!event) return { title: "Evento não encontrado" };
   return {
     title: event.title,
@@ -188,29 +186,34 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
     }),
   );
 
-  const [comments, alert, trend, interestedCount, recentSale] =
+  const [comments, commentsCount, alert, trend, interestedCount, recentSale] =
     await Promise.all([
-      prisma.comment.findMany({
-        where: { eventId: event.id },
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        include: { user: { select: { name: true } } },
-      }),
+      tab === "comentarios"
+        ? prisma.comment.findMany({
+            where: { eventId: event.id },
+            orderBy: { createdAt: "desc" },
+            take: 50,
+            include: { user: { select: { name: true } } },
+          })
+        : Promise.resolve([]),
+      prisma.comment.count({ where: { eventId: event.id } }),
       user
         ? prisma.priceAlert.findUnique({
             where: { eventId_userId: { eventId: event.id, userId: user.id } },
           })
-        : null,
-      buildTrend(event.id),
+        : Promise.resolve(null),
+      tab === "tendencias" ? buildTrend(event.id) : Promise.resolve([]),
       prisma.interest.count({ where: { eventId: event.id } }),
-      prisma.order.findFirst({
-        where: {
-          eventId: event.id,
-          status: { in: ["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO"] },
-        },
-        orderBy: { paidAt: "desc" },
-        include: { buyer: { select: { name: true } } },
-      }),
+      tab === "ingressos"
+        ? prisma.order.findFirst({
+            where: {
+              eventId: event.id,
+              status: { in: ["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO"] },
+            },
+            orderBy: { paidAt: "desc" },
+            include: { buyer: { select: { name: true } } },
+          })
+        : Promise.resolve(null),
     ]);
 
   const boxOfficeGuide = findBoxOfficeGuide(event.boxOffice);
@@ -337,9 +340,9 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
             )}
           >
             {item.label}
-            {item.key === "comentarios" && comments.length > 0 && (
+            {item.key === "comentarios" && commentsCount > 0 && (
               <span className="ml-1.5 text-xs text-fg-subtle">
-                {comments.length}
+                {commentsCount}
               </span>
             )}
           </Link>

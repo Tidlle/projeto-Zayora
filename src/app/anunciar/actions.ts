@@ -17,6 +17,7 @@ import {
   importOfficialEventFromUrl,
 } from "@/lib/event-metadata";
 import { saveUpload } from "@/lib/uploads";
+import { revalidateCatalog } from "@/lib/queries";
 import {
   DELIVERY_METHODS,
   EVENT_CATEGORIES,
@@ -432,6 +433,8 @@ export async function createListing(
       moment: "PUBLISH",
     });
   }
+
+  revalidateCatalog();
 
   redirect(
     listing.status === "APPROVED"

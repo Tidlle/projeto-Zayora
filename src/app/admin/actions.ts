@@ -15,6 +15,7 @@ import {
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
 import { refundBuyer, releaseEscrowToSeller } from "@/lib/orders";
 import { isImage, saveUpload } from "@/lib/uploads";
+import { revalidateCatalog } from "@/lib/queries";
 
 export type AdminEventState =
   | { error?: string; success?: string }
@@ -77,6 +78,7 @@ export async function approveListing(formData: FormData) {
     moment: "PUBLISH",
   });
 
+  revalidateCatalog();
   revalidatePath("/admin/anuncios");
 }
 
@@ -106,6 +108,7 @@ export async function rejectListing(formData: FormData) {
     link: "/conta/anuncios",
   });
 
+  revalidateCatalog();
   revalidatePath("/admin/anuncios");
 }
 
@@ -312,6 +315,7 @@ export async function createAdminEvent(
     },
   });
 
+  revalidateCatalog();
   revalidatePath("/");
   revalidatePath("/eventos");
   revalidatePath("/admin");
@@ -435,6 +439,7 @@ export async function updateAdminEvent(
     },
   });
 
+  revalidateCatalog();
   revalidatePath("/");
   revalidatePath("/eventos");
   revalidatePath(`/eventos/${existing.slug}`);
@@ -457,6 +462,7 @@ export async function approvePendingEventCover(formData: FormData) {
     },
   });
 
+  revalidateCatalog();
   revalidatePath("/");
   revalidatePath("/eventos");
   revalidatePath(`/eventos/${event.slug}`);

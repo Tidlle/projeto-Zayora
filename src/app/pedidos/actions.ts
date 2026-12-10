@@ -10,6 +10,7 @@ import { ai } from "@/lib/ai";
 import { formatBRL } from "@/lib/format";
 import { saveUpload } from "@/lib/uploads";
 import { payments } from "@/lib/payments";
+import { revalidateCatalog } from "@/lib/queries";
 import {
   calcOrderAmounts,
   calcPaymentFeeCents,
@@ -134,6 +135,7 @@ export async function startPurchase(formData: FormData) {
     data: { eventId: listing.eventId, userId: user.id },
   });
 
+  revalidateCatalog();
   redirect(`/pedidos/${order.code}`);
 }
 
@@ -172,6 +174,7 @@ export async function payOrder(
       "CANCELADO",
       "A reserva de 15 minutos venceu antes do pagamento.",
     );
+    revalidateCatalog();
     revalidatePath(`/pedidos/${order.code}`);
     return {
       error:
@@ -375,6 +378,7 @@ export async function cancelOrder(
       "CANCELADO",
       `Pedido cancelado pelo ${who} antes do pagamento.`,
     );
+    revalidateCatalog();
   } else if (order.status === "EM_CUSTODIA") {
     if (!isBuyer && user.role !== "ADMIN") {
       return {

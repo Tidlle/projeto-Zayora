@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
@@ -58,25 +59,27 @@ export async function destroySession() {
   store.delete(COOKIE_NAME);
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
-  const store = await cookies();
-  const token = store.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, secret());
-    return {
-      userId: String(payload.userId),
-      email: String(payload.email),
-      name: String(payload.name),
-      role: payload.role === "ADMIN" ? "ADMIN" : "USER",
-    };
-  } catch {
-    return null;
-  }
-}
+export const getSession = cache(
+  async (): Promise<SessionPayload | null> => {
+    const store = await cookies();
+    const token = store.get(COOKIE_NAME)?.value;
+    if (!token) return null;
+    try {
+      const { payload } = await jwtVerify(token, secret());
+      return {
+        userId: String(payload.userId),
+        email: String(payload.email),
+        name: String(payload.name),
+        role: payload.role === "ADMIN" ? "ADMIN" : "USER",
+      };
+    } catch {
+      return null;
+    }
+  },
+);
 
-/** Usuário completo do banco, ou null. O JWT é só um ponteiro. */
-export async function getCurrentUser() {
+/** Usuário completo do banco, deduplicado por requisição via React.cache(). */
+export const getCurrentUser = cache(async () => {
   const session = await getSession();
   if (!session) return null;
   const user = await prisma.user.findUnique({ where: { id: session.userId } });
@@ -94,7 +97,52 @@ export async function getCurrentUser() {
   }
 
   return user;
-}
+});
+
+/**
+ * Consulta enxuta em 1 única ida ao banco para o Header (usuário + contagem de
+ * notificações não lidas), evitando 2 queries sequenciais em toda navegação.
+ */
+export const getHeaderState = cache(async () => {
+  const session = await getSession();
+  if (!session) return null;
+
+  const row = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      lastSeenAt: true,
+      _count: {
+        select: {
+          notifications: { where: { readAt: null } },
+        },
+      },
+    },
+  });
+
+  if (!row) return null;
+
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+  if (!row.lastSeenAt || row.lastSeenAt.getTime() < fiveMinAgo) {
+    prisma.user
+      .update({
+        where: { id: row.id },
+        data: { lastSeenAt: new Date() },
+      })
+      .catch(() => undefined);
+  }
+
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    unreadCount: row._count.notifications,
+  };
+});
 
 export async function requireUser(redirectTo = "/entrar") {
   const user = await getCurrentUser();

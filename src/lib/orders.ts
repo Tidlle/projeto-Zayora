@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notifications";
 import { formatBRL } from "@/lib/format";
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
+import { revalidateCatalog } from "@/lib/queries";
 import {
   calcOrderAmounts,
   REFERRAL_SHARE_RATE,
@@ -171,6 +172,7 @@ export async function refundBuyer(
   ]);
 
   await logOrderEvent(order.id, options.timelineType, options.timelineMessage);
+  revalidateCatalog();
 
   await notify({
     userId: order.buyerId,
@@ -285,6 +287,7 @@ export async function confirmOrderPayment(params: {
     "PAGO",
     `Pagamento de ${formatBRL(recalculated.totalCents)} confirmado via ${params.method}. Valor retido em custódia.`,
   );
+  revalidateCatalog();
 
   await notify({
     userId: order.sellerId,

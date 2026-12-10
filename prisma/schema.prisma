@@ -87,6 +87,7 @@ model Event {
   priceAlerts PriceAlert[]
   interests   Interest[]
 
+  @@index([status, date])
   @@index([date])
   @@index([city])
   @@index([category])
@@ -129,6 +130,7 @@ model Listing {
   orders Order[]
 
   @@index([eventId, status])
+  @@index([status, priceCents])
   @@index([sellerId])
 }
 
@@ -192,6 +194,7 @@ model Order {
 
   @@index([buyerId])
   @@index([sellerId])
+  @@index([eventId, status])
   @@index([status])
 }
 
