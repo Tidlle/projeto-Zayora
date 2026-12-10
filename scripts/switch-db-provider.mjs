@@ -7,9 +7,19 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const target = process.argv[2];
+const arg = process.argv[2];
+let target = arg;
+
+if (arg === "auto") {
+  const dbUrl = process.env.DATABASE_URL ?? "";
+  target =
+    dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://")
+      ? "postgresql"
+      : "sqlite";
+}
+
 if (target !== "sqlite" && target !== "postgresql") {
-  console.error("Uso: node scripts/switch-db-provider.mjs <sqlite|postgresql>");
+  console.error("Uso: node scripts/switch-db-provider.mjs <sqlite|postgresql|auto>");
   process.exit(1);
 }
 
