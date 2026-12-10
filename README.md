@@ -15,7 +15,7 @@ Marketplace independente de compra e revenda de ingressos entre pessoas físicas
 | Banco | SQLite em desenvolvimento (`better-sqlite3`) / PostgreSQL em produção (`@prisma/adapter-pg`) |
 | Autenticação | Sessão própria (`bcrypt` + JWT `jose` em cookie `httpOnly`) + Google OAuth 2.0 + Recuperação de senha |
 | Pagamentos e Saques | Camada plugável: modo simulado local (padrão) ou **Asaas** (Pix QR Code, Cartão e saques Pix via API) |
-| Armazenamento | Privado fora de `public/`: disco local em dev ou **Cloudflare R2 / S3** em produção |
+| Armazenamento | Privado fora de `public/`: disco local em dev ou **Cloudflare R2 / S3** em produção + **Cofre de Entrega Instantânea** (`AES-256-GCM`) |
 | IA | Camada plugável: heurística determinística local (padrão) ou API da Claude |
 
 ## Como rodar localmente
@@ -50,12 +50,17 @@ npm run dev                   # http://localhost:3000
 | `npm run pedidos:manutencao` | Executa localmente os prazos automáticos da custódia e propostas |
 | `npm run check:encoding` | Verifica integridade de acentuação UTF-8 nos fontes |
 
-## O fluxo da custódia e prazos automáticos
+## O fluxo da custódia, Cofre Automático e prazos automáticos
 
 ```
-anúncio (KYC CPF+WhatsApp) → análise antifraude → compra (reserva 15m) → pagamento → CUSTÓDIA → entrega → confirmação → liberação (96%)
+anúncio (KYC CPF+WhatsApp) → análise antifraude → compra (reserva 15m) → pagamento → CUSTÓDIA → entrega (manual ou automática via Cofre) → confirmação → liberação (96%)
                                                                                        └── disputa → mediação humana → reembolso ou liberação
 ```
+
+- **Cofre de Entrega Instantânea (opcional nas bilheterias compatíveis):**
+  - **Link oficial único (`TRANSFERENCIA`):** disponível em eventos da **Shotgun**, **Eventim (`EVENTIM.Pass`)** e **Guichê Web**. O vendedor pré-deposita os links oficiais (validados por domínio e criptografados com `AES-256-GCM`) ao criar o anúncio; assim que o pagamento confirma, o Zayora consome atomicamente a quantidade comprada e libera o resgate na hora para o comprador (`ENTREGUE`), sem depender de ação manual do vendedor.
+  - **Arquivo oficial privado (`PDF`):** disponível em eventos da **Sympla** e **Blueticket** quando anunciados via envio de PDF/QR Code (individual ou pacote fechado).
+  - **Demais bilheterias** (Ticketmaster/Quentro, Ingresse, Total Acesso, Zig.tickets, Uhuu, Ticket360, Bilheteria Digital e Futebol Card): operam no fluxo padrão de envio pelo vendedor após a confirmação do pagamento.
 
 Estados do pedido (`src/lib/domain.ts`): `AGUARDANDO_PAGAMENTO`, `EM_CUSTODIA`, `ENTREGUE`, `CONCLUIDO`, `EM_DISPUTA`, `CANCELADO`, `REEMBOLSADO`.
 

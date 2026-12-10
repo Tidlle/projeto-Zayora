@@ -67,6 +67,8 @@ export type OrderMinAggregateOutputType = {
   pixQrCode: string | null
   pixCopyPaste: string | null
   paymentUrl: string | null
+  autoDelivered: boolean | null
+  deliveryLinksEncrypted: string | null
   deliveryNote: string | null
   deliveryFileUrl: string | null
   paidAt: Date | null
@@ -99,6 +101,8 @@ export type OrderMaxAggregateOutputType = {
   pixQrCode: string | null
   pixCopyPaste: string | null
   paymentUrl: string | null
+  autoDelivered: boolean | null
+  deliveryLinksEncrypted: string | null
   deliveryNote: string | null
   deliveryFileUrl: string | null
   paidAt: Date | null
@@ -131,6 +135,8 @@ export type OrderCountAggregateOutputType = {
   pixQrCode: number
   pixCopyPaste: number
   paymentUrl: number
+  autoDelivered: number
+  deliveryLinksEncrypted: number
   deliveryNote: number
   deliveryFileUrl: number
   paidAt: number
@@ -185,6 +191,8 @@ export type OrderMinAggregateInputType = {
   pixQrCode?: true
   pixCopyPaste?: true
   paymentUrl?: true
+  autoDelivered?: true
+  deliveryLinksEncrypted?: true
   deliveryNote?: true
   deliveryFileUrl?: true
   paidAt?: true
@@ -217,6 +225,8 @@ export type OrderMaxAggregateInputType = {
   pixQrCode?: true
   pixCopyPaste?: true
   paymentUrl?: true
+  autoDelivered?: true
+  deliveryLinksEncrypted?: true
   deliveryNote?: true
   deliveryFileUrl?: true
   paidAt?: true
@@ -249,6 +259,8 @@ export type OrderCountAggregateInputType = {
   pixQrCode?: true
   pixCopyPaste?: true
   paymentUrl?: true
+  autoDelivered?: true
+  deliveryLinksEncrypted?: true
   deliveryNote?: true
   deliveryFileUrl?: true
   paidAt?: true
@@ -368,6 +380,8 @@ export type OrderGroupByOutputType = {
   pixQrCode: string | null
   pixCopyPaste: string | null
   paymentUrl: string | null
+  autoDelivered: boolean
+  deliveryLinksEncrypted: string | null
   deliveryNote: string | null
   deliveryFileUrl: string | null
   paidAt: Date | null
@@ -423,6 +437,8 @@ export type OrderWhereInput = {
   pixQrCode?: Prisma.StringNullableFilter<"Order"> | string | null
   pixCopyPaste?: Prisma.StringNullableFilter<"Order"> | string | null
   paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
+  autoDelivered?: Prisma.BoolFilter<"Order"> | boolean
+  deliveryLinksEncrypted?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -463,6 +479,8 @@ export type OrderOrderByWithRelationInput = {
   pixQrCode?: Prisma.SortOrderInput | Prisma.SortOrder
   pixCopyPaste?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoDelivered?: Prisma.SortOrder
+  deliveryLinksEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNote?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -506,6 +524,8 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   pixQrCode?: Prisma.StringNullableFilter<"Order"> | string | null
   pixCopyPaste?: Prisma.StringNullableFilter<"Order"> | string | null
   paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
+  autoDelivered?: Prisma.BoolFilter<"Order"> | boolean
+  deliveryLinksEncrypted?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -546,6 +566,8 @@ export type OrderOrderByWithAggregationInput = {
   pixQrCode?: Prisma.SortOrderInput | Prisma.SortOrder
   pixCopyPaste?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoDelivered?: Prisma.SortOrder
+  deliveryLinksEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNote?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -586,6 +608,8 @@ export type OrderScalarWhereWithAggregatesInput = {
   pixQrCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   pixCopyPaste?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   paymentUrl?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  autoDelivered?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
+  deliveryLinksEncrypted?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
@@ -614,6 +638,8 @@ export type OrderCreateInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -654,6 +680,8 @@ export type OrderUncheckedCreateInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -686,6 +714,8 @@ export type OrderUpdateInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -726,6 +756,8 @@ export type OrderUncheckedUpdateInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -762,6 +794,8 @@ export type OrderCreateManyInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -790,6 +824,8 @@ export type OrderUpdateManyMutationInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -822,6 +858,8 @@ export type OrderUncheckedUpdateManyInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -864,6 +902,8 @@ export type OrderCountOrderByAggregateInput = {
   pixQrCode?: Prisma.SortOrder
   pixCopyPaste?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
+  autoDelivered?: Prisma.SortOrder
+  deliveryLinksEncrypted?: Prisma.SortOrder
   deliveryNote?: Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -906,6 +946,8 @@ export type OrderMaxOrderByAggregateInput = {
   pixQrCode?: Prisma.SortOrder
   pixCopyPaste?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
+  autoDelivered?: Prisma.SortOrder
+  deliveryLinksEncrypted?: Prisma.SortOrder
   deliveryNote?: Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -938,6 +980,8 @@ export type OrderMinOrderByAggregateInput = {
   pixQrCode?: Prisma.SortOrder
   pixCopyPaste?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
+  autoDelivered?: Prisma.SortOrder
+  deliveryLinksEncrypted?: Prisma.SortOrder
   deliveryNote?: Prisma.SortOrder
   deliveryFileUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -1205,6 +1249,8 @@ export type OrderCreateWithoutBuyerInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1243,6 +1289,8 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1284,6 +1332,8 @@ export type OrderCreateWithoutSellerInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1322,6 +1372,8 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1386,6 +1438,8 @@ export type OrderScalarWhereInput = {
   pixQrCode?: Prisma.StringNullableFilter<"Order"> | string | null
   pixCopyPaste?: Prisma.StringNullableFilter<"Order"> | string | null
   paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
+  autoDelivered?: Prisma.BoolFilter<"Order"> | boolean
+  deliveryLinksEncrypted?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryNote?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryFileUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -1430,6 +1484,8 @@ export type OrderCreateWithoutEventInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1468,6 +1524,8 @@ export type OrderUncheckedCreateWithoutEventInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1525,6 +1583,8 @@ export type OrderCreateWithoutListingInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1563,6 +1623,8 @@ export type OrderUncheckedCreateWithoutListingInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1620,6 +1682,8 @@ export type OrderCreateWithoutTimelineInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1659,6 +1723,8 @@ export type OrderUncheckedCreateWithoutTimelineInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1706,6 +1772,8 @@ export type OrderUpdateWithoutTimelineInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1745,6 +1813,8 @@ export type OrderUncheckedUpdateWithoutTimelineInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1776,6 +1846,8 @@ export type OrderCreateWithoutMessagesInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1815,6 +1887,8 @@ export type OrderUncheckedCreateWithoutMessagesInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1862,6 +1936,8 @@ export type OrderUpdateWithoutMessagesInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1901,6 +1977,8 @@ export type OrderUncheckedUpdateWithoutMessagesInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1932,6 +2010,8 @@ export type OrderCreateWithoutDisputeInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -1971,6 +2051,8 @@ export type OrderUncheckedCreateWithoutDisputeInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2018,6 +2100,8 @@ export type OrderUpdateWithoutDisputeInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2057,6 +2141,8 @@ export type OrderUncheckedUpdateWithoutDisputeInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2088,6 +2174,8 @@ export type OrderCreateWithoutCommissionsInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2127,6 +2215,8 @@ export type OrderUncheckedCreateWithoutCommissionsInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2174,6 +2264,8 @@ export type OrderUpdateWithoutCommissionsInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2213,6 +2305,8 @@ export type OrderUncheckedUpdateWithoutCommissionsInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2247,6 +2341,8 @@ export type OrderCreateManyBuyerInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2278,6 +2374,8 @@ export type OrderCreateManySellerInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2306,6 +2404,8 @@ export type OrderUpdateWithoutBuyerInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2344,6 +2444,8 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2379,6 +2481,8 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2407,6 +2511,8 @@ export type OrderUpdateWithoutSellerInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2445,6 +2551,8 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2480,6 +2588,8 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2511,6 +2621,8 @@ export type OrderCreateManyEventInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2539,6 +2651,8 @@ export type OrderUpdateWithoutEventInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2577,6 +2691,8 @@ export type OrderUncheckedUpdateWithoutEventInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2612,6 +2728,8 @@ export type OrderUncheckedUpdateManyWithoutEventInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2643,6 +2761,8 @@ export type OrderCreateManyListingInput = {
   pixQrCode?: string | null
   pixCopyPaste?: string | null
   paymentUrl?: string | null
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: string | null
   deliveryNote?: string | null
   deliveryFileUrl?: string | null
   paidAt?: Date | string | null
@@ -2671,6 +2791,8 @@ export type OrderUpdateWithoutListingInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2709,6 +2831,8 @@ export type OrderUncheckedUpdateWithoutListingInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2744,6 +2868,8 @@ export type OrderUncheckedUpdateManyWithoutListingInput = {
   pixQrCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pixCopyPaste?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoDelivered?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2825,6 +2951,8 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   pixQrCode?: boolean
   pixCopyPaste?: boolean
   paymentUrl?: boolean
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2866,6 +2994,8 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   pixQrCode?: boolean
   pixCopyPaste?: boolean
   paymentUrl?: boolean
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2902,6 +3032,8 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   pixQrCode?: boolean
   pixCopyPaste?: boolean
   paymentUrl?: boolean
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2938,6 +3070,8 @@ export type OrderSelectScalar = {
   pixQrCode?: boolean
   pixCopyPaste?: boolean
   paymentUrl?: boolean
+  autoDelivered?: boolean
+  deliveryLinksEncrypted?: boolean
   deliveryNote?: boolean
   deliveryFileUrl?: boolean
   paidAt?: boolean
@@ -2949,7 +3083,7 @@ export type OrderSelectScalar = {
   createdAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "listingId" | "eventId" | "buyerId" | "sellerId" | "quantity" | "unitPriceCents" | "subtotalCents" | "feeCents" | "paymentFeeCents" | "totalCents" | "sellerPayoutCents" | "status" | "paymentMethod" | "paymentProvider" | "externalPaymentId" | "pixQrCode" | "pixCopyPaste" | "paymentUrl" | "deliveryNote" | "deliveryFileUrl" | "paidAt" | "deliveredAt" | "confirmedAt" | "releasedAt" | "cancelledAt" | "reservedUntil" | "createdAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "listingId" | "eventId" | "buyerId" | "sellerId" | "quantity" | "unitPriceCents" | "subtotalCents" | "feeCents" | "paymentFeeCents" | "totalCents" | "sellerPayoutCents" | "status" | "paymentMethod" | "paymentProvider" | "externalPaymentId" | "pixQrCode" | "pixCopyPaste" | "paymentUrl" | "autoDelivered" | "deliveryLinksEncrypted" | "deliveryNote" | "deliveryFileUrl" | "paidAt" | "deliveredAt" | "confirmedAt" | "releasedAt" | "cancelledAt" | "reservedUntil" | "createdAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   listing?: boolean | Prisma.ListingDefaultArgs<ExtArgs>
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -3007,6 +3141,8 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     pixQrCode: string | null
     pixCopyPaste: string | null
     paymentUrl: string | null
+    autoDelivered: boolean
+    deliveryLinksEncrypted: string | null
     deliveryNote: string | null
     deliveryFileUrl: string | null
     paidAt: Date | null
@@ -3467,6 +3603,8 @@ export interface OrderFieldRefs {
   readonly pixQrCode: Prisma.FieldRef<"Order", 'String'>
   readonly pixCopyPaste: Prisma.FieldRef<"Order", 'String'>
   readonly paymentUrl: Prisma.FieldRef<"Order", 'String'>
+  readonly autoDelivered: Prisma.FieldRef<"Order", 'Boolean'>
+  readonly deliveryLinksEncrypted: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryNote: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryFileUrl: Prisma.FieldRef<"Order", 'String'>
   readonly paidAt: Prisma.FieldRef<"Order", 'DateTime'>

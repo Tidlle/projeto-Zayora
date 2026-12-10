@@ -5,6 +5,8 @@ import { notify } from "@/lib/notifications";
 import { formatBRL } from "@/lib/format";
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
 import { revalidateCatalog } from "@/lib/queries";
+import { logger } from "@/lib/logger";
+import { decryptVaultLinks, encryptVaultLinks } from "@/lib/vault";
 import {
   calcOrderAmounts,
   REFERRAL_SHARE_RATE,
@@ -31,6 +33,7 @@ export type SettleableOrder = {
   totalCents: number;
   feeCents: number;
   sellerPayoutCents: number;
+  autoDelivered?: boolean;
 };
 
 /** Código curto e legível, sem caracteres ambíguos (0/O, 1/I). */
@@ -137,7 +140,7 @@ export async function releaseEscrowToSeller(
   }
 }
 
-/** Devolve o valor ao comprador e recoloca os ingressos no anúncio. */
+/** Devolve o valor ao comprador e recoloca os ingressos no anúncio (exceto unidades já reveladas do cofre). */
 export async function refundBuyer(
   order: SettleableOrder,
   options: {
@@ -147,29 +150,55 @@ export async function refundBuyer(
     sellerNotice?: string;
   },
 ) {
-  const listing = await prisma.listing.findUnique({
-    where: { id: order.listingId },
-    select: { status: true },
-  });
+  const [listing, orderMeta] = await Promise.all([
+    prisma.listing.findUnique({
+      where: { id: order.listingId },
+      select: { status: true, vaultEnabled: true },
+    }),
+    order.autoDelivered !== undefined
+      ? Promise.resolve({ autoDelivered: order.autoDelivered })
+      : prisma.order.findUnique({
+          where: { id: order.id },
+          select: { autoDelivered: true },
+        }),
+  ]);
 
-  await prisma.$transaction([
-    prisma.order.update({
+  const wasAutoDelivered = Boolean(orderMeta?.autoDelivered);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.order.update({
       where: { id: order.id },
       data: {
         status: "REEMBOLSADO" satisfies OrderStatus,
         cancelledAt: new Date(),
       },
-    }),
-    prisma.listing.update({
-      where: { id: order.listingId },
-      data: {
-        quantity: { increment: order.quantity },
-        // Só reabre o anúncio que tinha esgotado — um anúncio cancelado ou
-        // recusado pelo vendedor não deve voltar ao ar por causa disso.
-        ...(listing?.status === "SOLD" ? { status: "APPROVED" } : {}),
-      },
-    }),
-  ]);
+    });
+
+    // Se o link/arquivo do Cofre já foi revelado ao comprador reembolsado,
+    // não devolvemos essa unidade automaticamente ao estoque ativo para
+    // evitar revender um link/QR já visualizado.
+    if (!wasAutoDelivered) {
+      await tx.listing.update({
+        where: { id: order.listingId },
+        data: {
+          quantity: { increment: order.quantity },
+          ...(listing?.status === "SOLD" ? { status: "APPROVED" } : {}),
+        },
+      });
+    }
+  });
+
+  if (wasAutoDelivered) {
+    logger.info("vault.refund.stock_guarded", {
+      component: "orders",
+      operation: "refundBuyer",
+      orderId: order.id,
+      orderCode: order.code,
+      listingId: order.listingId,
+      quantity: order.quantity,
+      outcome: "exposed_vault_units_not_relisted",
+    });
+  }
 
   await logOrderEvent(order.id, options.timelineType, options.timelineMessage);
   revalidateCatalog();
@@ -182,12 +211,16 @@ export async function refundBuyer(
     link: `/pedidos/${order.code}`,
   });
 
-  if (options.sellerNotice) {
+  const extraVaultWarning = wasAutoDelivered
+    ? " Por segurança, os ingressos entregues pelo Cofre não voltaram ao ar automaticamente (gere um novo link/arquivo caso queira anunciar novamente)."
+    : "";
+
+  if (options.sellerNotice || wasAutoDelivered) {
     await notify({
       userId: order.sellerId,
       type: "ORDER_REFUNDED",
       title: "Pedido cancelado",
-      body: options.sellerNotice,
+      body: `${options.sellerNotice ?? `O pedido ${order.code} foi reembolsado.`}${extraVaultWarning}`,
       link: `/pedidos/${order.code}`,
     });
   }
@@ -204,21 +237,34 @@ export async function confirmOrderPayment(params: {
   externalPaymentId?: string | null;
   paymentFeeCents: number;
   totalCents: number;
-}): Promise<{ ok: true; alreadyPaid?: boolean } | { ok: false; error: string }> {
+}): Promise<
+  | { ok: true; alreadyPaid?: boolean; autoDelivered?: boolean }
+  | { ok: false; error: string }
+> {
+  const startedAt = Date.now();
   const order = await prisma.order.findUnique({
     where: { id: params.orderId },
     include: {
       listing: {
-        select: { status: true, absorbsBuyerFee: true, sector: true },
+        select: {
+          status: true,
+          absorbsBuyerFee: true,
+          sector: true,
+          vaultEnabled: true,
+        },
       },
-      event: { select: { id: true, title: true, slug: true } },
+      event: { select: { id: true, title: true, slug: true, boxOffice: true } },
     },
   });
   if (!order) return { ok: false, error: "Pedido não encontrado." };
 
   if (order.status !== "AGUARDANDO_PAGAMENTO") {
     if (["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO"].includes(order.status)) {
-      return { ok: true, alreadyPaid: true };
+      return {
+        ok: true,
+        alreadyPaid: true,
+        autoDelivered: order.autoDelivered,
+      };
     }
     return { ok: false, error: "Este pedido não está mais aguardando pagamento." };
   }
@@ -231,7 +277,7 @@ export async function confirmOrderPayment(params: {
   );
 
   const now = new Date();
-  const paid = await prisma.$transaction(async (tx) => {
+  const txResult = await prisma.$transaction(async (tx) => {
     if (!order.reservedUntil) {
       const decremented = await tx.listing.updateMany({
         where: {
@@ -241,7 +287,9 @@ export async function confirmOrderPayment(params: {
         },
         data: { quantity: { decrement: order.quantity } },
       });
-      if (decremented.count === 0) return false;
+      if (decremented.count === 0) {
+        return { paid: false as const, autoDelivered: false };
+      }
 
       const updatedListing = await tx.listing.findUnique({
         where: { id: order.listingId },
@@ -255,10 +303,71 @@ export async function confirmOrderPayment(params: {
       }
     }
 
+    const currentListing = await tx.listing.findUnique({
+      where: { id: order.listingId },
+      select: {
+        quantity: true,
+        sellTogether: true,
+        vaultEnabled: true,
+        vaultLinksEncrypted: true,
+        vaultFileUrl: true,
+      },
+    });
+
+    let autoDelivered = false;
+    let deliveryLinksEncrypted: string | null = null;
+    let deliveryFileUrl: string | null = null;
+    let deliveryNote: string | null = null;
+
+    if (currentListing?.vaultEnabled) {
+      if (currentListing.vaultLinksEncrypted) {
+        const availableLinks = decryptVaultLinks(
+          currentListing.vaultLinksEncrypted,
+        );
+        const canClaimAll =
+          currentListing.sellTogether && availableLinks.length >= 1;
+        const canClaimUnit =
+          !currentListing.sellTogether &&
+          availableLinks.length >= order.quantity;
+
+        if (canClaimAll || canClaimUnit) {
+          const claimed = currentListing.sellTogether
+            ? availableLinks
+            : availableLinks.slice(0, order.quantity);
+          const remaining = currentListing.sellTogether
+            ? []
+            : availableLinks.slice(order.quantity);
+
+          autoDelivered = true;
+          deliveryLinksEncrypted = encryptVaultLinks(claimed);
+          deliveryNote =
+            "Entrega instantânea via Cofre Zayora: link(s) oficial(is) de transferência liberado(s) automaticamente após a confirmação do pagamento.";
+
+          await tx.listing.update({
+            where: { id: order.listingId },
+            data: {
+              vaultLinksEncrypted:
+                remaining.length > 0 ? encryptVaultLinks(remaining) : null,
+              ...(remaining.length === 0 && currentListing.quantity > 0
+                ? { vaultEnabled: false }
+                : {}),
+            },
+          });
+        }
+      } else if (currentListing.vaultFileUrl) {
+        autoDelivered = true;
+        deliveryFileUrl = currentListing.vaultFileUrl;
+        deliveryNote =
+          "Entrega instantânea via Cofre Zayora: arquivo oficial do ingresso liberado automaticamente após a confirmação do pagamento.";
+      }
+    }
+
+    const nextStatus: OrderStatus = autoDelivered ? "ENTREGUE" : "EM_CUSTODIA";
+
     const updatedOrder = await tx.order.updateMany({
       where: { id: order.id, status: "AGUARDANDO_PAGAMENTO" },
       data: {
-        status: "EM_CUSTODIA" satisfies OrderStatus,
+        status: nextStatus,
         paymentMethod: params.method,
         paymentProvider: params.provider,
         ...(params.externalPaymentId
@@ -269,13 +378,25 @@ export async function confirmOrderPayment(params: {
         sellerPayoutCents: recalculated.sellerPayoutCents,
         paidAt: now,
         reservedUntil: null,
+        ...(autoDelivered
+          ? {
+              autoDelivered: true,
+              deliveredAt: now,
+              deliveryLinksEncrypted,
+              deliveryFileUrl,
+              deliveryNote,
+            }
+          : {}),
       },
     });
 
-    return updatedOrder.count > 0;
+    return {
+      paid: updatedOrder.count > 0,
+      autoDelivered: updatedOrder.count > 0 && autoDelivered,
+    };
   });
 
-  if (!paid) {
+  if (!txResult.paid) {
     return {
       ok: false,
       error: "O vendedor não tem mais essa quantidade disponível.",
@@ -287,15 +408,67 @@ export async function confirmOrderPayment(params: {
     "PAGO",
     `Pagamento de ${formatBRL(recalculated.totalCents)} confirmado via ${params.method}. Valor retido em custódia.`,
   );
+
+  if (txResult.autoDelivered) {
+    await logOrderEvent(
+      order.id,
+      "ENTREGUE",
+      "Cofre Zayora: ingresso liberado automaticamente ao comprador logo após a confirmação do pagamento.",
+    );
+    logger.info("vault.delivery.completed", {
+      component: "orders",
+      operation: "confirmOrderPayment",
+      orderId: order.id,
+      orderCode: order.code,
+      listingId: order.listingId,
+      boxOffice: order.event.boxOffice ?? "unknown",
+      quantity: order.quantity,
+      provider: params.provider,
+      duration_ms: Date.now() - startedAt,
+      outcome: "auto_delivered",
+    });
+  } else if (order.listing.vaultEnabled) {
+    logger.warn("vault.delivery.fallback_manual", {
+      component: "orders",
+      operation: "confirmOrderPayment",
+      orderId: order.id,
+      orderCode: order.code,
+      listingId: order.listingId,
+      boxOffice: order.event.boxOffice ?? "unknown",
+      quantity: order.quantity,
+      duration_ms: Date.now() - startedAt,
+      outcome: "fallback_to_manual_escrow",
+    });
+  }
+
   revalidateCatalog();
 
-  await notify({
-    userId: order.sellerId,
-    type: "ORDER_PAID",
-    title: "Ingresso vendido — envie agora",
-    body: `O comprador pagou pelo ingresso (${formatBRL(recalculated.sellerPayoutCents)} líquidos para você). Envie pela plataforma para liberar seu pagamento.`,
-    link: `/pedidos/${order.code}`,
-  });
+  if (txResult.autoDelivered) {
+    await Promise.all([
+      notify({
+        userId: order.sellerId,
+        type: "ORDER_PAID",
+        title: "Ingresso vendido e entregue pelo Cofre!",
+        body: `O comprador pagou e o Cofre Zayora já liberou o ingresso automaticamente (${formatBRL(recalculated.sellerPayoutCents)} líquidos em custódia para você). Nenhuma ação manual é necessária.`,
+        link: `/pedidos/${order.code}`,
+      }),
+      notify({
+        userId: order.buyerId,
+        type: "ORDER_DELIVERED",
+        title: "Seu ingresso já está liberado!",
+        body: "Entrega instantânea pelo Cofre Zayora: abra o pedido para resgatar seu ingresso oficial e confirmar o recebimento.",
+        link: `/pedidos/${order.code}`,
+      }),
+    ]);
+  } else {
+    await notify({
+      userId: order.sellerId,
+      type: "ORDER_PAID",
+      title: "Ingresso vendido — envie agora",
+      body: `O comprador pagou pelo ingresso (${formatBRL(recalculated.sellerPayoutCents)} líquidos para você). Envie pela plataforma para liberar seu pagamento.`,
+      link: `/pedidos/${order.code}`,
+    });
+  }
 
   await triggerCompetitorReactions({
     eventId: order.event.id,
@@ -308,5 +481,5 @@ export async function confirmOrderPayment(params: {
     moment: "SALE",
   });
 
-  return { ok: true };
+  return { ok: true, autoDelivered: txResult.autoDelivered };
 }

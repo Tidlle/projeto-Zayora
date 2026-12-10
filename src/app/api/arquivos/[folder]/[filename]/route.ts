@@ -56,7 +56,7 @@ export async function GET(
   }
 
   if (!allowed && folder === "ingressos") {
-    const [order, message] = await Promise.all([
+    const [order, message, ownVaultListing] = await Promise.all([
       prisma.order.findFirst({
         where: {
           deliveryFileUrl: url,
@@ -71,8 +71,15 @@ export async function GET(
         },
         select: { id: true },
       }),
+      prisma.listing.findFirst({
+        where: {
+          vaultFileUrl: url,
+          sellerId: user.id,
+        },
+        select: { id: true },
+      }),
     ]);
-    allowed = Boolean(order || message);
+    allowed = Boolean(order || message || ownVaultListing);
   }
 
   if (!allowed) {

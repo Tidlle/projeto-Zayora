@@ -104,6 +104,13 @@ export default async function ModerationPage() {
                 <p className="mt-3 text-sm text-fg-muted">“{listing.notes}”</p>
               )}
 
+              {listing.vaultEnabled && (
+                <p className="mt-3 text-xs font-medium text-[color:var(--success)]">
+                  Cofre Automático ativo para este anúncio
+                  {listing.vaultFileUrl ? " (arquivo oficial pré-depositado)" : " (link(s) oficial(is) criptografado(s))"}.
+                </p>
+              )}
+
               {listing.proofUrl ? (
                 <a
                   href={listing.proofUrl}

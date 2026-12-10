@@ -37,6 +37,7 @@ export type PublicListing = {
   hasAutoAccept: boolean;
   sellTogether: boolean;
   absorbsBuyerFee: boolean;
+  vaultEnabled: boolean;
   deliveryMethod: string;
   physicalCity: string | null;
   physicalState: string | null;
@@ -170,6 +171,11 @@ export function ListingCard({
                   {listing.eventDates.length} dias
                 </Badge>
               )}
+              {listing.vaultEnabled && (
+                <Badge tone="success">
+                  <Zap className="h-3 w-3" aria-hidden /> Entrega instantânea
+                </Badge>
+              )}
               {listing.absorbsBuyerFee && (
                 <Badge tone="success">
                   <Zap className="h-3 w-3" aria-hidden /> Sem taxa
@@ -242,7 +248,9 @@ export function ListingCard({
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-subtle">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            Entrega: {delivery.label.toLowerCase()}
+            {listing.vaultEnabled
+              ? `Cofre Zayora: liberação automática após o pagamento (${delivery.label.toLowerCase()})`
+              : `Entrega: ${delivery.label.toLowerCase()}`}
           </span>
         </p>
       )}

@@ -16,7 +16,10 @@ import {
   detectBoxOfficeFromUrl,
   importOfficialEventFromUrl,
 } from "@/lib/event-metadata";
+import { getVaultPolicyForEvent } from "@/lib/box-offices";
+import { logger } from "@/lib/logger";
 import { saveUpload } from "@/lib/uploads";
+import { encryptVaultLinks, validateVaultTransferLinks } from "@/lib/vault";
 import { revalidateCatalog } from "@/lib/queries";
 import {
   DELIVERY_METHODS,
@@ -342,6 +345,86 @@ export async function createListing(
     prisma.order.count({ where: { sellerId: user.id, status: "CONCLUIDO" } }),
   ]);
 
+  const wantsVault = formData.get("vaultEnabled") === "on";
+  let vaultEnabled = false;
+  let vaultLinksEncrypted: string | null = null;
+  let vaultFileUrl: string | null = null;
+  let storedVaultKind: "LINK" | "FILE" | null = null;
+
+  if (wantsVault) {
+    const vaultPolicy = getVaultPolicyForEvent(event.boxOffice, deliveryMethod);
+    if (!vaultPolicy.supported) {
+      logger.info("vault.deposit.rejected", {
+        component: "anunciar",
+        operation: "createListing",
+        userId: user.id,
+        eventId,
+        boxOffice: event.boxOffice ?? "none",
+        deliveryMethod,
+        outcome: "unsupported_box_office",
+      });
+      return {
+        error:
+          vaultPolicy.alternativeMethodHint ??
+          "Esta bilheteria não suporta o Cofre Automático. Desative o cofre para anunciar com entrega tradicional.",
+      };
+    }
+
+    if (vaultPolicy.kind === "LINK") {
+      const rawLinks = formData
+        .getAll("vaultLinks")
+        .map((entry) => String(entry));
+      const validated = validateVaultTransferLinks({
+        rawLinks,
+        quantity,
+        sellTogether,
+        allowedDomains: vaultPolicy.allowedDomains,
+        boxOfficeName: vaultPolicy.boxOfficeName,
+      });
+
+      if (!validated.ok) {
+        logger.info("vault.deposit.rejected", {
+          component: "anunciar",
+          operation: "createListing",
+          userId: user.id,
+          eventId,
+          boxOffice: vaultPolicy.boxOfficeName,
+          vaultKind: "LINK",
+          quantity,
+          sellTogether,
+          outcome: "invalid_links",
+        });
+        return { error: validated.error };
+      }
+
+      vaultLinksEncrypted = encryptVaultLinks(validated.links);
+      vaultEnabled = true;
+      storedVaultKind = "LINK";
+    } else {
+      if (quantity > 1 && !sellTogether) {
+        return {
+          error:
+            'Para usar o Cofre Automático com arquivo PDF em mais de 1 ingresso, ative "Somente vender todos juntos" ou anuncie cada ingresso separadamente.',
+        };
+      }
+
+      const vaultFile = formData.get("vaultFile");
+      if (!(vaultFile instanceof File) || vaultFile.size === 0) {
+        return {
+          error:
+            "Anexe o arquivo oficial do ingresso (PDF ou imagem) para ativar o Cofre Automático.",
+        };
+      }
+
+      const uploadedVault = await saveUpload(vaultFile, "ingressos");
+      if (!uploadedVault.ok) return { error: uploadedVault.error };
+
+      vaultFileUrl = uploadedVault.url;
+      vaultEnabled = true;
+      storedVaultKind = "FILE";
+    }
+  }
+
   const daysUntilEvent = daysUntil(event.date);
   const marketPricesCents = marketListings.map((item) => item.priceCents);
 
@@ -353,7 +436,7 @@ export async function createListing(
         (Date.now() - user.createdAt.getTime()) / 86_400_000,
       ),
       sellerCompletedSales: completedSales,
-      hasProof: Boolean(proofUrl),
+      hasProof: Boolean(proofUrl || vaultEnabled),
       daysUntilEvent,
     }),
     ai().estimateFairPrice({
@@ -382,6 +465,9 @@ export async function createListing(
       competitorRule,
       minPriceCents,
       deliveryMethod,
+      vaultEnabled,
+      vaultLinksEncrypted,
+      vaultFileUrl,
       proofUrl,
       notes: String(formData.get("notes") ?? "").trim() || null,
       status: risk.level === "alto" ? "PENDING" : "APPROVED",
@@ -390,6 +476,21 @@ export async function createListing(
       aiFairPriceCents: fair.fairPriceCents,
     },
   });
+
+  if (vaultEnabled && storedVaultKind) {
+    logger.info("vault.deposit.stored", {
+      component: "anunciar",
+      operation: "createListing",
+      listingId: listing.id,
+      eventId,
+      boxOffice: event.boxOffice ?? "none",
+      vaultKind: storedVaultKind,
+      quantity,
+      sellTogether,
+      status: listing.status,
+      outcome: "stored",
+    });
+  }
 
   if (listing.status === "APPROVED") {
     const rawAlerts = await prisma.priceAlert.findMany({

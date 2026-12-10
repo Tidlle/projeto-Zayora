@@ -42,6 +42,7 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
         extraDates: true,
         city: true,
         state: true,
+        boxOffice: true,
         venue: { select: { name: true } },
         listings: {
           where: { status: { in: ["APPROVED", "SOLD"] } },
@@ -68,6 +69,7 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
         title: event.title,
         city: event.city,
         state: event.state,
+        boxOffice: event.boxOffice,
         venueName: event.venue?.name ?? null,
         subtitle: `${formatDateShort(event.date)} · ${event.venue ? `${event.venue.name}, ` : ""}${event.city}/${event.state}`,
         dates,

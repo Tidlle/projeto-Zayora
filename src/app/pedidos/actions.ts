@@ -218,7 +218,11 @@ export async function payOrder(
     if (!confirmed.ok) return { error: confirmed.error };
 
     revalidatePath(`/pedidos/${order.code}`);
-    return { success: "Pagamento confirmado. O valor está em custódia." };
+    return {
+      success: confirmed.autoDelivered
+        ? "Pagamento confirmado! O Cofre Zayora já liberou seu ingresso automaticamente."
+        : "Pagamento confirmado. O valor está em custódia.",
+    };
   }
 
   // Cobrança real gerada no Asaas aguardando pagamento/webhook (30 min de janela).

@@ -8,12 +8,14 @@ import {
   Flame,
   Info,
   Loader2,
+  Lock,
   Minus,
   Plus,
   ShieldCheck,
   Sparkles,
   Tag,
   X,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +41,7 @@ import {
   PLATFORM_FEE_RATE,
 } from "@/lib/domain";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
+import { getVaultPolicyForEvent } from "@/lib/box-offices";
 import { formatCPF, formatPhone } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 import { EventPicker, type EventOption } from "./event-picker";
@@ -60,6 +63,7 @@ type Extraction = {
   confidence: number;
   matchedEventId: string | null;
   matchedEventTitle: string | null;
+  matchedEventBoxOffice?: string | null;
 };
 
 function formatIsoDayLabel(iso: string): string {
@@ -385,6 +389,9 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     initialEvent,
   );
   const [creatingNewEvent, setCreatingNewEvent] = useState(false);
+  const [newEventBoxOffice, setNewEventBoxOffice] = useState<string | null>(
+    null,
+  );
 
   const initialDates = initialEvent?.dates?.length ? initialEvent.dates : [];
   const [selectedDates, setSelectedDates] = useState<string[]>(
@@ -402,11 +409,15 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
   const [category, setCategory] = useState<string>("INTEIRA");
   const [customCategoryMode, setCustomCategoryMode] = useState(false);
 
-  // Passo 2 — Preço, Quantidade e Lote
+  // Passo 2 — Preço, Quantidade, Lote e Entrega / Cofre Automático
   const [rawPrice, setRawPrice] = useState("");
   const [quantity, setQuantity] = useState<number>(1);
   const [sellTogether, setSellTogether] = useState(false);
   const [bundleModalOpen, setBundleModalOpen] = useState(false);
+  const [selectedDeliveryMethod, setSelectedDeliveryMethod] =
+    useState<string>("TRANSFERENCIA");
+  const [vaultEnabled, setVaultEnabled] = useState(false);
+  const [vaultLinks, setVaultLinks] = useState<string[]>([""]);
 
   // Passo 3 — Opções de Venda (Negociação, Concorrência, Taxas, Referência)
   const [optionsExpanded, setOptionsExpanded] = useState(false);
@@ -501,13 +512,42 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     return calcOrderAmounts(priceCents, quantity, pixFee, absorbsBuyerFee);
   }, [priceCents, quantity, absorbsBuyerFee]);
 
+  const currentBoxOffice = activeEvent
+    ? (activeEvent.boxOffice ?? null)
+    : creatingNewEvent
+      ? newEventBoxOffice
+      : null;
+
+  const vaultPolicy = useMemo(
+    () => getVaultPolicyForEvent(currentBoxOffice, selectedDeliveryMethod),
+    [currentBoxOffice, selectedDeliveryMethod],
+  );
+  const effectiveVaultEnabled = vaultPolicy.supported && vaultEnabled;
+
+  function syncVaultLinkSlots(targetQty: number, together: boolean) {
+    setVaultLinks((prev) => {
+      if (!together) {
+        if (prev.length === targetQty) return prev;
+        if (prev.length > targetQty) return prev.slice(0, targetQty);
+        return [
+          ...prev,
+          ...Array.from({ length: targetQty - prev.length }, () => ""),
+        ];
+      }
+      const clamped = Math.min(targetQty, Math.max(1, prev.length));
+      return prev.slice(0, clamped);
+    });
+  }
+
   function handleEventChange(
     ev: EventOption | null,
     isNew: boolean,
     newDateVal?: string,
+    detectedBoxOffice?: string | null,
   ) {
     setActiveEvent(ev);
     setCreatingNewEvent(isNew);
+    setNewEventBoxOffice(isNew ? (detectedBoxOffice ?? null) : null);
     setAddedDates([]);
     if (ev) {
       const evDates = ev.dates ?? [];
@@ -613,7 +653,9 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
         onResult={(result) => {
           setExtraction(result);
           if (result.quantity && result.quantity > 0) {
-            setQuantity(Math.min(20, result.quantity));
+            const nextQty = Math.min(20, result.quantity);
+            setQuantity(nextQty);
+            syncVaultLinkSlots(nextQty, sellTogether);
           }
           if (result.priceCents && result.priceCents > 0) {
             setRawPrice((result.priceCents / 100).toFixed(2).replace(".", ","));
@@ -631,6 +673,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
               slug: "",
               title: result.matchedEventTitle,
               subtitle: "Identificado a partir do seu print",
+              boxOffice: result.matchedEventBoxOffice ?? null,
               dates: result.eventDate ? [result.eventDate] : [],
             };
             setActiveEvent(matched);
@@ -927,8 +970,10 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                   disabled={quantity <= 1}
                   onClick={() => {
                     const next = Math.max(1, quantity - 1);
+                    const nextTogether = next === 1 ? false : sellTogether;
                     setQuantity(next);
                     if (next === 1) setSellTogether(false);
+                    syncVaultLinkSlots(next, nextTogether);
                   }}
                   aria-label="Diminuir quantidade"
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-surface-hover hover:text-fg disabled:opacity-35"
@@ -941,7 +986,11 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                 <button
                   type="button"
                   disabled={quantity >= 20}
-                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                  onClick={() => {
+                    const next = Math.min(20, quantity + 1);
+                    setQuantity(next);
+                    syncVaultLinkSlots(next, sellTogether);
+                  }}
                   aria-label="Aumentar quantidade"
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-muted transition hover:bg-surface-hover hover:text-fg disabled:opacity-35"
                 >
@@ -1006,6 +1055,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                       setBundleModalOpen(true);
                     } else {
                       setSellTogether(false);
+                      syncVaultLinkSlots(quantity, false);
                     }
                   }}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
@@ -1045,6 +1095,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                   className="flex-1"
                   onClick={() => {
                     setSellTogether(false);
+                    syncVaultLinkSlots(quantity, false);
                     setBundleModalOpen(false);
                   }}
                 >
@@ -1058,6 +1109,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                   onClick={() => {
                     setSellTogether(true);
                     setAcceptsOffers(false);
+                    syncVaultLinkSlots(quantity, true);
                     setBundleModalOpen(false);
                   }}
                 >
@@ -1067,14 +1119,18 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
             </div>
           </ConfirmModal>
 
-          {/* Entrega digital */}
-          <div className="border-t border-border pt-4">
+          {/* Entrega digital + Cofre Automático (apenas nas bilheterias compatíveis) */}
+          <div className="border-t border-border pt-4 space-y-4">
             <Field
               label="Como você vai entregar o ingresso digital"
               required
               hint="Toda entrega é registrada no pedido para liberar a custódia."
             >
-              <Select name="deliveryMethod" defaultValue="TRANSFERENCIA">
+              <Select
+                name="deliveryMethod"
+                value={selectedDeliveryMethod}
+                onChange={(e) => setSelectedDeliveryMethod(e.target.value)}
+              >
                 {DELIVERY_METHODS.map((method) => (
                   <option key={method.value} value={method.value}>
                     {method.label}
@@ -1082,6 +1138,166 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                 ))}
               </Select>
             </Field>
+
+            {!vaultPolicy.supported && vaultPolicy.alternativeMethodHint && (
+              <p className="rounded-xl border border-dashed border-border bg-bg px-3.5 py-2.5 text-xs text-fg-muted">
+                {vaultPolicy.alternativeMethodHint}
+              </p>
+            )}
+
+            {vaultPolicy.supported && (
+              <div className="rounded-xl border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_8%,transparent)] p-4 space-y-4">
+                <label className="flex cursor-pointer items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-fg">
+                      <Lock
+                        className="h-4 w-4 shrink-0 text-[color:var(--brand)]"
+                        aria-hidden
+                      />
+                      Cofre de Entrega Instantânea (opcional)
+                      <Badge tone="success">
+                        <Zap className="h-3 w-3" aria-hidden /> Automático
+                      </Badge>
+                    </p>
+                    <p className="mt-1 text-xs text-fg-muted">
+                      Deposite o ingresso da{" "}
+                      <strong className="text-fg">
+                        {vaultPolicy.boxOfficeName}
+                      </strong>{" "}
+                      agora e o Zayora entrega sozinho ao comprador assim que o
+                      pagamento for aprovado — sem depender de você estar online.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={effectiveVaultEnabled}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setVaultEnabled(checked);
+                      if (checked) syncVaultLinkSlots(quantity, sellTogether);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
+                  />
+                </label>
+
+                {effectiveVaultEnabled && (
+                  <div className="space-y-3.5 border-t border-[color-mix(in_srgb,var(--brand)_25%,transparent)] pt-3.5">
+                    <input type="hidden" name="vaultEnabled" value="on" />
+
+                    <p className="rounded-lg bg-bg px-3 py-2 text-xs text-fg-muted">
+                      <strong className="text-fg">Como preparar:</strong>{" "}
+                      {vaultPolicy.instructions}
+                    </p>
+
+                    {vaultPolicy.kind === "LINK" ? (
+                      <div className="space-y-2.5">
+                        {vaultLinks.map((linkVal, idx) => (
+                          <Field
+                            key={idx}
+                            label={
+                              quantity === 1
+                                ? `Link oficial de transferência (${vaultPolicy.boxOfficeName})`
+                                : sellTogether
+                                  ? `Link oficial de transferência ${idx + 1} do pacote`
+                                  : `Link oficial — Ingresso ${idx + 1} de ${quantity}`
+                            }
+                            required
+                          >
+                            <div className="flex gap-2">
+                              <Input
+                                name="vaultLinks"
+                                type="url"
+                                required
+                                value={linkVal}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setVaultLinks((prev) =>
+                                    prev.map((item, i) =>
+                                      i === idx ? val : item,
+                                    ),
+                                  );
+                                }}
+                                placeholder={vaultPolicy.examplePlaceholder}
+                              />
+                              {sellTogether && vaultLinks.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setVaultLinks((prev) =>
+                                      prev.filter((_, i) => i !== idx),
+                                    )
+                                  }
+                                  aria-label="Remover link"
+                                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-bg text-fg-subtle hover:text-fg"
+                                >
+                                  <X className="h-4 w-4" />
+                                </button>
+                              )}
+                            </div>
+                          </Field>
+                        ))}
+
+                        {sellTogether && vaultLinks.length < quantity && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVaultLinks((prev) => [...prev, ""])
+                            }
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden />
+                            Adicionar mais um link do pacote ({vaultLinks.length}/
+                            {quantity})
+                          </button>
+                        )}
+
+                        <p className="text-[11px] leading-relaxed text-fg-subtle">
+                          Segurança: cada link é criptografado com AES-256-GCM e
+                          só é exibido ao comprador pagante. Não cancele o link
+                          no app da {vaultPolicy.boxOfficeName} enquanto o
+                          anúncio estiver ativo.
+                        </p>
+                      </div>
+                    ) : quantity > 1 && !sellTogether ? (
+                      <div className="rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] p-3 text-xs space-y-2">
+                        <p className="text-[color:var(--warning)]">
+                          Para usar o Cofre Automático com arquivo PDF em{" "}
+                          <strong>{quantity} ingressos</strong>, ative o pacote
+                          fechado (para não entregar o mesmo PDF a compradores
+                          separados) ou anuncie 1 ingresso por vez.
+                        </p>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            setSellTogether(true);
+                            setAcceptsOffers(false);
+                          }}
+                        >
+                          Ativar “Somente vender todos juntos”
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <FileDropzone
+                          name="vaultFile"
+                          accept="application/pdf,image/png,image/jpeg,image/webp"
+                          compact
+                          label={`Arraste o PDF ou QR Code oficial da ${vaultPolicy.boxOfficeName}`}
+                          hint="PDF, PNG, JPG ou WebP até 8 MB — guardado em cofre privado"
+                        />
+                        <p className="text-[11px] leading-relaxed text-fg-subtle">
+                          O arquivo fica inacessível ao público e só é liberado
+                          na tela do pedido depois que o pagamento entra em
+                          custódia.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </Card>
       )}

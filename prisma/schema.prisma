@@ -112,6 +112,9 @@ model Listing {
   // OFF | NOTIFY_ON_PUBLISH | UNDERCUT_ON_PUBLISH | NOTIFY_ON_SALE | UNDERCUT_ON_SALE
   minPriceCents      Int?
   deliveryMethod     String   @default("TRANSFERENCIA") // TRANSFERENCIA | PDF | LOGIN | FISICO
+  vaultEnabled       Boolean  @default(false)
+  vaultLinksEncrypted String? // JSON array de links oficiais criptografados (AES-256-GCM)
+  vaultFileUrl       String? // Arquivo oficial privado pré-depositado no cofre
   physicalState      String?
   physicalCity       String?
   proofUrl           String?
@@ -173,6 +176,8 @@ model Order {
   pixQrCode         String?
   pixCopyPaste      String?
   paymentUrl        String?
+  autoDelivered     Boolean   @default(false)
+  deliveryLinksEncrypted String? // JSON array de links do cofre entregues neste pedido (AES-256-GCM)
   deliveryNote      String?
   deliveryFileUrl   String?
   paidAt            DateTime?

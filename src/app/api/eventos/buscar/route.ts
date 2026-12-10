@@ -66,6 +66,7 @@ export async function GET(request: Request) {
       extraDates: true,
       city: true,
       state: true,
+      boxOffice: true,
       venue: { select: { name: true } },
       listings: {
         where: { status: { in: ["APPROVED", "SOLD"] } },
@@ -112,6 +113,7 @@ export async function GET(request: Request) {
         title: event.title,
         city: event.city,
         state: event.state,
+        boxOffice: event.boxOffice,
         venueName: event.venue?.name ?? null,
         subtitle: `${formatDateShort(event.date)} · ${event.venue ? `${event.venue.name}, ` : ""}${event.city}/${event.state}`,
         dates: allDates,

@@ -66,6 +66,9 @@ export type ListingMinAggregateOutputType = {
   competitorRule: string | null
   minPriceCents: number | null
   deliveryMethod: string | null
+  vaultEnabled: boolean | null
+  vaultLinksEncrypted: string | null
+  vaultFileUrl: string | null
   physicalState: string | null
   physicalCity: string | null
   proofUrl: string | null
@@ -97,6 +100,9 @@ export type ListingMaxAggregateOutputType = {
   competitorRule: string | null
   minPriceCents: number | null
   deliveryMethod: string | null
+  vaultEnabled: boolean | null
+  vaultLinksEncrypted: string | null
+  vaultFileUrl: string | null
   physicalState: string | null
   physicalCity: string | null
   proofUrl: string | null
@@ -128,6 +134,9 @@ export type ListingCountAggregateOutputType = {
   competitorRule: number
   minPriceCents: number
   deliveryMethod: number
+  vaultEnabled: number
+  vaultLinksEncrypted: number
+  vaultFileUrl: number
   physicalState: number
   physicalCity: number
   proofUrl: number
@@ -183,6 +192,9 @@ export type ListingMinAggregateInputType = {
   competitorRule?: true
   minPriceCents?: true
   deliveryMethod?: true
+  vaultEnabled?: true
+  vaultLinksEncrypted?: true
+  vaultFileUrl?: true
   physicalState?: true
   physicalCity?: true
   proofUrl?: true
@@ -214,6 +226,9 @@ export type ListingMaxAggregateInputType = {
   competitorRule?: true
   minPriceCents?: true
   deliveryMethod?: true
+  vaultEnabled?: true
+  vaultLinksEncrypted?: true
+  vaultFileUrl?: true
   physicalState?: true
   physicalCity?: true
   proofUrl?: true
@@ -245,6 +260,9 @@ export type ListingCountAggregateInputType = {
   competitorRule?: true
   minPriceCents?: true
   deliveryMethod?: true
+  vaultEnabled?: true
+  vaultLinksEncrypted?: true
+  vaultFileUrl?: true
   physicalState?: true
   physicalCity?: true
   proofUrl?: true
@@ -363,6 +381,9 @@ export type ListingGroupByOutputType = {
   competitorRule: string
   minPriceCents: number | null
   deliveryMethod: string
+  vaultEnabled: boolean
+  vaultLinksEncrypted: string | null
+  vaultFileUrl: string | null
   physicalState: string | null
   physicalCity: string | null
   proofUrl: string | null
@@ -417,6 +438,9 @@ export type ListingWhereInput = {
   competitorRule?: Prisma.StringFilter<"Listing"> | string
   minPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringFilter<"Listing"> | string
+  vaultEnabled?: Prisma.BoolFilter<"Listing"> | boolean
+  vaultLinksEncrypted?: Prisma.StringNullableFilter<"Listing"> | string | null
+  vaultFileUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
   physicalState?: Prisma.StringNullableFilter<"Listing"> | string | null
   physicalCity?: Prisma.StringNullableFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
@@ -452,6 +476,9 @@ export type ListingOrderByWithRelationInput = {
   competitorRule?: Prisma.SortOrder
   minPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  vaultEnabled?: Prisma.SortOrder
+  vaultLinksEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  vaultFileUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalState?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalCity?: Prisma.SortOrderInput | Prisma.SortOrder
   proofUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -490,6 +517,9 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   competitorRule?: Prisma.StringFilter<"Listing"> | string
   minPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringFilter<"Listing"> | string
+  vaultEnabled?: Prisma.BoolFilter<"Listing"> | boolean
+  vaultLinksEncrypted?: Prisma.StringNullableFilter<"Listing"> | string | null
+  vaultFileUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
   physicalState?: Prisma.StringNullableFilter<"Listing"> | string | null
   physicalCity?: Prisma.StringNullableFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
@@ -525,6 +555,9 @@ export type ListingOrderByWithAggregationInput = {
   competitorRule?: Prisma.SortOrder
   minPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  vaultEnabled?: Prisma.SortOrder
+  vaultLinksEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  vaultFileUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalState?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalCity?: Prisma.SortOrderInput | Prisma.SortOrder
   proofUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -564,6 +597,9 @@ export type ListingScalarWhereWithAggregatesInput = {
   competitorRule?: Prisma.StringWithAggregatesFilter<"Listing"> | string
   minPriceCents?: Prisma.IntNullableWithAggregatesFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringWithAggregatesFilter<"Listing"> | string
+  vaultEnabled?: Prisma.BoolWithAggregatesFilter<"Listing"> | boolean
+  vaultLinksEncrypted?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
+  vaultFileUrl?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   physicalState?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   physicalCity?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableWithAggregatesFilter<"Listing"> | string | null
@@ -593,6 +629,9 @@ export type ListingCreateInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -628,6 +667,9 @@ export type ListingUncheckedCreateInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -659,6 +701,9 @@ export type ListingUpdateInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -694,6 +739,9 @@ export type ListingUncheckedUpdateInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -727,6 +775,9 @@ export type ListingCreateManyInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -756,6 +807,9 @@ export type ListingUpdateManyMutationInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -787,6 +841,9 @@ export type ListingUncheckedUpdateManyInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -828,6 +885,9 @@ export type ListingCountOrderByAggregateInput = {
   competitorRule?: Prisma.SortOrder
   minPriceCents?: Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  vaultEnabled?: Prisma.SortOrder
+  vaultLinksEncrypted?: Prisma.SortOrder
+  vaultFileUrl?: Prisma.SortOrder
   physicalState?: Prisma.SortOrder
   physicalCity?: Prisma.SortOrder
   proofUrl?: Prisma.SortOrder
@@ -870,6 +930,9 @@ export type ListingMaxOrderByAggregateInput = {
   competitorRule?: Prisma.SortOrder
   minPriceCents?: Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  vaultEnabled?: Prisma.SortOrder
+  vaultLinksEncrypted?: Prisma.SortOrder
+  vaultFileUrl?: Prisma.SortOrder
   physicalState?: Prisma.SortOrder
   physicalCity?: Prisma.SortOrder
   proofUrl?: Prisma.SortOrder
@@ -901,6 +964,9 @@ export type ListingMinOrderByAggregateInput = {
   competitorRule?: Prisma.SortOrder
   minPriceCents?: Prisma.SortOrder
   deliveryMethod?: Prisma.SortOrder
+  vaultEnabled?: Prisma.SortOrder
+  vaultLinksEncrypted?: Prisma.SortOrder
+  vaultFileUrl?: Prisma.SortOrder
   physicalState?: Prisma.SortOrder
   physicalCity?: Prisma.SortOrder
   proofUrl?: Prisma.SortOrder
@@ -1066,6 +1132,9 @@ export type ListingCreateWithoutSellerInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1099,6 +1168,9 @@ export type ListingUncheckedCreateWithoutSellerInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1160,6 +1232,9 @@ export type ListingScalarWhereInput = {
   competitorRule?: Prisma.StringFilter<"Listing"> | string
   minPriceCents?: Prisma.IntNullableFilter<"Listing"> | number | null
   deliveryMethod?: Prisma.StringFilter<"Listing"> | string
+  vaultEnabled?: Prisma.BoolFilter<"Listing"> | boolean
+  vaultLinksEncrypted?: Prisma.StringNullableFilter<"Listing"> | string | null
+  vaultFileUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
   physicalState?: Prisma.StringNullableFilter<"Listing"> | string | null
   physicalCity?: Prisma.StringNullableFilter<"Listing"> | string | null
   proofUrl?: Prisma.StringNullableFilter<"Listing"> | string | null
@@ -1189,6 +1264,9 @@ export type ListingCreateWithoutEventInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1222,6 +1300,9 @@ export type ListingUncheckedCreateWithoutEventInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1278,6 +1359,9 @@ export type ListingCreateWithoutOffersInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1312,6 +1396,9 @@ export type ListingUncheckedCreateWithoutOffersInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1358,6 +1445,9 @@ export type ListingUpdateWithoutOffersInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1392,6 +1482,9 @@ export type ListingUncheckedUpdateWithoutOffersInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1422,6 +1515,9 @@ export type ListingCreateWithoutOrdersInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1456,6 +1552,9 @@ export type ListingUncheckedCreateWithoutOrdersInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1502,6 +1601,9 @@ export type ListingUpdateWithoutOrdersInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1536,6 +1638,9 @@ export type ListingUncheckedUpdateWithoutOrdersInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1567,6 +1672,9 @@ export type ListingCreateManySellerInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1596,6 +1704,9 @@ export type ListingUpdateWithoutSellerInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1629,6 +1740,9 @@ export type ListingUncheckedUpdateWithoutSellerInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1661,6 +1775,9 @@ export type ListingUncheckedUpdateManyWithoutSellerInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1691,6 +1808,9 @@ export type ListingCreateManyEventInput = {
   competitorRule?: string
   minPriceCents?: number | null
   deliveryMethod?: string
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: string | null
+  vaultFileUrl?: string | null
   physicalState?: string | null
   physicalCity?: string | null
   proofUrl?: string | null
@@ -1720,6 +1840,9 @@ export type ListingUpdateWithoutEventInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1753,6 +1876,9 @@ export type ListingUncheckedUpdateWithoutEventInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1785,6 +1911,9 @@ export type ListingUncheckedUpdateManyWithoutEventInput = {
   competitorRule?: Prisma.StringFieldUpdateOperationsInput | string
   minPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deliveryMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  vaultEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  vaultLinksEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vaultFileUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proofUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1856,6 +1985,9 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   competitorRule?: boolean
   minPriceCents?: boolean
   deliveryMethod?: boolean
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: boolean
+  vaultFileUrl?: boolean
   physicalState?: boolean
   physicalCity?: boolean
   proofUrl?: boolean
@@ -1892,6 +2024,9 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   competitorRule?: boolean
   minPriceCents?: boolean
   deliveryMethod?: boolean
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: boolean
+  vaultFileUrl?: boolean
   physicalState?: boolean
   physicalCity?: boolean
   proofUrl?: boolean
@@ -1925,6 +2060,9 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   competitorRule?: boolean
   minPriceCents?: boolean
   deliveryMethod?: boolean
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: boolean
+  vaultFileUrl?: boolean
   physicalState?: boolean
   physicalCity?: boolean
   proofUrl?: boolean
@@ -1958,6 +2096,9 @@ export type ListingSelectScalar = {
   competitorRule?: boolean
   minPriceCents?: boolean
   deliveryMethod?: boolean
+  vaultEnabled?: boolean
+  vaultLinksEncrypted?: boolean
+  vaultFileUrl?: boolean
   physicalState?: boolean
   physicalCity?: boolean
   proofUrl?: boolean
@@ -1971,7 +2112,7 @@ export type ListingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "sellerId" | "quantity" | "priceCents" | "previousPriceCents" | "originalPriceCents" | "ticketType" | "sector" | "eventDates" | "acceptsOffers" | "autoAcceptMinCents" | "sellTogether" | "absorbsBuyerFee" | "competitorRule" | "minPriceCents" | "deliveryMethod" | "physicalState" | "physicalCity" | "proofUrl" | "notes" | "status" | "moderationNote" | "aiRiskScore" | "aiRiskReason" | "aiFairPriceCents" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
+export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "sellerId" | "quantity" | "priceCents" | "previousPriceCents" | "originalPriceCents" | "ticketType" | "sector" | "eventDates" | "acceptsOffers" | "autoAcceptMinCents" | "sellTogether" | "absorbsBuyerFee" | "competitorRule" | "minPriceCents" | "deliveryMethod" | "vaultEnabled" | "vaultLinksEncrypted" | "vaultFileUrl" | "physicalState" | "physicalCity" | "proofUrl" | "notes" | "status" | "moderationNote" | "aiRiskScore" | "aiRiskReason" | "aiFairPriceCents" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   seller?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2014,6 +2155,9 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     competitorRule: string
     minPriceCents: number | null
     deliveryMethod: string
+    vaultEnabled: boolean
+    vaultLinksEncrypted: string | null
+    vaultFileUrl: string | null
     physicalState: string | null
     physicalCity: string | null
     proofUrl: string | null
@@ -2469,6 +2613,9 @@ export interface ListingFieldRefs {
   readonly competitorRule: Prisma.FieldRef<"Listing", 'String'>
   readonly minPriceCents: Prisma.FieldRef<"Listing", 'Int'>
   readonly deliveryMethod: Prisma.FieldRef<"Listing", 'String'>
+  readonly vaultEnabled: Prisma.FieldRef<"Listing", 'Boolean'>
+  readonly vaultLinksEncrypted: Prisma.FieldRef<"Listing", 'String'>
+  readonly vaultFileUrl: Prisma.FieldRef<"Listing", 'String'>
   readonly physicalState: Prisma.FieldRef<"Listing", 'String'>
   readonly physicalCity: Prisma.FieldRef<"Listing", 'String'>
   readonly proofUrl: Prisma.FieldRef<"Listing", 'String'>

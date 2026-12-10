@@ -101,11 +101,17 @@ export default async function ListingsPage() {
                         <p className="mt-1 text-xs text-fg-subtle">
                           Criado {relativeTime(listing.createdAt)}
                         </p>
-                        {(listing.absorbsBuyerFee ||
+                        {(listing.vaultEnabled ||
+                          listing.absorbsBuyerFee ||
                           listing.autoAcceptMinCents ||
                           listing.competitorRule !== "OFF" ||
                           datesCount > 1) && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
+                            {listing.vaultEnabled && (
+                              <Badge tone="success">
+                                Cofre · Entrega instantânea
+                              </Badge>
+                            )}
                             {datesCount > 1 && (
                               <Badge tone="brand">
                                 Passaporte · {datesCount} dias

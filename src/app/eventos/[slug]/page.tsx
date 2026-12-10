@@ -45,7 +45,11 @@ const loadEvent = cache(async (slug: string) => {
       venue: true,
       listings: {
         where: availableListingWhere,
-        orderBy: [{ priceCents: "asc" }, { absorbsBuyerFee: "desc" }],
+        orderBy: [
+          { priceCents: "asc" },
+          { vaultEnabled: "desc" },
+          { absorbsBuyerFee: "desc" },
+        ],
         include: {
           seller: {
             select: {
@@ -173,6 +177,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
         hasAutoAccept: listing.autoAcceptMinCents !== null,
         sellTogether: listing.sellTogether,
         absorbsBuyerFee: listing.absorbsBuyerFee,
+        vaultEnabled: listing.vaultEnabled,
         deliveryMethod: listing.deliveryMethod,
         physicalCity: listing.physicalCity,
         physicalState: listing.physicalState,

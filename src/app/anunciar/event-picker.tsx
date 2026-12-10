@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Flame, Loader2, Plus, Search, X } from "lucide-react";
 import { EVENT_CATEGORIES } from "@/lib/domain";
+import { detectBoxOfficeNameFromUrl } from "@/lib/box-offices";
 import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
 import { AiBadge, Field, Input, Select } from "@/components/ui/primitives";
 
@@ -19,6 +20,7 @@ export type EventOption = {
   subtitle: string;
   city?: string;
   state?: string;
+  boxOffice?: string | null;
   venueName?: string | null;
   dates?: string[];
   sectors?: string[];
@@ -39,6 +41,7 @@ export function EventPicker({
     event: EventOption | null,
     creatingNew: boolean,
     newEventDate?: string,
+    newEventBoxOffice?: string | null,
   ) => void;
 }) {
   const [selected, setSelected] = useState<EventOption | null>(initial ?? null);
@@ -54,6 +57,7 @@ export function EventPicker({
   const [newUf, setNewUf] = useState("SP");
   const [newCity, setNewCity] = useState(prefill?.city ?? "");
   const [customCityMode, setCustomCityMode] = useState(Boolean(prefill?.city));
+  const [newOfficialUrl, setNewOfficialUrl] = useState("");
   const [didYouMean, setDidYouMean] = useState<EventOption | null>(null);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
@@ -145,7 +149,12 @@ export function EventPicker({
   function enterCreateMode() {
     setSelected(null);
     setCreating(true);
-    onEventChange?.(null, true, newDate);
+    onEventChange?.(
+      null,
+      true,
+      newDate,
+      detectBoxOfficeNameFromUrl(newOfficialUrl),
+    );
   }
 
   if (selected) {
@@ -245,7 +254,12 @@ export function EventPicker({
               value={newDate}
               onChange={(e) => {
                 setNewDate(e.target.value);
-                onEventChange?.(null, true, e.target.value);
+                onEventChange?.(
+                  null,
+                  true,
+                  e.target.value,
+                  detectBoxOfficeNameFromUrl(newOfficialUrl),
+                );
               }}
             />
           </Field>
@@ -339,12 +353,23 @@ export function EventPicker({
         <Field
           label="Link oficial do evento na bilheteria"
           required
-          hint="Cole o link da página oficial na Sympla, Ingresse, Ticketmaster ou Eventim. Nossa equipe valida e aplica a capa oficial."
+          hint="Cole o link da página oficial na Sympla, Ingresse, Ticketmaster, Shotgun ou Eventim. Nossa equipe valida e aplica a capa oficial."
         >
           <Input
             name="newEventOfficialUrl"
             type="url"
             required
+            value={newOfficialUrl}
+            onChange={(e) => {
+              const val = e.target.value;
+              setNewOfficialUrl(val);
+              onEventChange?.(
+                null,
+                true,
+                newDate,
+                detectBoxOfficeNameFromUrl(val),
+              );
+            }}
             placeholder="https://www.sympla.com.br/evento/..."
           />
         </Field>

@@ -6,14 +6,18 @@ import {
   BookOpen,
   CalendarDays,
   Clock,
+  ExternalLink,
+  Lock,
   MapPin,
   ShieldCheck,
   Ticket,
+  Zap,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { paymentsIsLive } from "@/lib/payments";
 import { findBoxOfficeGuide } from "@/lib/box-offices";
+import { decryptVaultLinks } from "@/lib/vault";
 import { formatBRL, formatDateLong, formatDateTime, publicName } from "@/lib/format";
 import {
   DELIVERY_METHODS,
@@ -84,6 +88,13 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
   );
   const boxOfficeGuide = findBoxOfficeGuide(order.event.boxOffice);
   const counterpart = isBuyer ? order.seller : order.buyer;
+  const canViewVaultSecrets = isBuyer || user.role === "ADMIN";
+  const vaultClaimLinks =
+    canViewVaultSecrets && order.deliveryLinksEncrypted
+      ? decryptVaultLinks(order.deliveryLinksEncrypted).filter((url) =>
+          isSafeFileUrl(url),
+        )
+      : [];
 
   // Cada parte precisa ver o prazo que corre contra ela — a rotina automática
   // não pode ser uma surpresa.
@@ -261,23 +272,99 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
             </div>
           </Card>
 
-          {order.deliveryNote && (
-            <Card className="p-5">
-              <h2 className="font-medium text-fg">Entrega registrada</h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm text-fg-muted">
-                {order.deliveryNote}
-              </p>
-              {order.deliveryFileUrl && isSafeFileUrl(order.deliveryFileUrl) && (
-                <a
-                  href={order.deliveryFileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-block text-sm font-medium text-[color:var(--brand)] hover:underline"
-                >
-                  Abrir ingresso enviado
-                </a>
+          {order.autoDelivered ? (
+            <Card className="ring-gradient space-y-4 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 font-medium text-fg">
+                  <Lock
+                    className="h-4 w-4 text-[color:var(--brand)]"
+                    aria-hidden
+                  />
+                  Cofre Zayora · Entrega Instantânea
+                </h2>
+                <Badge tone="success">
+                  <Zap className="h-3 w-3" aria-hidden /> Liberado automaticamente
+                </Badge>
+              </div>
+
+              {canViewVaultSecrets ? (
+                <>
+                  <p className="text-sm text-fg-muted">
+                    Seu pagamento foi confirmado e o Cofre Zayora liberou
+                    automaticamente o acesso oficial abaixo.
+                  </p>
+
+                  {vaultClaimLinks.length > 0 && (
+                    <div className="space-y-2">
+                      {vaultClaimLinks.map((claimUrl, idx) => (
+                        <a
+                          key={idx}
+                          href={claimUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="gradient-brand inline-flex h-11 w-full items-center justify-center gap-2 rounded-pill px-5 text-sm font-semibold text-white shadow-soft transition hover:brightness-110"
+                        >
+                          <ExternalLink className="h-4 w-4" aria-hidden />
+                          {vaultClaimLinks.length === 1
+                            ? `Resgatar ingresso oficial${order.event.boxOffice ? ` na ${order.event.boxOffice}` : ""}`
+                            : `Resgatar ingresso ${idx + 1} de ${vaultClaimLinks.length}${order.event.boxOffice ? ` na ${order.event.boxOffice}` : ""}`}
+                        </a>
+                      ))}
+                      <p className="text-xs text-fg-subtle">
+                        Importante: aceite o ingresso dentro da sua conta oficial
+                        {order.event.boxOffice
+                          ? ` da ${order.event.boxOffice}`
+                          : ""}{" "}
+                        antes de clicar em “Confirmar recebimento”.
+                      </p>
+                    </div>
+                  )}
+
+                  {order.deliveryFileUrl &&
+                    isSafeFileUrl(order.deliveryFileUrl) && (
+                      <div>
+                        <a
+                          href={order.deliveryFileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="gradient-brand inline-flex h-11 w-full items-center justify-center gap-2 rounded-pill px-5 text-sm font-semibold text-white shadow-soft transition hover:brightness-110"
+                        >
+                          <ExternalLink className="h-4 w-4" aria-hidden />
+                          Abrir ingresso oficial do Cofre
+                        </a>
+                      </div>
+                    )}
+                </>
+              ) : (
+                <p className="text-sm text-fg-muted">
+                  O Cofre Zayora já entregou automaticamente o(s) ingresso(s)
+                  deste pedido ao comprador. Nenhuma ação manual de envio é
+                  necessária — aguarde a confirmação do comprador (ou a
+                  liberação automática após o evento) para receber seu saldo na
+                  carteira.
+                </p>
               )}
             </Card>
+          ) : (
+            order.deliveryNote && (
+              <Card className="p-5">
+                <h2 className="font-medium text-fg">Entrega registrada</h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-fg-muted">
+                  {order.deliveryNote}
+                </p>
+                {order.deliveryFileUrl &&
+                  isSafeFileUrl(order.deliveryFileUrl) && (
+                    <a
+                      href={order.deliveryFileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-block text-sm font-medium text-[color:var(--brand)] hover:underline"
+                    >
+                      Abrir ingresso enviado
+                    </a>
+                  )}
+              </Card>
+            )
           )}
 
           {order.dispute && (
@@ -412,6 +499,19 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
           {isBuyer && status === "AGUARDANDO_PAGAMENTO" && (
             <Card className="p-5">
               <h2 className="mb-4 font-medium text-fg">Pagamento</h2>
+              {order.listing.vaultEnabled && (
+                <p className="mb-4 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,var(--success)_35%,transparent)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] px-3 py-2.5 text-xs text-fg">
+                  <Zap
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--success)]"
+                    aria-hidden
+                  />
+                  <span>
+                    <strong>Entrega instantânea:</strong> ingresso já depositado
+                    no Cofre Zayora. Assim que o pagamento confirmar, o acesso é
+                    liberado na hora nesta tela.
+                  </span>
+                </p>
+              )}
               <PaymentPanel
                 orderId={order.id}
                 subtotalCents={order.subtotalCents}

@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     where: { status: "PUBLISHED", date: { gte: new Date() } },
     orderBy: { date: "asc" },
     take: 60,
-    select: { id: true, title: true, date: true, city: true },
+    select: { id: true, title: true, date: true, city: true, boxOffice: true },
   });
 
   const extracted = await ai().extractTicketFromImage(
@@ -72,5 +72,6 @@ export async function POST(request: Request) {
     ...extracted,
     matchedEventId: match?.id ?? null,
     matchedEventTitle: match?.title ?? null,
+    matchedEventBoxOffice: match?.boxOffice ?? null,
   });
 }
