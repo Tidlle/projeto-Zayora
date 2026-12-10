@@ -30,6 +30,7 @@ import {
   type EventCategory,
 } from "@/lib/domain";
 import { getUpcomingEvents } from "@/lib/queries";
+import { BoxOfficeLogo } from "@/components/events/box-office-logo";
 import { EventCard } from "@/components/events/event-card";
 import { SearchBar } from "@/components/layout/search-bar";
 import { ButtonLink } from "@/components/ui/button";
@@ -698,15 +699,13 @@ export default async function HomePage() {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-lg font-semibold text-fg group-hover:text-[color:var(--brand)]">
-                    {guide.name}
-                  </span>
+                  <BoxOfficeLogo slug={guide.slug} name={guide.name} />
                   <BookOpen
                     className="h-4 w-4 shrink-0 text-fg-subtle transition group-hover:text-[color:var(--brand)]"
                     aria-hidden
                   />
                 </div>
-                <p className="mt-1 text-xs font-medium text-[color:var(--brand)]">
+                <p className="mt-3 text-xs font-medium text-[color:var(--brand)]">
                   {guide.transferType}
                 </p>
                 <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-fg-muted">

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BOX_OFFICE_GUIDES } from "@/lib/box-offices";
+import { BoxOfficeLogo } from "@/components/events/box-office-logo";
 import { Card, SectionTitle } from "@/components/ui/primitives";
 
 export const metadata: Metadata = {
@@ -23,16 +24,8 @@ export default function BoxOfficesIndexPage() {
           <Link key={guide.slug} href={`/bilheterias/${guide.slug}`}>
             <Card className="flex h-full flex-col justify-between p-5 transition hover:-translate-y-0.5 hover:border-border-strong">
               <div>
-                <div className="flex items-center gap-2 text-[color:var(--brand)]">
-                  <Store className="h-4 w-4" aria-hidden />
-                  <span className="text-xs font-semibold uppercase tracking-wide">
-                    Bilheteria oficial
-                  </span>
-                </div>
-                <h2 className="mt-2 font-display text-xl font-semibold text-fg">
-                  {guide.name}
-                </h2>
-                <p className="mt-1 text-xs font-medium text-fg-muted">
+                <BoxOfficeLogo slug={guide.slug} name={guide.name} />
+                <p className="mt-3 text-xs font-medium text-[color:var(--brand)]">
                   {guide.transferType}
                 </p>
                 <p className="mt-2.5 text-sm text-fg-subtle line-clamp-3">

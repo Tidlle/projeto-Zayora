@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, ExternalLink, Store } from "lucide-react";
 import { BOX_OFFICE_GUIDES, findBoxOfficeGuide } from "@/lib/box-offices";
+import { BoxOfficeLogo } from "@/components/events/box-office-logo";
 import { Badge, Card } from "@/components/ui/primitives";
 import { GuideRoleTabs } from "./guide-tabs";
 
@@ -39,12 +40,13 @@ export default async function BoxOfficeGuidePage(
       </Link>
 
       <div>
-        <Badge tone="brand">
-          <Store className="h-3.5 w-3.5" aria-hidden /> {guide.transferType}
-        </Badge>
-        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-          Transferência na {guide.name}
-        </h1>
+        <BoxOfficeLogo slug={guide.slug} name={guide.name} size="lg" />
+        <div className="mt-3">
+          <Badge tone="brand">
+            <Store className="h-3.5 w-3.5" aria-hidden /> {guide.transferType}
+          </Badge>
+        </div>
+        <h1 className="sr-only">Transferência na {guide.name}</h1>
         <p className="mt-3 text-fg-muted">{guide.summary}</p>
         <a
           href={guide.website}
