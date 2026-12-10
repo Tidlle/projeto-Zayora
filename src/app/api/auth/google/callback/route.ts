@@ -10,13 +10,23 @@ import {
 import type { Role } from "@/lib/domain";
 
 function appBaseUrl(request: Request) {
-  return (process.env.APP_URL ?? new URL(request.url).origin).replace(/\/$/, "");
+  if (process.env.APP_URL) {
+    return process.env.APP_URL.replace(/\/$/, "");
+  }
+  const forwardedHost =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (forwardedHost && !forwardedHost.startsWith("0.0.0.0")) {
+    const proto = request.headers.get("x-forwarded-proto") ?? "https";
+    return `${proto}://${forwardedHost}`.replace(/\/$/, "");
+  }
+  return new URL(request.url).origin.replace(/\/$/, "");
 }
 
 export async function GET(request: Request) {
+  const base = appBaseUrl(request);
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const loginRedirect = new URL("/entrar", request.url);
+  const loginRedirect = `${base}/entrar`;
 
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(loginRedirect);
@@ -45,7 +55,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(loginRedirect);
   }
 
-  const redirectUri = `${appBaseUrl(request)}/api/auth/google/callback`;
+  const redirectUri = `${base}/api/auth/google/callback`;
 
   try {
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -132,7 +142,7 @@ export async function GET(request: Request) {
       saved.next && saved.next.startsWith("/") && !saved.next.startsWith("//")
         ? saved.next
         : "/conta/compras";
-    return NextResponse.redirect(new URL(target, request.url));
+    return NextResponse.redirect(`${base}${target}`);
   } catch {
     return NextResponse.redirect(loginRedirect);
   }

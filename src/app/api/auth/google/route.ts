@@ -3,13 +3,23 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 function appBaseUrl(request: Request) {
-  return (process.env.APP_URL ?? new URL(request.url).origin).replace(/\/$/, "");
+  if (process.env.APP_URL) {
+    return process.env.APP_URL.replace(/\/$/, "");
+  }
+  const forwardedHost =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (forwardedHost && !forwardedHost.startsWith("0.0.0.0")) {
+    const proto = request.headers.get("x-forwarded-proto") ?? "https";
+    return `${proto}://${forwardedHost}`.replace(/\/$/, "");
+  }
+  return new URL(request.url).origin.replace(/\/$/, "");
 }
 
 export async function GET(request: Request) {
+  const base = appBaseUrl(request);
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId || !process.env.GOOGLE_CLIENT_SECRET) {
-    return NextResponse.redirect(new URL("/entrar", request.url));
+    return NextResponse.redirect(`${base}/entrar`);
   }
 
   const url = new URL(request.url);
@@ -29,7 +39,7 @@ export async function GET(request: Request) {
     maxAge: 600,
   });
 
-  const redirectUri = `${appBaseUrl(request)}/api/auth/google/callback`;
+  const redirectUri = `${base}/api/auth/google/callback`;
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", redirectUri);
