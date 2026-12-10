@@ -337,12 +337,14 @@ export function EventPicker({
         </Field>
 
         <Field
-          label="Link oficial do evento na bilheteria (opcional)"
-          hint="Ex.: link do evento na Sympla, Ingresse, Ticketmaster ou Eventim. Nossa equipe valida e aplica a capa oficial."
+          label="Link oficial do evento na bilheteria"
+          required
+          hint="Cole o link da página oficial na Sympla, Ingresse, Ticketmaster ou Eventim. Nossa equipe valida e aplica a capa oficial."
         >
           <Input
             name="newEventOfficialUrl"
             type="url"
+            required
             placeholder="https://www.sympla.com.br/evento/..."
           />
         </Field>

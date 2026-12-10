@@ -135,6 +135,11 @@ async function resolveEventAndDates(
   const rawOfficialUrl = String(
     formData.get("newEventOfficialUrl") ?? "",
   ).trim();
+  if (!rawOfficialUrl && userRole !== "ADMIN") {
+    throw new Error(
+      "Informe o link oficial do evento na bilheteria (ex.: Sympla, Ingresse, Ticketmaster).",
+    );
+  }
   if (rawOfficialUrl) {
     const safeUrl = await assertSafePublicHttpsUrl(rawOfficialUrl);
     officialUrl = safeUrl.toString();
