@@ -3,11 +3,32 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
+  BookOpen,
   CreditCard,
+  Disc3,
+  Drama,
+  Flame,
   Headphones,
   Lock,
+  MapPin,
+  Mic2,
   Sparkles,
+  TrendingDown,
+  Trophy,
+  Zap,
 } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { BOX_OFFICE_GUIDES } from "@/lib/box-offices";
+import {
+  formatBRL,
+  formatDateShort,
+  publicName,
+} from "@/lib/format";
+import {
+  formatTicketCategory,
+  PLATFORM_FEE_RATE,
+  type EventCategory,
+} from "@/lib/domain";
 import { getUpcomingEvents } from "@/lib/queries";
 import { EventCard } from "@/components/events/event-card";
 import { SearchBar } from "@/components/layout/search-bar";
@@ -15,47 +36,36 @@ import { ButtonLink } from "@/components/ui/button";
 import {
   AiBadge,
   Avatar,
+  Badge,
   Card,
   EmptyState,
   SectionTitle,
 } from "@/components/ui/primitives";
-import { SpotlightCard } from "@/components/ui/interactive";
-import { PLATFORM_FEE_RATE } from "@/lib/domain";
+import {
+  AccordionFAQ,
+  SpotlightCard,
+  SpotlightLink,
+} from "@/components/ui/interactive";
 
 const trustPoints = [
   {
-    icon: CreditCard,
-    title: "Pagamento seguro",
-    text: "Pix ou cartão com rastreio completo em cada etapa do pedido.",
+    icon: Lock,
+    title: "Pagamento em custódia",
+    text: "Seu dinheiro fica retido pela plataforma e só vai para o vendedor depois que você confirma o ingresso.",
   },
   {
-    icon: Lock,
-    title: "Dinheiro protegido",
-    text: "O valor fica em custódia e só é liberado quando você confirma o ingresso.",
+    icon: CreditCard,
+    title: "Pix e cartão",
+    text: "Pague como preferir. Confirmação imediata e comprovante registrado no pedido.",
   },
   {
     icon: Headphones,
     title: "Mediação humana",
-    text: "Time dedicado todos os dias para resolver qualquer divergência com provas.",
+    text: "Qualquer divergência vira disputa analisada pela nossa equipe com base nas evidências do pedido.",
   },
-];
-
-const aiPoints = [
-  "Cadastro de anúncio a partir de um print do ingresso",
-  "Busca em linguagem natural: “techno em SP nesse fds”",
-  "Estimativa de preço justo comparada ao mercado do evento",
-  "Camada extra de verificação antifraude antes de publicar",
 ];
 
 const custodySteps = [
-  {
-    title: "Anúncio com identidade validada",
-    text: "O vendedor confirma CPF e WhatsApp e cadastra o ingresso com preço e comprovante.",
-  },
-  {
-    title: "Checagem antifraude",
-    text: "A IA avalia o preço frente ao mercado e encaminha sinais de risco para revisão humana.",
-  },
   {
     title: "Pagamento retido em custódia",
     text: "O comprador paga via Pix ou cartão e o dinheiro fica bloqueado na plataforma.",
@@ -70,6 +80,44 @@ const custodySteps = [
   },
 ];
 
+const CATEGORY_CARDS: {
+  value: EventCategory;
+  label: string;
+  subtitle: string;
+  icon: typeof Flame;
+}[] = [
+  {
+    value: "FESTIVAL",
+    label: "Festivais",
+    subtitle: "Passaportes e dias avulsos",
+    icon: Flame,
+  },
+  {
+    value: "SHOW",
+    label: "Shows",
+    subtitle: "Turnês nacionais e internacionais",
+    icon: Mic2,
+  },
+  {
+    value: "FESTA",
+    label: "Festas & Clubs",
+    subtitle: "Eletrônica, labels e open bar",
+    icon: Disc3,
+  },
+  {
+    value: "ESPORTE",
+    label: "Esportes",
+    subtitle: "Finais, clássicos e arenas",
+    icon: Trophy,
+  },
+  {
+    value: "TEATRO",
+    label: "Teatro & Cultura",
+    subtitle: "Musicais e temporadas",
+    icon: Drama,
+  },
+];
+
 const testimonialsRowA = [
   {
     name: "Lucas M.",
@@ -80,8 +128,7 @@ const testimonialsRowA = [
   {
     name: "Fernanda R.",
     role: "Vendeu 2 ingressos · Allianz Parque",
-    quote:
-      `Imprevisto na semana do show e não queria arriscar golpe em grupo de rede social. Vendi rápido e paguei só ${Math.round(PLATFORM_FEE_RATE * 100)}% de taxa.`,
+    quote: `Imprevisto na semana do show e não queria arriscar golpe em grupo de rede social. Vendi rápido e paguei só ${Math.round(PLATFORM_FEE_RATE * 100)}% de taxa.`,
   },
   {
     name: "Gabriel T.",
@@ -93,39 +140,124 @@ const testimonialsRowA = [
     name: "Juliana S.",
     role: "Vendeu camarote · Rio de Janeiro",
     quote:
-      "Subi o print do ingresso, a IA já preencheu o evento e no dia seguinte o Pix caiu direto na minha chave.",
+      "Assim que o comprador confirmou a transferência, o saldo apareceu na carteira e o Pix caiu na minha conta.",
   },
 ];
 
 const testimonialsRowB = [
   {
-    name: "Pedro H.",
-    role: "Comprou meia-entrada · Mineirão",
+    name: "Rafael P.",
+    role: "Comprou 3 ingressos · Mineirão",
     quote:
-      "Ativei o alerta de preço em R$ 150 e recebi aviso assim que alguém baixou o valor. Experiência impecável.",
+      "Alerta de preço me avisou na hora que anunciaram abaixo do valor do lote atual. Compra super tranquila.",
   },
   {
-    name: "Camila V.",
-    role: "Vendeu lote · Curitiba",
+    name: "Camila A.",
+    role: "Vendeu meia-entrada · Curitiba",
     quote:
-      "Marquei a opção 'só vende junto' para os dois ingressos que eu tinha e vendi o par fechado em menos de duas horas.",
+      "Subi o print do ingresso e a IA já preencheu quase tudo do anúncio. Em duas horas já tinha comprador.",
   },
   {
-    name: "Rafael A.",
-    role: "Comprou pista · Espaço Unimed",
+    name: "Thiago B.",
+    role: "Comprou pista premium · São Paulo",
     quote:
-      "Saber que o dinheiro só sai depois que o ingresso está na minha conta oficial muda completamente a confiança.",
+      "Muito melhor que negociar no escuro. Você vê exatamente o prazo de entrega do vendedor e tem garantia real.",
   },
   {
     name: "Beatriz L.",
-    role: "Indicou amigos · São Paulo",
+    role: "Indicou amigos · Belo Horizonte",
     quote:
-      "Mandei meu link no grupo da galera que vai em festival e todo mês pinga comissão na carteira.",
+      "Mandei meu link no grupo da faculdade e ganhei comissão nas compras que o pessoal fechou pro festival.",
   },
 ];
 
+const aiPoints = [
+  "Leitura automática do print do ingresso na hora de anunciar",
+  "Busca em linguagem natural: escreva como você fala",
+  "Estimativa de preço de referência com base nos anúncios do evento",
+  "Análise de risco que prioriza a fila da moderação humana",
+];
+
 export default async function HomePage() {
-  const events = await getUpcomingEvents(8);
+  const now = new Date();
+
+  const [events, catalogMeta, rawDeals] = await Promise.all([
+    getUpcomingEvents(8),
+    prisma.event.findMany({
+      where: { status: "PUBLISHED", date: { gte: now } },
+      select: { category: true, city: true, state: true },
+    }),
+    prisma.listing.findMany({
+      where: {
+        status: "APPROVED",
+        quantity: { gt: 0 },
+        event: { status: "PUBLISHED", date: { gte: now } },
+      },
+      orderBy: [{ absorbsBuyerFee: "desc" }, { priceCents: "asc" }],
+      take: 24,
+      include: {
+        event: {
+          select: { slug: true, title: true, date: true, city: true, state: true },
+        },
+        seller: { select: { name: true, verified: true } },
+      },
+    }),
+  ]);
+
+  // Contagem por categoria e ranking de cidades em alta
+  const categoryCounts = new Map<string, number>();
+  const cityCounts = new Map<string, { city: string; state: string; count: number }>();
+
+  for (const ev of catalogMeta) {
+    categoryCounts.set(ev.category, (categoryCounts.get(ev.category) ?? 0) + 1);
+    const key = `${ev.city}|${ev.state}`;
+    const prev = cityCounts.get(key);
+    if (prev) {
+      prev.count += 1;
+    } else {
+      cityCounts.set(key, { city: ev.city, state: ev.state, count: 1 });
+    }
+  }
+
+  const trendingCities = Array.from(cityCounts.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+
+  // Seleciona até 4 ofertas que caíram de preço, estão abaixo da bilheteria ou têm Selo Sem taxa
+  const dealListings = rawDeals
+    .filter(
+      (item) =>
+        item.absorbsBuyerFee ||
+        (item.previousPriceCents !== null &&
+          item.previousPriceCents > item.priceCents) ||
+        (item.originalPriceCents !== null &&
+          item.originalPriceCents > item.priceCents),
+    )
+    .slice(0, 4);
+
+  const feePct = Math.round(PLATFORM_FEE_RATE * 100);
+  const sellerNetPct = 100 - feePct;
+
+  const homeFaq = [
+    {
+      question: "E se o vendedor não transferir o ingresso dentro do prazo?",
+      answer:
+        "Todo pedido pago possui um prazo máximo de entrega visível para os dois lados. Se o vendedor não registrar a transferência até o limite, o pedido é cancelado automaticamente e você recebe 100% do dinheiro de volta.",
+    },
+    {
+      question: "Como o ingresso passa para o meu nome sem risco de cópia?",
+      answer:
+        "Nas principais bilheterias digitais (Ingresse, Ticketmaster/Quentro, Sympla, Shotgun e Eventim), a transferência é feita dentro do aplicativo oficial para a sua conta — invalidando imediatamente o QR Code antigo do vendedor.",
+    },
+    {
+      question: "Quando o dinheiro é liberado para o vendedor?",
+      answer: `Assim que o comprador confirma o recebimento do ingresso no pedido (ou automaticamente a partir de 24h após o evento caso não exista disputa aberta), ${sellerNetPct}% do valor anunciado fica disponível na carteira para saque via Pix.`,
+    },
+    {
+      question: "Pago alguma coisa para anunciar meu ingresso?",
+      answer: `Nada! Anunciar no Zayora é 100% gratuito. A taxa fixa de ${feePct}% só é descontada se a venda for efetivamente concluída.`,
+    },
+  ];
 
   return (
     <>
@@ -199,6 +331,64 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Ideia 3 — Explorar por Categoria + Cidades em Alta */}
+      <section className="border-b border-border bg-bg-elevated/60">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {CATEGORY_CARDS.map(({ value, label, subtitle, icon: Icon }) => {
+              const count = categoryCounts.get(value) ?? 0;
+              return (
+                <SpotlightLink
+                  key={value}
+                  href={`/eventos?categoria=${value}`}
+                  className="group flex flex-col justify-between rounded-card border border-border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-border-strong"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="ring-gradient inline-flex h-9 w-9 items-center justify-center rounded-xl bg-bg-elevated text-[color:var(--brand)]">
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </span>
+                    {count > 0 && (
+                      <span className="rounded-pill bg-bg px-2 py-0.5 text-[11px] font-medium text-fg-subtle">
+                        {count}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-3">
+                    <p className="font-display text-sm font-semibold text-fg group-hover:text-[color:var(--brand)] sm:text-base">
+                      {label}
+                    </p>
+                    <p className="mt-0.5 text-xs text-fg-subtle">{subtitle}</p>
+                  </div>
+                </SpotlightLink>
+              );
+            })}
+          </div>
+
+          {trendingCities.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-medium text-fg-subtle">
+                <MapPin className="h-3.5 w-3.5 text-[color:var(--brand)]" aria-hidden />
+                Cidades em alta:
+              </span>
+              {trendingCities.map((item) => (
+                <Link
+                  key={`${item.city}-${item.state}`}
+                  href={`/eventos?cidade=${encodeURIComponent(item.city)}`}
+                  className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface px-3 py-1 text-xs font-medium text-fg-muted transition hover:border-border-strong hover:text-fg"
+                >
+                  <span>
+                    {item.city}/{item.state}
+                  </span>
+                  <span className="text-[11px] text-fg-subtle">
+                    ({item.count})
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Eventos em destaque */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <SectionTitle
@@ -223,11 +413,109 @@ export default async function HomePage() {
         ) : (
           <EmptyState
             title="Nenhum evento cadastrado ainda"
-            description="Rode `npm run db:seed` para popular a plataforma com dados de exemplo, ou cadastre o primeiro evento anunciando um ingresso."
+            description="Cadastre o primeiro evento anunciando um ingresso na plataforma."
             action={<ButtonLink href="/anunciar">Anunciar ingresso</ButtonLink>}
           />
         )}
       </section>
+
+      {/* Ideia 2 — Caiu de Preço & Sem Taxa */}
+      {dealListings.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+          <SectionTitle
+            title="Caiu de preço & Sem taxa"
+            description="Ingressos selecionados com tarifa zero para o comprador ou abaixo do valor anterior."
+            action={
+              <Link
+                href="/eventos"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[color:var(--brand)] hover:underline"
+              >
+                Explorar ofertas <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            }
+          />
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {dealListings.map((deal) => {
+              const refCents =
+                deal.previousPriceCents &&
+                deal.previousPriceCents > deal.priceCents
+                  ? deal.previousPriceCents
+                  : deal.originalPriceCents &&
+                      deal.originalPriceCents > deal.priceCents
+                    ? deal.originalPriceCents
+                    : null;
+
+              const discountPct = refCents
+                ? Math.round(((refCents - deal.priceCents) / refCents) * 100)
+                : 0;
+
+              return (
+                <SpotlightLink
+                  key={deal.id}
+                  href={`/eventos/${deal.event.slug}`}
+                  className="group flex flex-col justify-between rounded-card border border-border bg-surface p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-border-strong"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {deal.absorbsBuyerFee && (
+                        <Badge tone="success">
+                          <Zap className="h-3 w-3" aria-hidden />
+                          Sem taxa
+                        </Badge>
+                      )}
+                      {discountPct > 0 && (
+                        <Badge tone="brand">
+                          <TrendingDown className="h-3 w-3" aria-hidden />−
+                          {discountPct}%
+                        </Badge>
+                      )}
+                    </div>
+
+                    <p className="mt-3 line-clamp-1 font-display text-base font-semibold text-fg group-hover:text-[color:var(--brand)]">
+                      {deal.event.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-fg-subtle">
+                      {formatDateShort(deal.event.date)} · {deal.event.city}/
+                      {deal.event.state}
+                    </p>
+                    <p className="mt-2 text-xs text-fg-muted">
+                      {deal.sector ? `${deal.sector} · ` : ""}
+                      {formatTicketCategory(deal.ticketType)} · {deal.quantity}{" "}
+                      disp.
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-end justify-between border-t border-border pt-3.5">
+                    <div>
+                      {refCents ? (
+                        <p className="text-xs text-fg-subtle line-through">
+                          {formatBRL(refCents)}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-fg-subtle">Por ingresso</p>
+                      )}
+                      <p className="font-display text-xl font-semibold text-fg">
+                        {formatBRL(deal.priceCents)}
+                      </p>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1 text-xs text-fg-muted">
+                      {publicName(deal.seller.name)}
+                      {deal.seller.verified && (
+                        <BadgeCheck
+                          className="h-3.5 w-3.5 text-[color:var(--success)]"
+                          aria-hidden
+                        />
+                      )}
+                    </span>
+                  </div>
+                </SpotlightLink>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Custódia com Linha do Tempo com Feixe */}
       <section className="border-y border-border bg-bg-elevated">
@@ -257,14 +545,14 @@ export default async function HomePage() {
             </div>
 
             <ButtonLink href="/como-funciona" variant="secondary" className="mt-8">
-              Entender a intermediação
+              Simular taxas e entender tudo
             </ButtonLink>
           </div>
 
           <SpotlightCard className="ring-gradient p-8">
             <p className="text-sm text-fg-muted">A menor taxa do mercado</p>
             <p className="mt-2 font-display text-6xl font-semibold text-gradient-brand">
-              {Math.round(PLATFORM_FEE_RATE * 100)}%
+              {feePct}%
             </p>
             <p className="mt-3 text-sm text-fg-muted">
               Taxa fixa e transparente cobrada do vendedor apenas em vendas
@@ -274,7 +562,7 @@ export default async function HomePage() {
               <div className="flex items-center justify-between rounded-xl border border-border bg-bg px-4 py-3">
                 <span className="text-sm font-medium text-fg">Zayora</span>
                 <span className="font-display text-lg font-semibold text-[color:var(--success)]">
-                  {Math.round(PLATFORM_FEE_RATE * 100)}%
+                  {feePct}%
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-border bg-bg px-4 py-3">
@@ -319,7 +607,7 @@ export default async function HomePage() {
       </section>
 
       {/* Depoimentos em Esteira Dupla */}
-      <section className="border-t border-border bg-bg-elevated py-16">
+      <section className="border-y border-border bg-bg-elevated py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionTitle
             title="Quem já negociou com custódia"
@@ -382,6 +670,101 @@ export default async function HomePage() {
                 </div>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Ideia 1 — Bilheterias Compatíveis (Guias de Transferência) */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <SectionTitle
+          title="Compatível com transferências das principais bilheterias"
+          description="Veja o passo a passo oficial para transferir e receber ingressos nominais direto no app de cada plataforma."
+          action={
+            <Link
+              href="/bilheterias"
+              className="inline-flex items-center gap-1 text-sm font-medium text-[color:var(--brand)] hover:underline"
+            >
+              Todos os guias <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          }
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {BOX_OFFICE_GUIDES.slice(0, 6).map((guide) => (
+            <SpotlightLink
+              key={guide.slug}
+              href={`/bilheterias/${guide.slug}`}
+              className="group flex flex-col justify-between rounded-card border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-border-strong"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-lg font-semibold text-fg group-hover:text-[color:var(--brand)]">
+                    {guide.name}
+                  </span>
+                  <BookOpen
+                    className="h-4 w-4 shrink-0 text-fg-subtle transition group-hover:text-[color:var(--brand)]"
+                    aria-hidden
+                  />
+                </div>
+                <p className="mt-1 text-xs font-medium text-[color:var(--brand)]">
+                  {guide.transferType}
+                </p>
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-fg-muted">
+                  {guide.summary}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-fg-subtle group-hover:text-fg">
+                Ler passo a passo <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </span>
+            </SpotlightLink>
+          ))}
+        </div>
+
+        <p className="mt-4 text-xs text-fg-subtle">
+          O Zayora atua de forma independente na intermediação segura entre fãs e
+          não possui vínculo comercial com as bilheterias citadas.
+        </p>
+      </section>
+
+      {/* Ideia 6 — FAQ Rápido Anti-Medo + Banner Final de Conversão */}
+      <section className="border-t border-border bg-bg-elevated/60 py-16">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <SectionTitle
+            title="Dúvidas rápidas antes de negociar"
+            description="Transparência total sobre custódia, prazos e transferência nominal."
+            action={
+              <Link
+                href="/como-funciona"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[color:var(--brand)] hover:underline"
+              >
+                Ver guia completo <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            }
+          />
+
+          <AccordionFAQ items={homeFaq} />
+
+          <div className="ring-gradient relative mt-14 overflow-hidden rounded-card border border-border-strong bg-surface px-6 py-10 text-center shadow-soft sm:px-10 sm:py-12">
+            <div
+              aria-hidden
+              className="gradient-brand pointer-events-none absolute inset-x-10 -top-24 h-44 opacity-20 blur-3xl"
+            />
+            <h2 className="relative font-display text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+              Pronto para comprar ou vender sem risco de golpe?
+            </h2>
+            <p className="relative mx-auto mt-2.5 max-w-xl text-sm text-fg-muted sm:text-base">
+              Anuncie gratuitamente o ingresso que você não vai usar ou garanta
+              sua entrada nos próximos eventos com pagamento 100% protegido em
+              custódia.
+            </p>
+            <div className="relative mt-7 flex flex-wrap justify-center gap-3">
+              <ButtonLink href="/eventos" size="lg">
+                Explorar eventos
+              </ButtonLink>
+              <ButtonLink href="/anunciar" variant="secondary" size="lg">
+                Anunciar ingresso grátis
+              </ButtonLink>
+            </div>
           </div>
         </div>
       </section>
