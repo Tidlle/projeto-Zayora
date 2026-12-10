@@ -129,35 +129,31 @@ function storageDir(folder: UploadFolder) {
 }
 
 /**
- * Salva o arquivo em Cloudflare R2 / S3 (quando configurado no `.env`) ou em
- * disco local (`storage/uploads/`) e devolve uma rota autenticada interna.
+ * Salva um Buffer validado em Cloudflare R2 / S3 (quando configurado no `.env`)
+ * ou em disco local (`storage/uploads/`) e devolve a rota interna `/api/arquivos/...`.
  */
-export async function saveUpload(
-  file: File,
+export async function saveUploadBuffer(
+  buffer: Buffer,
+  mimeType: string,
   folder: UploadFolder,
 ): Promise<UploadResult> {
-  if (!file || file.size === 0) return { ok: false, error: "Arquivo vazio." };
-  if (file.size > MAX_BYTES) {
+  if (!buffer || buffer.length === 0) {
+    return { ok: false, error: "Arquivo vazio." };
+  }
+  if (buffer.length > MAX_BYTES) {
     return { ok: false, error: "O arquivo precisa ter no máximo 8 MB." };
   }
 
-  const extension = ALLOWED.get(file.type);
+  const extension = ALLOWED.get(mimeType);
   if (!extension) {
     return { ok: false, error: "Envie uma imagem (PNG, JPG, WebP) ou um PDF." };
   }
 
   const name = `${randomUUID()}.${extension}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
   const s3 = getS3Config();
 
   if (s3) {
-    const res = await s3Fetch(
-      s3,
-      "PUT",
-      `${folder}/${name}`,
-      buffer,
-      file.type,
-    );
+    const res = await s3Fetch(s3, "PUT", `${folder}/${name}`, buffer, mimeType);
     if (!res.ok) {
       return {
         ok: false,
@@ -172,6 +168,22 @@ export async function saveUpload(
   await writeFile(join(directory, name), buffer);
 
   return { ok: true, url: `/api/arquivos/${folder}/${name}` };
+}
+
+/**
+ * Salva o arquivo em Cloudflare R2 / S3 (quando configurado no `.env`) ou em
+ * disco local (`storage/uploads/`) e devolve uma rota autenticada interna.
+ */
+export async function saveUpload(
+  file: File,
+  folder: UploadFolder,
+): Promise<UploadResult> {
+  if (!file || file.size === 0) return { ok: false, error: "Arquivo vazio." };
+  if (file.size > MAX_BYTES) {
+    return { ok: false, error: "O arquivo precisa ter no máximo 8 MB." };
+  }
+  const buffer = Buffer.from(await file.arrayBuffer());
+  return saveUploadBuffer(buffer, file.type, folder);
 }
 
 /** Lê um arquivo privado validando pasta e nome para evitar path traversal. */

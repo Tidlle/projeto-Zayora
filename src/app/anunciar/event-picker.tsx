@@ -5,7 +5,6 @@ import { Check, Flame, Loader2, Plus, Search, X } from "lucide-react";
 import { EVENT_CATEGORIES } from "@/lib/domain";
 import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
 import { AiBadge, Field, Input, Select } from "@/components/ui/primitives";
-import { FileDropzone } from "@/components/ui/interactive";
 
 export type MarketPriceSample = {
   sector: string | null;
@@ -338,15 +337,13 @@ export function EventPicker({
         </Field>
 
         <Field
-          label="Foto / Capa do evento (opcional)"
-          hint="Deixa a página do evento mais atrativa para compradores."
+          label="Link oficial do evento na bilheteria (opcional)"
+          hint="Ex.: link do evento na Sympla, Ingresse, Ticketmaster ou Eventim. Nossa equipe valida e aplica a capa oficial."
         >
-          <FileDropzone
-            name="eventImage"
-            accept="image/png,image/jpeg,image/webp"
-            compact
-            label="Arraste uma capa para o evento ou clique para enviar"
-            hint="PNG, JPG ou WebP até 8 MB"
+          <Input
+            name="newEventOfficialUrl"
+            type="url"
+            placeholder="https://www.sympla.com.br/evento/..."
           />
         </Field>
       </div>

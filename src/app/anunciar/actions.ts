@@ -11,7 +11,12 @@ import {
   type CompetitorRule,
 } from "@/lib/competitor-pricing";
 import { daysUntil, formatBRL, parseBRLToCents, slugify } from "@/lib/format";
-import { isImage, saveUpload } from "@/lib/uploads";
+import {
+  assertSafePublicHttpsUrl,
+  detectBoxOfficeFromUrl,
+  importOfficialEventFromUrl,
+} from "@/lib/event-metadata";
+import { saveUpload } from "@/lib/uploads";
 import {
   DELIVERY_METHODS,
   EVENT_CATEGORIES,
@@ -60,6 +65,7 @@ const newEventSchema = z.object({
 async function resolveEventAndDates(
   formData: FormData,
   userId: string,
+  userRole: string,
 ): Promise<{ eventId: string; selectedDates: string[] }> {
   const existingId = String(formData.get("eventId") ?? "").trim();
   const submittedSelectedDates = parseDatesList(formData.get("selectedDates"));
@@ -121,15 +127,32 @@ async function resolveEventAndDates(
     ? data.category!
     : "SHOW";
 
+  let officialUrl: string | null = null;
+  let boxOffice: string | null = null;
   let imageUrl: string | null = null;
-  const eventImage = formData.get("eventImage");
-  if (eventImage instanceof File && eventImage.size > 0) {
-    if (!isImage(eventImage)) {
-      throw new Error("A foto do evento precisa ser PNG, JPG ou WebP.");
+  let pendingImageUrl: string | null = null;
+
+  const rawOfficialUrl = String(
+    formData.get("newEventOfficialUrl") ?? "",
+  ).trim();
+  if (rawOfficialUrl) {
+    const safeUrl = await assertSafePublicHttpsUrl(rawOfficialUrl);
+    officialUrl = safeUrl.toString();
+    boxOffice = detectBoxOfficeFromUrl(officialUrl);
+
+    const imported = await importOfficialEventFromUrl(officialUrl).catch(
+      () => null,
+    );
+    if (imported) {
+      boxOffice = imported.boxOffice ?? boxOffice;
+      if (imported.imageUrl) {
+        if (userRole === "ADMIN") {
+          imageUrl = imported.imageUrl;
+        } else {
+          pendingImageUrl = imported.imageUrl;
+        }
+      }
     }
-    const uploaded = await saveUpload(eventImage, "eventos");
-    if (!uploaded.ok) throw new Error(uploaded.error);
-    imageUrl = uploaded.url;
   }
 
   let venueId: string | null = null;
@@ -171,6 +194,9 @@ async function resolveEventAndDates(
       date,
       extraDates: extra.length ? JSON.stringify(extra) : null,
       imageUrl,
+      pendingImageUrl,
+      officialUrl,
+      boxOffice,
       city: data.city,
       state,
       category,
@@ -203,7 +229,7 @@ export async function createListing(
   let eventId: string;
   let selectedDates: string[];
   try {
-    const resolved = await resolveEventAndDates(formData, user.id);
+    const resolved = await resolveEventAndDates(formData, user.id, user.role);
     eventId = resolved.eventId;
     selectedDates = resolved.selectedDates;
   } catch (error) {

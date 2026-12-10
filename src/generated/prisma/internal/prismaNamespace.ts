@@ -1772,6 +1772,8 @@ export const EventScalarFieldEnum = {
   doorsAt: 'doorsAt',
   category: 'category',
   imageUrl: 'imageUrl',
+  pendingImageUrl: 'pendingImageUrl',
+  officialUrl: 'officialUrl',
   city: 'city',
   state: 'state',
   venueId: 'venueId',

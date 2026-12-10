@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, LayoutDashboard, Shield, Ticket } from "lucide-react";
+import { Bell, CalendarDays, LayoutDashboard, Shield, Ticket } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Logo } from "@/components/brand/logo";
@@ -107,10 +107,16 @@ export async function Header() {
               <LayoutDashboard className="h-3.5 w-3.5" /> Painel
             </Link>
             <Link
+              href="/admin/eventos"
+              className="inline-flex shrink-0 items-center gap-1 text-fg-muted hover:text-fg"
+            >
+              <CalendarDays className="h-3.5 w-3.5" /> Eventos
+            </Link>
+            <Link
               href="/admin/anuncios"
               className="inline-flex shrink-0 items-center gap-1 text-fg-muted hover:text-fg"
             >
-              <Ticket className="h-3.5 w-3.5" /> Moderar anúncios
+              <Ticket className="h-3.5 w-3.5" /> Moderar
             </Link>
           </div>
         </div>

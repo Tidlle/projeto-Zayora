@@ -11,6 +11,7 @@ export default async function AdminHome() {
   const [
     users,
     events,
+    pendingEventCovers,
     pendingListings,
     openDisputes,
     completed,
@@ -19,6 +20,7 @@ export default async function AdminHome() {
   ] = await Promise.all([
     prisma.user.count(),
     prisma.event.count(),
+    prisma.event.count({ where: { pendingImageUrl: { not: null } } }),
     prisma.listing.count({ where: { status: "PENDING" } }),
     prisma.dispute.count({ where: { status: { in: ["ABERTA", "EM_ANALISE"] } } }),
     prisma.order.aggregate({
@@ -43,7 +45,14 @@ export default async function AdminHome() {
 
   const stats = [
     { label: "Usuários", value: String(users) },
-    { label: "Eventos", value: String(events) },
+    {
+      label:
+        pendingEventCovers > 0
+          ? `Eventos (${pendingEventCovers} capa pendente)`
+          : "Eventos",
+      value: String(events),
+      href: "/admin/eventos",
+    },
     {
       label: "Anúncios em análise",
       value: String(pendingListings),

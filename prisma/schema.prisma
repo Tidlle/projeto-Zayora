@@ -67,9 +67,11 @@ model Event {
   date        DateTime
   extraDates  String? // JSON array de datas adicionais (YYYY-MM-DD) em festivais
   doorsAt     DateTime?
-  category    String   @default("OUTROS") // FESTIVAL | SHOW | FESTA | TEATRO | ESPORTE | OUTROS
-  imageUrl    String?
-  city        String
+  category        String    @default("OUTROS") // FESTIVAL | SHOW | FESTA | TEATRO | ESPORTE | OUTROS
+  imageUrl        String?
+  pendingImageUrl String? // Capa extraída do link oficial sugerido por usuário, aguardando aprovação do admin
+  officialUrl     String? // Link oficial do evento na bilheteria (Sympla, Ingresse, Ticketmaster, etc.)
+  city            String
   state       String
   venueId     String?
   boxOffice   String? // bilheteria oficial de origem
