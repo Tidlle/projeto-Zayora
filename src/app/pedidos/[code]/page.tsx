@@ -220,11 +220,7 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               <div className="flex justify-between gap-3">
                 <dt className="shrink-0 text-fg-muted">Forma de entrega</dt>
                 <dd className="min-w-0 break-words text-right text-fg">
-                  {delivery?.label}
-                  {order.listing.deliveryMethod === "FISICO" &&
-                  order.listing.physicalCity
-                    ? ` (${order.listing.physicalCity}/${order.listing.physicalState})`
-                    : ""}
+                  {delivery?.label ?? "Transferência digital"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">

@@ -8,7 +8,6 @@ import {
   Lock,
   Sparkles,
 } from "lucide-react";
-import { prisma } from "@/lib/prisma";
 import { getUpcomingEvents } from "@/lib/queries";
 import { EventCard } from "@/components/events/event-card";
 import { SearchBar } from "@/components/layout/search-bar";
@@ -126,12 +125,7 @@ const testimonialsRowB = [
 ];
 
 export default async function HomePage() {
-  const [events, partners] = await Promise.all([
-    getUpcomingEvents(8),
-    prisma.partner.findMany({ orderBy: { name: "asc" }, take: 12 }),
-  ]);
-
-  const partnerTrack = partners.length ? [...partners, ...partners, ...partners] : [];
+  const events = await getUpcomingEvents(8);
 
   return (
     <>
@@ -391,38 +385,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Parceiros em Esteira Infinita */}
-      {partners.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-          <SectionTitle
-            title="Parceiros"
-            description="Produtoras e casas de eventos conectadas ao ecossistema Zayora."
-            action={
-              <Link
-                href="/parceiros"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[color:var(--brand)] hover:underline"
-              >
-                Ver todos <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            }
-          />
-          <div className="marquee-group mask-fade-edges overflow-hidden">
-            <div className="animate-marquee flex w-max gap-4">
-              {partnerTrack.map((partner, idx) => (
-                <Card
-                  key={`${partner.id}-${idx}`}
-                  className="flex min-w-[220px] items-center justify-center px-6 py-6 text-center transition hover:border-border-strong"
-                >
-                  <span className="font-display text-base font-semibold text-fg-muted">
-                    {partner.name}
-                  </span>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
     </>
   );
 }

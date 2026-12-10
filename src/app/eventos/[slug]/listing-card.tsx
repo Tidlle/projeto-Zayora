@@ -8,7 +8,6 @@ import {
   CalendarRange,
   Handshake,
   Lock,
-  MapPin,
   ShieldCheck,
   Sparkles,
   TrendingDown,
@@ -244,12 +243,6 @@ export function ListingCard({
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
             Entrega: {delivery.label.toLowerCase()}
           </span>
-          {listing.deliveryMethod === "FISICO" && listing.physicalCity && (
-            <span className="inline-flex items-center gap-1 text-fg-muted">
-              · <MapPin className="h-3 w-3" aria-hidden /> {listing.physicalCity}
-              /{listing.physicalState}
-            </span>
-          )}
         </p>
       )}
 

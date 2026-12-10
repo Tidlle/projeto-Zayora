@@ -336,7 +336,7 @@ async function main() {
     { event: "turne-nacional-allianz", seller: ana, qty: 2, price: 45000, type: "INTEIRA", sector: "Cadeira Superior", offers: false, createdDaysAgo: 4 },
     { event: "turne-nacional-allianz", seller: demo, qty: 1, price: 39000, origPrice: 44000, type: "MEIA", sector: "Pista", offers: true, absorbsBuyerFee: true, autoAcceptMinCents: 36000, competitorRule: "UNDERCUT_ON_PUBLISH", minPriceCents: 35000, createdDaysAgo: 1 },
     { event: "keinemusik-sp-2026", seller: diego, qty: 5, price: 41500, type: "INTEIRA", sector: "Pista", offers: true, createdDaysAgo: 7 },
-    { event: "classico-decisivo-mineirao", seller: carla, qty: 2, price: 16000, type: "MEIA", sector: "Arquibancada", deliveryMethod: "EM_MAOS", physicalState: "MG", physicalCity: "Belo Horizonte", offers: true, createdDaysAgo: 10 },
+    { event: "classico-decisivo-mineirao", seller: carla, qty: 2, price: 16000, type: "MEIA", sector: "Arquibancada", offers: true, createdDaysAgo: 10 },
     { event: "musical-broadway-rio", seller: ana, qty: 2, price: 22000, type: "INTEIRA", sector: "Plateia", offers: false, createdDaysAgo: 5 },
     { event: "reveillon-praia-2027", seller: bruno, qty: 4, price: 68000, type: "CAMAROTE", sector: "Camarote Open Bar", offers: true, createdDaysAgo: 13 },
   ];
@@ -611,16 +611,6 @@ async function main() {
         link: `/pedidos/${inEscrow.code}`,
         createdAt: daysAgo(1),
       },
-    ],
-  });
-
-  console.log("Criando parceiros...");
-  await prisma.partner.createMany({
-    data: [
-      { name: "Impact Eventos", slug: "impact-eventos", featured: true, description: "Produtora de festivais no Sudeste." },
-      { name: "RT Eventos", slug: "rt-eventos", featured: true, description: "Casas noturnas e festas eletrônicas." },
-      { name: "Norte Live", slug: "norte-live", description: "Shows e turnês no Norte e Nordeste." },
-      { name: "Cena Cultural", slug: "cena-cultural", description: "Teatro e espetáculos itinerantes." },
     ],
   });
 

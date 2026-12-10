@@ -333,7 +333,7 @@ export function ConfirmPanel({ orderId }: { orderId: string }) {
         </Button>
       </form>
       <p className="text-center text-xs text-fg-subtle">
-        Só confirme depois de checar que o ingresso está no seu nome ou em mãos.
+        Só confirme depois de checar que o ingresso está ativo no seu nome.
       </p>
 
       <ConfirmModal

@@ -17,7 +17,6 @@ const columns = [
   {
     title: "Zayora",
     links: [
-      { href: "/parceiros", label: "Parceiros" },
       { href: "/indique", label: "Indique e ganhe" },
       { href: "/fale-conosco", label: "Fale conosco" },
     ],

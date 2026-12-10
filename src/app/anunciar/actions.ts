@@ -265,28 +265,12 @@ export async function createListing(
     };
   }
 
-  const isPhysical = formData.get("isPhysical") === "on";
   const rawDelivery = String(formData.get("deliveryMethod") ?? "TRANSFERENCIA");
-  const deliveryMethod: DeliveryMethod = isPhysical
-    ? "FISICO"
-    : DELIVERY_METHODS.some((m) => m.value === rawDelivery)
-      ? (rawDelivery as DeliveryMethod)
-      : "TRANSFERENCIA";
-
-  let physicalState: string | null = null;
-  let physicalCity: string | null = null;
-  if (deliveryMethod === "FISICO") {
-    physicalState = String(formData.get("physicalState") ?? "")
-      .trim()
-      .toUpperCase();
-    physicalCity = String(formData.get("physicalCity") ?? "").trim();
-    if (physicalState.length !== 2 || physicalCity.length < 2) {
-      return {
-        error:
-          "Para ingresso físico, selecione o Estado e a Cidade onde o ingresso se encontra.",
-      };
-    }
-  }
+  const deliveryMethod: DeliveryMethod = DELIVERY_METHODS.some(
+    (m) => m.value === rawDelivery,
+  )
+    ? (rawDelivery as DeliveryMethod)
+    : "TRANSFERENCIA";
 
   const sellTogether = quantity > 1 && formData.get("sellTogether") === "on";
   // Igual ao modelo de referência: lote fechado desabilita negociação unitária.
@@ -397,8 +381,6 @@ export async function createListing(
       competitorRule,
       minPriceCents,
       deliveryMethod,
-      physicalState,
-      physicalCity,
       proofUrl,
       notes: String(formData.get("notes") ?? "").trim() || null,
       status: risk.level === "alto" ? "PENDING" : "APPROVED",

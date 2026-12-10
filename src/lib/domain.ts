@@ -65,7 +65,7 @@ export function formatTicketCategory(value: string): string {
   return TICKET_TYPES.find((t) => t.value === value)?.label ?? value;
 }
 
-export type DeliveryMethod = "TRANSFERENCIA" | "PDF" | "LOGIN" | "FISICO";
+export type DeliveryMethod = "TRANSFERENCIA" | "PDF" | "LOGIN";
 
 export const DELIVERY_METHODS: {
   value: DeliveryMethod;
@@ -86,11 +86,6 @@ export const DELIVERY_METHODS: {
     value: "LOGIN",
     label: "Compartilhamento de acesso",
     hint: "Você compartilha o login da conta onde o ingresso está.",
-  },
-  {
-    value: "FISICO",
-    label: "Ingresso físico",
-    hint: "Entrega combinada presencialmente, com confirmação na plataforma.",
   },
 ];
 

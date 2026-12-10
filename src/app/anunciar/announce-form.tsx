@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
-  Truck,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,6 @@ import {
   formatTicketCategory,
   PLATFORM_FEE_RATE,
 } from "@/lib/domain";
-import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
 import { formatCPF, formatPhone } from "@/lib/validation";
 import { cn } from "@/lib/utils";
@@ -404,17 +402,11 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
   const [category, setCategory] = useState<string>("INTEIRA");
   const [customCategoryMode, setCustomCategoryMode] = useState(false);
 
-  // Passo 2 — Preço, Quantidade, Lote e Ingresso Físico
+  // Passo 2 — Preço, Quantidade e Lote
   const [rawPrice, setRawPrice] = useState("");
   const [quantity, setQuantity] = useState<number>(1);
   const [sellTogether, setSellTogether] = useState(false);
   const [bundleModalOpen, setBundleModalOpen] = useState(false);
-
-  const [isPhysical, setIsPhysical] = useState(false);
-  const [physicalInfoOpen, setPhysicalInfoOpen] = useState(false);
-  const [physicalUf, setPhysicalUf] = useState("SP");
-  const [physicalCity, setPhysicalCity] = useState("São Paulo");
-  const [customPhysCity, setCustomPhysCity] = useState(false);
 
   // Passo 3 — Opções de Venda (Negociação, Concorrência, Taxas, Referência)
   const [optionsExpanded, setOptionsExpanded] = useState(false);
@@ -550,7 +542,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     setAddingDateOpen(false);
   }
 
-  const physCities = citiesForState(physicalUf);
   const todayIso = new Date().toISOString().slice(0, 10);
 
   return (
@@ -572,7 +563,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
       {sellTogether && quantity > 1 && (
         <input type="hidden" name="sellTogether" value="on" />
       )}
-      {isPhysical && <input type="hidden" name="isPhysical" value="on" />}
       {!sellTogether && acceptsOffers && (
         <input type="hidden" name="acceptsOffers" value="on" />
       )}
@@ -1077,146 +1067,21 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
             </div>
           </ConfirmModal>
 
-          {/* Ingresso Físico vs Digital */}
-          <div className="space-y-4 border-t border-border pt-4">
-            <label className="flex cursor-pointer items-start justify-between gap-3">
-              <div>
-                <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
-                  <Truck className="h-4 w-4 text-[color:var(--brand)]" aria-hidden />
-                  Meu ingresso é físico (impresso / pulseira)
-                </p>
-                <p className="mt-0.5 text-xs text-fg-muted">
-                  Marque se você precisa entregar o ingresso físico em mãos ou
-                  por envio combinado.
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked={isPhysical}
-                onChange={(e) => setIsPhysical(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
-              />
-            </label>
-
-            {isPhysical ? (
-              <div className="space-y-4 rounded-xl border border-[color-mix(in_srgb,var(--warning)_35%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] p-4">
-                <p className="text-xs text-fg">
-                  <strong>Ingresso físico:</strong> a retirada ou o frete é
-                  combinado com o comprador pelo chat do pedido após o
-                  pagamento.{" "}
-                  <button
-                    type="button"
-                    onClick={() => setPhysicalInfoOpen(true)}
-                    className="font-semibold text-[color:var(--brand)] underline"
-                  >
-                    Saiba mais
-                  </button>
-                </p>
-
-                <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
-                  <Field label="Estado onde está" required>
-                    <Select
-                      name="physicalState"
-                      value={physicalUf}
-                      onChange={(e) => {
-                        const uf = e.target.value;
-                        setPhysicalUf(uf);
-                        setPhysicalCity(citiesForState(uf)[0] ?? "");
-                        setCustomPhysCity(false);
-                      }}
-                    >
-                      {BRAZIL_STATES.map((st) => (
-                        <option key={st.uf} value={st.uf}>
-                          {st.name} ({st.uf})
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-
-                  <Field label="Cidade onde está" required>
-                    {customPhysCity ? (
-                      <div className="flex gap-2">
-                        <Input
-                          name="physicalCity"
-                          required
-                          value={physicalCity}
-                          onChange={(e) => setPhysicalCity(e.target.value)}
-                          placeholder="Digite sua cidade"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCustomPhysCity(false);
-                            setPhysicalCity(physCities[0] ?? "");
-                          }}
-                          className="shrink-0 text-xs text-[color:var(--brand)] hover:underline"
-                        >
-                          Lista
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex gap-2">
-                        <Select
-                          name="physicalCity"
-                          required
-                          value={physicalCity || physCities[0] || ""}
-                          onChange={(e) => setPhysicalCity(e.target.value)}
-                        >
-                          {physCities.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </Select>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCustomPhysCity(true);
-                            setPhysicalCity("");
-                          }}
-                          className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-xs font-medium text-fg"
-                        >
-                          <Plus className="h-3.5 w-3.5" aria-hidden /> Outra
-                        </button>
-                      </div>
-                    )}
-                  </Field>
-                </div>
-              </div>
-            ) : (
-              <Field
-                label="Como você vai entregar o ingresso digital"
-                required
-                hint="Toda entrega é registrada no pedido para liberar a custódia."
-              >
-                <Select name="deliveryMethod" defaultValue="TRANSFERENCIA">
-                  {DELIVERY_METHODS.filter((m) => m.value !== "FISICO").map(
-                    (method) => (
-                      <option key={method.value} value={method.value}>
-                        {method.label}
-                      </option>
-                    ),
-                  )}
-                </Select>
-              </Field>
-            )}
-
-            <ConfirmModal
-              open={physicalInfoOpen}
-              onClose={() => setPhysicalInfoOpen(false)}
-              title="Como funciona o envio de ingresso físico"
-              description="Após a confirmação do pagamento em custódia, o chat interno do pedido é liberado para você e o comprador combinarem entrega presencial ou envio com código de rastreio. O valor permanece protegido até a confirmação."
+          {/* Entrega digital */}
+          <div className="border-t border-border pt-4">
+            <Field
+              label="Como você vai entregar o ingresso digital"
+              required
+              hint="Toda entrega é registrada no pedido para liberar a custódia."
             >
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="w-full"
-                onClick={() => setPhysicalInfoOpen(false)}
-              >
-                Entendi
-              </Button>
-            </ConfirmModal>
+              <Select name="deliveryMethod" defaultValue="TRANSFERENCIA">
+                {DELIVERY_METHODS.map((method) => (
+                  <option key={method.value} value={method.value}>
+                    {method.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           </div>
         </Card>
       )}
