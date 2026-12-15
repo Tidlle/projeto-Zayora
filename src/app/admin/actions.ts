@@ -6,11 +6,13 @@ import { requireAdmin } from "@/lib/auth";
 import { ai } from "@/lib/ai";
 import { notify, notifyMany } from "@/lib/notifications";
 import { formatBRL, slugify } from "@/lib/format";
-import { EVENT_CATEGORIES } from "@/lib/domain";
+import { EVENT_CATEGORIES, type EventCategory } from "@/lib/domain";
+import { BRAZIL_STATES } from "@/lib/brazil-locations";
 import {
   assertSafePublicHttpsUrl,
   detectBoxOfficeFromUrl,
   importOfficialEventFromUrl,
+  normalizeBrazilLocation,
 } from "@/lib/event-metadata";
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
 import { refundBuyer, releaseEscrowToSeller } from "@/lib/orders";
@@ -184,58 +186,49 @@ function isInternalEventCoverUrl(url: string): boolean {
   );
 }
 
-/** Cria um evento oficial pelo painel administrativo (com upload ou importação automática por link). */
+/** Cria um evento oficial pelo painel administrativo a partir do link oficial da bilheteria. */
 export async function createAdminEvent(
   _state: AdminEventState,
   formData: FormData,
 ): Promise<AdminEventState> {
   const admin = await requireAdmin();
 
-  const title = String(formData.get("title") ?? "").trim();
-  if (title.length < 3) {
-    return { error: "Informe o nome do evento (mínimo 3 caracteres)." };
+  const rawOfficial = String(formData.get("officialUrl") ?? "").trim();
+  if (!rawOfficial) {
+    return {
+      error:
+        "Informe o link oficial do evento na bilheteria (ex.: Sympla, Ingresse, Ticketmaster, Eventim).",
+    };
   }
 
-  const dateStr = String(formData.get("date") ?? "").trim();
-  if (!ISO_DATE_RE.test(dateStr)) {
-    return { error: "Informe uma data principal válida." };
-  }
-  const date = new Date(`${dateStr}T21:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return { error: "Data do evento inválida." };
+  let officialUrl: string;
+  try {
+    officialUrl = (await assertSafePublicHttpsUrl(rawOfficial)).toString();
+  } catch (error) {
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "Informe um link oficial válido começando com https://",
+    };
   }
 
-  const state = String(formData.get("state") ?? "")
+  let title = String(formData.get("title") ?? "").trim();
+  let dateStr = String(formData.get("date") ?? "").trim();
+  let rawExtraDates = String(formData.get("extraDates") ?? "").trim();
+  let rawState = String(formData.get("state") ?? "")
     .trim()
     .toUpperCase();
-  const city = String(formData.get("city") ?? "").trim();
-  if (state.length !== 2 || city.length < 2) {
-    return { error: "Informe o Estado (UF) e a Cidade do evento." };
-  }
-
-  const rawCat = String(formData.get("category") ?? "SHOW").trim();
-  const category = EVENT_CATEGORIES.some((c) => c.value === rawCat)
-    ? rawCat
-    : "SHOW";
-
-  const venueName = String(formData.get("venueName") ?? "").trim();
+  let rawCity = String(formData.get("city") ?? "").trim();
+  const rawCat = String(formData.get("category") ?? "").trim();
+  let category: EventCategory | null = EVENT_CATEGORIES.some(
+    (c) => c.value === rawCat,
+  )
+    ? (rawCat as EventCategory)
+    : null;
+  let venueName = String(formData.get("venueName") ?? "").trim();
   let boxOffice = String(formData.get("boxOffice") ?? "").trim() || null;
   let description = String(formData.get("description") ?? "").trim() || null;
-  const extraDates = parseExtraDatesInput(
-    String(formData.get("extraDates") ?? ""),
-    dateStr,
-  );
-
-  let officialUrl: string | null = null;
-  const rawOfficial = String(formData.get("officialUrl") ?? "").trim();
-  if (rawOfficial) {
-    try {
-      officialUrl = (await assertSafePublicHttpsUrl(rawOfficial)).toString();
-      if (!boxOffice) boxOffice = detectBoxOfficeFromUrl(officialUrl);
-    } catch (error) {
-      return { error: (error as Error).message };
-    }
-  }
 
   let imageUrl: string | null = null;
   const preImported = String(formData.get("importedImageUrl") ?? "").trim();
@@ -244,25 +237,109 @@ export async function createAdminEvent(
   }
 
   const coverFile = formData.get("coverFile");
-  if (coverFile instanceof File && coverFile.size > 0) {
+  const hasManualCoverFile = coverFile instanceof File && coverFile.size > 0;
+  if (hasManualCoverFile) {
     if (!isImage(coverFile)) {
       return { error: "A capa precisa ser PNG, JPG ou WebP." };
     }
     const uploaded = await saveUpload(coverFile, "eventos");
     if (!uploaded.ok) return { error: uploaded.error };
     imageUrl = uploaded.url;
-  } else if (!imageUrl && officialUrl) {
-    const imported = await importOfficialEventFromUrl(officialUrl).catch(
-      () => null,
-    );
-    if (imported) {
-      imageUrl = imported.imageUrl;
-      if (!boxOffice && imported.boxOffice) boxOffice = imported.boxOffice;
+  }
+
+  const pulledFromUrl = String(formData.get("pulledFromUrl") ?? "").trim();
+  const alreadyPulledThisLink =
+    Boolean(pulledFromUrl) && pulledFromUrl === rawOfficial;
+
+  const missingCritical =
+    title.length < 3 ||
+    !ISO_DATE_RE.test(dateStr) ||
+    rawState.length !== 2 ||
+    rawCity.length < 2;
+  const shouldAutoFetch =
+    missingCritical ||
+    !alreadyPulledThisLink &&
+      (!category ||
+        !venueName ||
+        !boxOffice ||
+        !description ||
+        !imageUrl);
+
+  let importErrorMsg: string | null = null;
+  if (shouldAutoFetch) {
+    try {
+      const imported = await importOfficialEventFromUrl(officialUrl);
+      officialUrl = imported.officialUrl || officialUrl;
+      if (title.length < 3 && imported.title) title = imported.title.trim();
+      if (!ISO_DATE_RE.test(dateStr) && imported.dateIso) {
+        dateStr = imported.dateIso;
+      }
+      if (!rawExtraDates && imported.extraDatesIso.length > 0) {
+        rawExtraDates = imported.extraDatesIso.join(", ");
+      }
+      if (!venueName && imported.venueName) {
+        venueName = imported.venueName.trim();
+      }
+      if (rawState.length !== 2 && imported.state) {
+        rawState = imported.state.trim().toUpperCase();
+      }
+      if (rawCity.length < 2 && imported.city) {
+        rawCity = imported.city.trim();
+      }
+      if (!category && imported.category) {
+        category = imported.category;
+      }
+      if (!boxOffice && imported.boxOffice) {
+        boxOffice = imported.boxOffice;
+      }
       if (!description && imported.description) {
         description = imported.description;
       }
+      if (!imageUrl && imported.imageUrl) {
+        imageUrl = imported.imageUrl;
+      }
+    } catch (error) {
+      importErrorMsg =
+        error instanceof Error
+          ? error.message
+          : "Não foi possível ler a página da bilheteria.";
     }
   }
+
+  if (!boxOffice) {
+    boxOffice = detectBoxOfficeFromUrl(officialUrl);
+  }
+
+  const normalizedLoc = normalizeBrazilLocation({
+    rawCity: rawCity || null,
+    rawState: rawState || null,
+  });
+  const state = (normalizedLoc.state ?? rawState).trim().toUpperCase();
+  const city = (normalizedLoc.city ?? rawCity).trim();
+  const validUf = BRAZIL_STATES.some((s) => s.uf === state);
+
+  const missingLabels: string[] = [];
+  if (title.length < 3) missingLabels.push("nome do evento");
+  if (!ISO_DATE_RE.test(dateStr)) missingLabels.push("data principal");
+  if (!validUf) missingLabels.push("estado (UF)");
+  if (city.length < 2) missingLabels.push("cidade");
+
+  if (missingLabels.length > 0) {
+    const prefix = importErrorMsg
+      ? `Não foi possível extrair todos os dados do link (${importErrorMsg}). `
+      : "Não foi possível extrair automaticamente alguns dados obrigatórios da página. ";
+    return {
+      error: `${prefix}Preencha ou revise: ${missingLabels.join(", ")}.`,
+    };
+  }
+
+  const date = new Date(`${dateStr}T21:00:00-03:00`);
+  if (Number.isNaN(date.getTime())) {
+    return { error: "Data principal do evento inválida." };
+  }
+
+  const finalCategory: EventCategory = category ?? "SHOW";
+  const extraDates = parseExtraDatesInput(rawExtraDates, dateStr);
 
   let venueId: string | null = null;
   if (venueName) {
@@ -288,7 +365,7 @@ export async function createAdminEvent(
   if (!description) {
     description = await ai().describeEvent({
       title,
-      category,
+      category: finalCategory,
       city,
       state,
       venue: venueName || null,
@@ -303,7 +380,7 @@ export async function createAdminEvent(
       description,
       date,
       extraDates,
-      category,
+      category: finalCategory,
       imageUrl,
       officialUrl,
       boxOffice,
@@ -318,9 +395,10 @@ export async function createAdminEvent(
   revalidateCatalog();
   revalidatePath("/");
   revalidatePath("/eventos");
+  revalidatePath("/anunciar");
   revalidatePath("/admin");
   revalidatePath("/admin/eventos");
-  return { success: `Evento “${title}” criado com sucesso!` };
+  return { success: `Evento “${title}” cadastrado com sucesso!` };
 }
 
 /** Atualiza dados e/ou capa oficial de um evento existente no painel admin. */
@@ -343,14 +421,20 @@ export async function updateAdminEvent(
   if (!ISO_DATE_RE.test(dateStr)) {
     return { error: "Informe uma data válida." };
   }
-  const date = new Date(`${dateStr}T21:00:00`);
+  const date = new Date(`${dateStr}T21:00:00-03:00`);
   if (Number.isNaN(date.getTime())) return { error: "Data inválida." };
 
-  const state = String(formData.get("state") ?? "")
+  const rawState = String(formData.get("state") ?? "")
     .trim()
     .toUpperCase();
-  const city = String(formData.get("city") ?? "").trim();
-  if (state.length !== 2 || city.length < 2) {
+  const rawCity = String(formData.get("city") ?? "").trim();
+  const normalizedLoc = normalizeBrazilLocation({
+    rawCity: rawCity || null,
+    rawState: rawState || null,
+  });
+  const state = (normalizedLoc.state ?? rawState).trim().toUpperCase();
+  const city = (normalizedLoc.city ?? rawCity).trim();
+  if (!BRAZIL_STATES.some((s) => s.uf === state) || city.length < 2) {
     return { error: "Informe Estado (UF) e Cidade válidos." };
   }
 
@@ -370,6 +454,22 @@ export async function updateAdminEvent(
     String(formData.get("extraDates") ?? ""),
     dateStr,
   );
+
+  let venueId = existing.venueId;
+  if (formData.has("venueName")) {
+    const venueName = String(formData.get("venueName") ?? "").trim();
+    if (venueName) {
+      const vSlug = slugify(`${venueName}-${city}`);
+      const venue = await prisma.venue.upsert({
+        where: { slug: vSlug },
+        update: {},
+        create: { name: venueName, slug: vSlug, city, state },
+      });
+      venueId = venue.id;
+    } else {
+      venueId = null;
+    }
+  }
 
   let officialUrl: string | null = null;
   const rawOfficial = String(formData.get("officialUrl") ?? "").trim();
@@ -430,6 +530,7 @@ export async function updateAdminEvent(
       category,
       state,
       city,
+      venueId,
       boxOffice,
       officialUrl,
       description,
@@ -443,6 +544,7 @@ export async function updateAdminEvent(
   revalidatePath("/");
   revalidatePath("/eventos");
   revalidatePath(`/eventos/${existing.slug}`);
+  revalidatePath("/anunciar");
   revalidatePath("/admin/eventos");
   return { success: "Evento atualizado com sucesso!" };
 }

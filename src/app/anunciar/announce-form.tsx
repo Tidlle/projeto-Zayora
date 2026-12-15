@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -67,13 +68,17 @@ type Extraction = {
 };
 
 function formatIsoDayLabel(iso: string): string {
-  const d = new Date(`${iso}T12:00:00`);
+  const d = new Date(`${iso}T12:00:00-03:00`);
   if (Number.isNaN(d.getTime())) return iso;
   const dayMonth = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
     day: "2-digit",
     month: "2-digit",
   }).format(d);
-  const weekday = new Intl.DateTimeFormat("pt-BR", { weekday: "short" })
+  const weekday = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+  })
     .format(d)
     .replace(".", "");
   return `${dayMonth} · ${weekday}`;
@@ -383,23 +388,21 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
   );
   const [extraction, setExtraction] = useState<Extraction | null>(null);
   const [pickerKey, setPickerKey] = useState(0);
+  const [prefillQuery, setPrefillQuery] = useState("");
+  const [aiMatchNotice, setAiMatchNotice] = useState<{
+    tone: "info" | "warn";
+    text: string;
+  } | null>(null);
 
-  // Passo 1 — Evento, Datas, Setor/Tipo e Categoria
+  // Passo 1 — Evento oficial cadastrado, Datas do evento, Setor/Tipo e Categoria
   const [activeEvent, setActiveEvent] = useState<EventOption | null>(
     initialEvent,
-  );
-  const [creatingNewEvent, setCreatingNewEvent] = useState(false);
-  const [newEventBoxOffice, setNewEventBoxOffice] = useState<string | null>(
-    null,
   );
 
   const initialDates = initialEvent?.dates?.length ? initialEvent.dates : [];
   const [selectedDates, setSelectedDates] = useState<string[]>(
     initialDates.length ? [initialDates[0]] : [],
   );
-  const [addedDates, setAddedDates] = useState<string[]>([]);
-  const [addingDateOpen, setAddingDateOpen] = useState(false);
-  const [newExtraDate, setNewExtraDate] = useState("");
 
   const [sector, setSector] = useState<string>(
     initialEvent?.sectors?.[0] ?? "Pista",
@@ -437,7 +440,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
   const [originalPrice, setOriginalPrice] = useState("");
 
   const priceCents = parseBRLToCents(rawPrice) ?? 0;
-  const hasEventReady = Boolean(activeEvent || creatingNewEvent);
+  const hasEventReady = Boolean(activeEvent);
 
   const currentStep = !hasEventReady
     ? 1
@@ -446,9 +449,8 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
       : 3;
 
   const availableDates = useMemo(() => {
-    const base = activeEvent?.dates ?? [];
-    return Array.from(new Set([...base, ...addedDates])).sort();
-  }, [activeEvent, addedDates]);
+    return [...(activeEvent?.dates ?? [])].sort();
+  }, [activeEvent]);
 
   const sectorChoices = useMemo(() => {
     return activeEvent?.sectors?.length
@@ -512,11 +514,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     return calcOrderAmounts(priceCents, quantity, pixFee, absorbsBuyerFee);
   }, [priceCents, quantity, absorbsBuyerFee]);
 
-  const currentBoxOffice = activeEvent
-    ? (activeEvent.boxOffice ?? null)
-    : creatingNewEvent
-      ? newEventBoxOffice
-      : null;
+  const currentBoxOffice = activeEvent?.boxOffice ?? null;
 
   const vaultPolicy = useMemo(
     () => getVaultPolicyForEvent(currentBoxOffice, selectedDeliveryMethod),
@@ -539,25 +537,16 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     });
   }
 
-  function handleEventChange(
-    ev: EventOption | null,
-    isNew: boolean,
-    newDateVal?: string,
-    detectedBoxOffice?: string | null,
-  ) {
+  function handleEventChange(ev: EventOption | null) {
     setActiveEvent(ev);
-    setCreatingNewEvent(isNew);
-    setNewEventBoxOffice(isNew ? (detectedBoxOffice ?? null) : null);
-    setAddedDates([]);
+    setAiMatchNotice(null);
     if (ev) {
+      setPrefillQuery("");
       const evDates = ev.dates ?? [];
       setSelectedDates(evDates.length ? [evDates[0]] : []);
       const firstSec = ev.sectors?.[0] ?? "Pista";
       setSector(firstSec);
       setCustomSectorMode(false);
-    } else if (isNew) {
-      setSelectedDates(newDateVal ? [newDateVal] : []);
-      setSector("Pista");
     } else {
       setSelectedDates([]);
     }
@@ -572,17 +561,112 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     });
   }
 
-  function addCustomDate() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(newExtraDate)) return;
-    setAddedDates((prev) => Array.from(new Set([...prev, newExtraDate])).sort());
-    setSelectedDates((prev) =>
-      Array.from(new Set([...prev, newExtraDate])).sort(),
-    );
-    setNewExtraDate("");
-    setAddingDateOpen(false);
-  }
+  async function handleExtractionResult(result: Extraction) {
+    setExtraction(result);
+    if (result.quantity && result.quantity > 0) {
+      const nextQty = Math.min(20, result.quantity);
+      setQuantity(nextQty);
+      syncVaultLinkSlots(nextQty, sellTogether);
+    }
+    if (result.priceCents && result.priceCents > 0) {
+      setRawPrice((result.priceCents / 100).toFixed(2).replace(".", ","));
+    }
+    if (result.sector) {
+      setSector(result.sector);
+      setCustomSectorMode(true);
+    }
+    if (result.ticketType) {
+      setCategory(result.ticketType);
+    }
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+    let matchedOption: EventOption | null = null;
+    let candidateOptions: EventOption[] = [];
+
+    if (result.matchedEventId) {
+      try {
+        const res = await fetch(
+          `/api/eventos/buscar?id=${encodeURIComponent(result.matchedEventId)}`,
+        );
+        if (res.ok) {
+          const items = (await res.json()) as EventOption[];
+          matchedOption = items[0] ?? null;
+        }
+      } catch {
+        // Ignora erro de rede ao hidratar evento
+      }
+    }
+
+    const extractedTitle = result.eventTitle?.trim() ?? "";
+    if (!matchedOption && extractedTitle) {
+      try {
+        const directRes = await fetch(
+          `/api/eventos/buscar?q=${encodeURIComponent(extractedTitle)}`,
+        );
+        if (directRes.ok) {
+          candidateOptions = (await directRes.json()) as EventOption[];
+        }
+        if (candidateOptions.length === 0 && extractedTitle.length >= 3) {
+          const suggestRes = await fetch(
+            `/api/eventos/buscar?suggest=1&q=${encodeURIComponent(extractedTitle)}`,
+          );
+          if (suggestRes.ok) {
+            candidateOptions = (await suggestRes.json()) as EventOption[];
+          }
+        }
+      } catch {
+        // Ignora erro de rede ao buscar sugestões
+      }
+
+      const normExtracted = extractedTitle.toLowerCase();
+      matchedOption =
+        candidateOptions.find(
+          (item) => item.title.trim().toLowerCase() === normExtracted,
+        ) ??
+        (candidateOptions.length === 1 &&
+        (candidateOptions[0].title.toLowerCase().includes(normExtracted) ||
+          normExtracted.includes(candidateOptions[0].title.toLowerCase()))
+          ? candidateOptions[0]
+          : null);
+    }
+
+    if (matchedOption) {
+      setActiveEvent(matchedOption);
+      setPrefillQuery("");
+      setAiMatchNotice(null);
+      const evDates = matchedOption.dates ?? [];
+      if (result.eventDate && evDates.includes(result.eventDate)) {
+        setSelectedDates([result.eventDate]);
+      } else {
+        setSelectedDates(evDates.length ? [evDates[0]] : []);
+      }
+      if (!result.sector) {
+        setSector(matchedOption.sectors?.[0] ?? "Pista");
+        setCustomSectorMode(false);
+      }
+    } else if (extractedTitle) {
+      setActiveEvent(null);
+      setSelectedDates([]);
+      setPrefillQuery(extractedTitle);
+      if (candidateOptions.length > 0) {
+        setAiMatchNotice({
+          tone: "info",
+          text: `Identificamos “${extractedTitle}” no ingresso. Selecione abaixo o evento oficial correspondente.`,
+        });
+      } else {
+        setAiMatchNotice({
+          tone: "warn",
+          text: `O evento “${extractedTitle}” identificado no seu ingresso ainda não está disponível na plataforma. Só é possível anunciar ingressos de eventos oficiais cadastrados pela equipe Zayora.`,
+        });
+      }
+    } else if (!activeEvent) {
+      setAiMatchNotice({
+        tone: "info",
+        text: "Não conseguimos identificar o nome do evento na imagem. Busque e selecione um evento oficial disponível abaixo.",
+      });
+    }
+
+    setPickerKey((key) => key + 1);
+  }
 
   return (
     <form action={action} className="space-y-8">
@@ -591,11 +675,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
         type="hidden"
         name="selectedDates"
         value={JSON.stringify(selectedDates)}
-      />
-      <input
-        type="hidden"
-        name="addedDates"
-        value={JSON.stringify(addedDates)}
       />
       <input type="hidden" name="sector" value={sector} />
       <input type="hidden" name="ticketType" value={category} />
@@ -651,36 +730,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
       {/* Leitor de Print IA */}
       <ScreenshotReader
         onResult={(result) => {
-          setExtraction(result);
-          if (result.quantity && result.quantity > 0) {
-            const nextQty = Math.min(20, result.quantity);
-            setQuantity(nextQty);
-            syncVaultLinkSlots(nextQty, sellTogether);
-          }
-          if (result.priceCents && result.priceCents > 0) {
-            setRawPrice((result.priceCents / 100).toFixed(2).replace(".", ","));
-          }
-          if (result.sector) {
-            setSector(result.sector);
-            setCustomSectorMode(true);
-          }
-          if (result.ticketType) {
-            setCategory(result.ticketType);
-          }
-          if (result.matchedEventId && result.matchedEventTitle) {
-            const matched: EventOption = {
-              id: result.matchedEventId,
-              slug: "",
-              title: result.matchedEventTitle,
-              subtitle: "Identificado a partir do seu print",
-              boxOffice: result.matchedEventBoxOffice ?? null,
-              dates: result.eventDate ? [result.eventDate] : [],
-            };
-            setActiveEvent(matched);
-            setCreatingNewEvent(false);
-            if (result.eventDate) setSelectedDates([result.eventDate]);
-          }
-          setPickerKey((key) => key + 1);
+          void handleExtractionResult(result);
         }}
       />
 
@@ -704,36 +754,63 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
           </h2>
         </div>
 
+        {aiMatchNotice && (
+          <div
+            className={cn(
+              "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs",
+              aiMatchNotice.tone === "warn"
+                ? "border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] text-fg"
+                : "border-border bg-bg-elevated text-fg-muted",
+            )}
+          >
+            {aiMatchNotice.tone === "warn" ? (
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--warning)]"
+                aria-hidden
+              />
+            ) : (
+              <AiBadge className="mt-0.5" />
+            )}
+            <div className="min-w-0 space-y-1">
+              <p className="leading-relaxed">{aiMatchNotice.text}</p>
+              {aiMatchNotice.tone === "warn" && (
+                <p className="text-fg-muted">
+                  <Link
+                    href="/fale-conosco"
+                    className="font-medium text-[color:var(--brand)] hover:underline"
+                  >
+                    Fale conosco
+                  </Link>{" "}
+                  para sugerir o cadastro oficial deste evento.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
         <Field label="Evento" required>
           <EventPicker
             key={pickerKey}
             initial={activeEvent}
-            prefill={{
-              title: extraction?.eventTitle,
-              date: extraction?.eventDate,
-              city: extraction?.city,
-            }}
+            initialQuery={prefillQuery}
             onEventChange={handleEventChange}
           />
         </Field>
 
         {hasEventReady && (
           <>
-            {/* Datas e Passaporte */}
+            {/* Datas e Passaporte (somente datas registradas pelo admin no evento) */}
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label className="text-sm font-medium text-fg">
                   Data do evento
                   <span className="ml-0.5 text-[color:var(--danger)]">*</span>
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setAddingDateOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden />
-                  Cadastrar nova data
-                </button>
+                {availableDates.length > 1 && (
+                  <span className="text-xs text-fg-muted">
+                    Selecione 1 ou mais datas do festival
+                  </span>
+                )}
               </div>
 
               {availableDates.length > 0 && (
@@ -769,35 +846,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                   <strong>Passaporte · {selectedDates.length} dias</strong> — o
                   comprador leva acesso para todas as datas marcadas.
                 </p>
-              )}
-
-              {addingDateOpen && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-bg p-3">
-                  <Input
-                    type="date"
-                    min={todayIso}
-                    value={newExtraDate}
-                    onChange={(e) => setNewExtraDate(e.target.value)}
-                    aria-label="Data adicional"
-                    className="h-9 flex-1 text-xs"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={addCustomDate}
-                  >
-                    Adicionar
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => setAddingDateOpen(false)}
-                    aria-label="Cancelar nova data"
-                    className="rounded-full p-1 text-fg-subtle hover:text-fg"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
               )}
             </div>
 
@@ -1665,7 +1713,6 @@ function WantedForm({ initialEvent }: { initialEvent: EventOption | null }) {
         <Field label="Qual evento você procura?" required>
           <EventPicker
             initial={initialEvent}
-            allowCreate={false}
             onEventChange={(ev) => handleEventChange(ev)}
           />
         </Field>

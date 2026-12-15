@@ -208,31 +208,31 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero com imagem de fundo escurecida + Grade Viva */}
+      {/* Hero com imagem de fundo visível + Grade Viva */}
       <section className="relative overflow-hidden border-b border-border bg-[#0b1017]">
         <Image
-          src="/hero-festival.jpg"
+          src="/hero-dj-deck.jpg"
           alt=""
           fill
           priority
-          quality={65}
+          quality={75}
           sizes="100vw"
-          className="pointer-events-none object-cover object-center opacity-55"
+          className="pointer-events-none object-cover object-center opacity-85"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b1017]/75 via-[#0b1017]/65 to-[#0b1017]/95"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b1017]/60 via-[#0b1017]/45 to-[#0b1017]/80"
         />
         <div
           aria-hidden
-          className="bg-live-grid pointer-events-none absolute inset-0 opacity-45"
+          className="bg-live-grid pointer-events-none absolute inset-0 opacity-35"
         />
         <div
           aria-hidden
           className="gradient-brand pointer-events-none absolute inset-x-0 -top-44 h-96 opacity-20 blur-3xl"
         />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
-          <span className="ring-gradient inline-flex items-center gap-1.5 rounded-pill bg-[#121a24]/85 px-3.5 py-1 text-xs font-medium text-white backdrop-blur">
+          <span className="ring-gradient inline-flex items-center gap-1.5 rounded-pill bg-white/90 px-3.5 py-1 text-xs font-medium text-fg shadow-soft backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-[color:var(--zy-purple)]" aria-hidden />
             Custódia protegida · Vendedores verificados
           </span>
@@ -243,7 +243,7 @@ export default async function HomePage() {
             ingressos
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base text-slate-200 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base text-slate-100 sm:text-lg">
             O Zayora intermedeia a negociação de ponta a ponta: o pagamento fica
             retido em custódia e o vendedor só recebe depois que o comprador
             confirma o ingresso.

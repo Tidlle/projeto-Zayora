@@ -38,7 +38,18 @@ export default async function ModerationPage() {
   }
 
   return (
-    <ul className="space-y-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-bg-elevated px-4 py-3">
+        <p className="text-sm text-fg-muted">
+          <strong className="font-semibold text-fg">{listings.length}</strong>{" "}
+          {listings.length === 1 ? "anúncio aguardando revisão" : "anúncios aguardando revisão"}
+        </p>
+        <span className="text-xs text-fg-subtle">
+          Ordenado do mais antigo para o mais recente
+        </span>
+      </div>
+
+      <ul className="space-y-4">
       {listings.map((listing) => {
         const ticketLabel = formatTicketCategory(listing.ticketType);
         const risk = listing.aiRiskScore;
@@ -95,7 +106,7 @@ export default async function ModerationPage() {
               </div>
 
               {listing.aiRiskReason && (
-                <p className="mt-3 rounded-xl bg-bg px-3 py-2.5 text-sm text-fg-muted">
+                <p className="mt-3 rounded-xl border border-border bg-bg-elevated px-3.5 py-2.5 text-sm text-fg-muted">
                   {listing.aiRiskReason}
                 </p>
               )}
@@ -145,7 +156,12 @@ export default async function ModerationPage() {
                     aria-label="Motivo da recusa"
                     className="h-9 min-w-[180px] flex-1"
                   />
-                  <Button type="submit" size="sm" variant="secondary">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    variant="outline"
+                    className="border-[color-mix(in_srgb,var(--danger)_35%,transparent)] text-[color:var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
+                  >
                     Recusar
                   </Button>
                 </form>
@@ -154,6 +170,7 @@ export default async function ModerationPage() {
           </li>
         );
       })}
-    </ul>
+      </ul>
+    </div>
   );
 }

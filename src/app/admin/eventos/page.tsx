@@ -12,7 +12,16 @@ import {
   type AdminEventItem,
 } from "./event-manager";
 
-export const metadata: Metadata = { title: "Gestão de eventos e capas" };
+export const metadata: Metadata = {
+  title: "Catálogo oficial de eventos",
+};
+
+const brIsoDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 function formatExtraDates(raw: string | null): string {
   if (!raw) return "";
@@ -72,7 +81,7 @@ export default async function AdminEventsPage(
     slug: ev.slug,
     title: ev.title,
     description: ev.description,
-    dateIso: ev.date.toISOString().slice(0, 10),
+    dateIso: brIsoDateFormatter.format(ev.date),
     dateLabel: formatDateShort(ev.date),
     extraDatesText: formatExtraDates(ev.extraDates),
     category: ev.category,
@@ -89,10 +98,14 @@ export default async function AdminEventsPage(
 
   const filters = [
     { key: "todos", label: "Todos" },
-    {
-      key: "pendentes",
-      label: `Capas sugeridas (${pendingCount})`,
-    },
+    ...(pendingCount > 0
+      ? [
+          {
+            key: "pendentes",
+            label: `Capas pendentes (${pendingCount})`,
+          },
+        ]
+      : []),
     {
       key: "sem-capa",
       label: `Sem capa (${noCoverCount})`,
@@ -161,7 +174,7 @@ export default async function AdminEventsPage(
         <EmptyState
           icon={<CalendarDays className="h-8 w-8" />}
           title="Nenhum evento encontrado neste filtro"
-          description="Use o botão “Novo evento oficial” acima para cadastrar um evento ou importar direto do link da bilheteria."
+          description="Cole o link da bilheteria no painel “Cadastrar evento pelo link da bilheteria oficial” acima para importar os dados e liberar anúncios."
         />
       )}
     </div>

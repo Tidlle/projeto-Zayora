@@ -5,14 +5,17 @@ import { importOfficialEventFromUrl } from "@/lib/event-metadata";
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user || user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Acesso restrito." }, { status: 403 });
+    return NextResponse.json(
+      { error: "Acesso restrito a administradores." },
+      { status: 403 },
+    );
   }
 
   const body = (await request.json().catch(() => ({}))) as { url?: string };
   const rawUrl = String(body.url ?? "").trim();
   if (!rawUrl) {
     return NextResponse.json(
-      { error: "Informe o link oficial do evento." },
+      { error: "Informe o link oficial do evento na bilheteria." },
       { status: 400 },
     );
   }

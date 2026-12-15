@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ai } from "@/lib/ai";
@@ -10,12 +9,7 @@ import {
   triggerCompetitorReactions,
   type CompetitorRule,
 } from "@/lib/competitor-pricing";
-import { daysUntil, formatBRL, parseBRLToCents, slugify } from "@/lib/format";
-import {
-  assertSafePublicHttpsUrl,
-  detectBoxOfficeFromUrl,
-  importOfficialEventFromUrl,
-} from "@/lib/event-metadata";
+import { daysUntil, formatBRL, parseBRLToCents } from "@/lib/format";
 import { getVaultPolicyForEvent } from "@/lib/box-offices";
 import { logger } from "@/lib/logger";
 import { saveUpload } from "@/lib/uploads";
@@ -23,12 +17,14 @@ import { encryptVaultLinks, validateVaultTransferLinks } from "@/lib/vault";
 import { revalidateCatalog } from "@/lib/queries";
 import {
   DELIVERY_METHODS,
-  EVENT_CATEGORIES,
   matchesPriceAlert,
   type DeliveryMethod,
 } from "@/lib/domain";
 
 export type ListingState = { error?: string; success?: string } | undefined;
+
+const UNAVAILABLE_EVENT_ERROR =
+  "Selecione um evento disponível cadastrado na plataforma.";
 
 const VALID_COMPETITOR_RULES: CompetitorRule[] = [
   "OFF",
@@ -39,6 +35,17 @@ const VALID_COMPETITOR_RULES: CompetitorRule[] = [
 ];
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const saoPauloIsoFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toSaoPauloIsoDate(date: Date): string {
+  return saoPauloIsoFormatter.format(date);
+}
 
 function parseDatesList(raw: FormDataEntryValue | null): string[] {
   if (!raw) return [];
@@ -57,169 +64,45 @@ function parseDatesList(raw: FormDataEntryValue | null): string[] {
   }
 }
 
-const newEventSchema = z.object({
-  title: z.string().trim().min(3, "Informe o nome do evento."),
-  date: z.string().regex(ISO_DATE_RE, "Informe a data do evento."),
-  city: z.string().trim().min(2, "Selecione ou informe a cidade do evento."),
-  state: z.string().trim().length(2, "Selecione o estado (UF) do evento."),
-  venueName: z.string().trim().optional(),
-  category: z.string().optional(),
-});
+function getAllowedEventDates(date: Date, extraDatesRaw: string | null): string[] {
+  const primaryIso = toSaoPauloIsoDate(date);
+  let extra: string[] = [];
+  if (extraDatesRaw) {
+    try {
+      const parsed = JSON.parse(extraDatesRaw);
+      if (Array.isArray(parsed)) {
+        extra = parsed
+          .map((d) => String(d).trim())
+          .filter((d) => ISO_DATE_RE.test(d));
+      }
+    } catch {
+      extra = [];
+    }
+  }
+  return Array.from(new Set([primaryIso, ...extra])).sort();
+}
 
-async function resolveEventAndDates(
-  formData: FormData,
-  userId: string,
-  userRole: string,
-): Promise<{ eventId: string; selectedDates: string[] }> {
+async function resolveEventAndDates(formData: FormData) {
   const existingId = String(formData.get("eventId") ?? "").trim();
-  const submittedSelectedDates = parseDatesList(formData.get("selectedDates"));
-  const addedDates = parseDatesList(formData.get("addedDates"));
-
-  if (existingId) {
-    const event = await prisma.event.findUnique({ where: { id: existingId } });
-    if (!event) throw new Error("Evento não encontrado.");
-
-    // Se o vendedor cadastrou novas datas no festival, anexamos ao evento.
-    if (addedDates.length > 0) {
-      let currentExtra: string[] = [];
-      if (event.extraDates) {
-        try {
-          const parsed = JSON.parse(event.extraDates);
-          if (Array.isArray(parsed)) currentExtra = parsed;
-        } catch {
-          currentExtra = [];
-        }
-      }
-      const primaryIso = event.date.toISOString().slice(0, 10);
-      const merged = Array.from(
-        new Set([...currentExtra, ...addedDates]),
-      ).filter((d) => d !== primaryIso);
-
-      await prisma.event.update({
-        where: { id: event.id },
-        data: { extraDates: merged.length ? JSON.stringify(merged) : null },
-      });
-    }
-
-    const finalDates = submittedSelectedDates.length
-      ? submittedSelectedDates
-      : [event.date.toISOString().slice(0, 10)];
-
-    return { eventId: event.id, selectedDates: finalDates };
+  if (!existingId) {
+    throw new Error(UNAVAILABLE_EVENT_ERROR);
   }
 
-  const parsed = newEventSchema.safeParse({
-    title: formData.get("newEventTitle"),
-    date: formData.get("newEventDate"),
-    city: formData.get("newEventCity"),
-    state: formData.get("newEventState"),
-    venueName: formData.get("newEventVenue") || undefined,
-    category: formData.get("newEventCategory") || undefined,
-  });
-
-  if (!parsed.success) throw new Error(parsed.error.issues[0].message);
-
-  const data = parsed.data;
-  const date = new Date(`${data.date}T21:00:00`);
-  if (Number.isNaN(date.getTime())) throw new Error("Data do evento inválida.");
-  if (date.getTime() < Date.now() - 2 * 60 * 60 * 1000) {
-    throw new Error("A data do evento precisa ser hoje ou no futuro.");
+  const event = await prisma.event.findUnique({ where: { id: existingId } });
+  if (!event || event.status !== "PUBLISHED") {
+    throw new Error(UNAVAILABLE_EVENT_ERROR);
   }
 
-  const state = data.state.toUpperCase();
-  const category = EVENT_CATEGORIES.some((item) => item.value === data.category)
-    ? data.category!
-    : "SHOW";
+  const allowedDates = getAllowedEventDates(event.date, event.extraDates);
+  const submittedSelectedDates = parseDatesList(
+    formData.get("selectedDates"),
+  ).filter((d) => allowedDates.includes(d));
 
-  let officialUrl: string | null = null;
-  let boxOffice: string | null = null;
-  let imageUrl: string | null = null;
-  let pendingImageUrl: string | null = null;
+  const finalDates = submittedSelectedDates.length
+    ? submittedSelectedDates
+    : [toSaoPauloIsoDate(event.date)];
 
-  const rawOfficialUrl = String(
-    formData.get("newEventOfficialUrl") ?? "",
-  ).trim();
-  if (!rawOfficialUrl && userRole !== "ADMIN") {
-    throw new Error(
-      "Informe o link oficial do evento na bilheteria (ex.: Sympla, Ingresse, Ticketmaster).",
-    );
-  }
-  if (rawOfficialUrl) {
-    const safeUrl = await assertSafePublicHttpsUrl(rawOfficialUrl);
-    officialUrl = safeUrl.toString();
-    boxOffice = detectBoxOfficeFromUrl(officialUrl);
-
-    const imported = await importOfficialEventFromUrl(officialUrl).catch(
-      () => null,
-    );
-    if (imported) {
-      boxOffice = imported.boxOffice ?? boxOffice;
-      if (imported.imageUrl) {
-        if (userRole === "ADMIN") {
-          imageUrl = imported.imageUrl;
-        } else {
-          pendingImageUrl = imported.imageUrl;
-        }
-      }
-    }
-  }
-
-  let venueId: string | null = null;
-  if (data.venueName) {
-    const slug = slugify(`${data.venueName}-${data.city}`);
-    const venue = await prisma.venue.upsert({
-      where: { slug },
-      update: {},
-      create: { name: data.venueName, slug, city: data.city, state },
-    });
-    venueId = venue.id;
-  }
-
-  const base = slugify(data.title);
-  let slug = base;
-  for (
-    let attempt = 1;
-    await prisma.event.findUnique({ where: { slug } });
-    attempt++
-  ) {
-    slug = `${base}-${attempt}`;
-  }
-
-  const description = await ai().describeEvent({
-    title: data.title,
-    category,
-    city: data.city,
-    state,
-    venue: data.venueName ?? null,
-    date,
-  });
-
-  const extra = addedDates.filter((d) => d !== data.date);
-
-  const event = await prisma.event.create({
-    data: {
-      slug,
-      title: data.title,
-      date,
-      extraDates: extra.length ? JSON.stringify(extra) : null,
-      imageUrl,
-      pendingImageUrl,
-      officialUrl,
-      boxOffice,
-      city: data.city,
-      state,
-      category,
-      venueId,
-      description,
-      createdById: userId,
-    },
-  });
-
-  const allSelected = Array.from(
-    new Set([data.date, ...submittedSelectedDates, ...extra]),
-  ).sort();
-
-  return { eventId: event.id, selectedDates: allSelected };
+  return { event, selectedDates: finalDates };
 }
 
 export async function createListing(
@@ -235,15 +118,17 @@ export async function createListing(
     };
   }
 
-  let eventId: string;
+  let resolvedEvent: Awaited<ReturnType<typeof resolveEventAndDates>>["event"];
   let selectedDates: string[];
   try {
-    const resolved = await resolveEventAndDates(formData, user.id, user.role);
-    eventId = resolved.eventId;
+    const resolved = await resolveEventAndDates(formData);
+    resolvedEvent = resolved.event;
     selectedDates = resolved.selectedDates;
   } catch (error) {
     return { error: (error as Error).message };
   }
+
+  const eventId = resolvedEvent.id;
 
   const priceCents = parseBRLToCents(String(formData.get("price") ?? ""));
   if (!priceCents || priceCents < 500) {
@@ -336,8 +221,8 @@ export async function createListing(
     proofUrl = upload.url;
   }
 
-  const [event, marketListings, completedSales] = await Promise.all([
-    prisma.event.findUniqueOrThrow({ where: { id: eventId } }),
+  const event = resolvedEvent;
+  const [marketListings, completedSales] = await Promise.all([
     prisma.listing.findMany({
       where: { eventId, status: "APPROVED" },
       select: { priceCents: true },
@@ -551,10 +436,12 @@ export async function createWantedAlert(
   const user = await requireUser("/entrar?next=/anunciar");
 
   const eventId = String(formData.get("eventId") ?? "").trim();
-  if (!eventId) return { error: "Escolha o evento que você procura." };
+  if (!eventId) return { error: UNAVAILABLE_EVENT_ERROR };
 
   const event = await prisma.event.findUnique({ where: { id: eventId } });
-  if (!event) return { error: "Evento não encontrado." };
+  if (!event || event.status !== "PUBLISHED") {
+    return { error: UNAVAILABLE_EVENT_ERROR };
+  }
 
   const rawPrice = String(formData.get("maxPrice") ?? "").trim();
   const maxPriceCents = rawPrice ? parseBRLToCents(rawPrice) : null;
@@ -567,7 +454,10 @@ export async function createWantedAlert(
     Math.max(1, Number(formData.get("quantity") ?? 1) || 1),
   );
 
-  const selectedDates = parseDatesList(formData.get("selectedDates"));
+  const allowedDates = getAllowedEventDates(event.date, event.extraDates);
+  const selectedDates = parseDatesList(formData.get("selectedDates")).filter(
+    (d) => allowedDates.includes(d),
+  );
   const eventDatesJson = selectedDates.length
     ? JSON.stringify(selectedDates)
     : null;

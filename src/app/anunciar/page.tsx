@@ -12,6 +12,17 @@ export const metadata: Metadata = {
     "Venda seu ingresso com pagamento garantido pela plataforma ou crie um alerta de compra.",
 };
 
+const saoPauloIsoFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toSaoPauloIsoDate(date: Date): string {
+  return saoPauloIsoFormatter.format(date);
+}
+
 function parseJsonDates(raw: string | null | undefined): string[] {
   if (!raw) return [];
   try {
@@ -32,12 +43,20 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
 
   let initialEvent: EventOption | null = null;
   if (slug) {
-    const event = await prisma.event.findUnique({
-      where: { slug },
+    const todayIso = toSaoPauloIsoDate(new Date());
+    const startOfToday = new Date(`${todayIso}T00:00:00-03:00`);
+
+    const event = await prisma.event.findFirst({
+      where: {
+        slug,
+        status: "PUBLISHED",
+        date: { gte: startOfToday },
+      },
       select: {
         id: true,
         slug: true,
         title: true,
+        status: true,
         date: true,
         extraDates: true,
         city: true,
@@ -50,8 +69,8 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
         },
       },
     });
-    if (event) {
-      const primaryIso = event.date.toISOString().slice(0, 10);
+    if (event && event.status === "PUBLISHED") {
+      const primaryIso = toSaoPauloIsoDate(event.date);
       const dates = Array.from(
         new Set([primaryIso, ...parseJsonDates(event.extraDates)]),
       ).sort();

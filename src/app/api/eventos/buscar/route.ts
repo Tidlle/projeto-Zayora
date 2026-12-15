@@ -2,6 +2,17 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { formatDateShort } from "@/lib/format";
 
+const saoPauloIsoFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toSaoPauloIsoDate(date: Date): string {
+  return saoPauloIsoFormatter.format(date);
+}
+
 function parseJsonDates(raw: string | null | undefined): string[] {
   if (!raw) return [];
   try {
@@ -15,49 +26,65 @@ function parseJsonDates(raw: string | null | undefined): string[] {
 }
 
 /**
- * Autocomplete rico de eventos usado no formulário de anúncio:
+ * Autocomplete rico de eventos oficiais publicados usado no formulário de anúncio:
+ * - Por ID (`id="..."`): devolve o evento publicado correspondente com todos os metadados.
  * - Sem query (`q=""`): devolve os eventos "Em alta" (ordenados por demanda).
- * - Com `suggest=1`: busca aproximada por palavras para o aviso "IA · Você quis dizer?" ao criar novo evento.
+ * - Com `suggest=1`: busca aproximada por palavras para casar títulos extraídos por IA.
  * - Traz datas existentes, setores, categorias e preços praticados para o Termômetro ao vivo.
  */
 export async function GET(request: Request) {
   const searchParams = new URL(request.url).searchParams;
+  const id = searchParams.get("id")?.trim() ?? "";
   const query = searchParams.get("q")?.trim() ?? "";
   const suggest = searchParams.get("suggest") === "1";
 
-  const tokens = query
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length >= 3)
-    .slice(0, 4);
+  const todayIso = toSaoPauloIsoDate(new Date());
+  const startOfToday = new Date(`${todayIso}T00:00:00-03:00`);
 
-  const where = {
-    status: "PUBLISHED",
-    date: { gte: new Date() },
-    ...(query
-      ? suggest && tokens.length > 0
-        ? {
-            OR: tokens.flatMap((token) => [
-              { title: { contains: token } },
-              { venue: { is: { name: { contains: token } } } },
-            ]),
-          }
-        : {
-            OR: [
-              { title: { contains: query } },
-              { city: { contains: query } },
-              { venue: { is: { name: { contains: query } } } },
-            ],
-          }
-      : {}),
-  };
+  const words = query
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+
+  const tokens = words.filter((t) => t.length >= 3).slice(0, 4);
+
+  const where = id
+    ? {
+        id,
+        status: "PUBLISHED",
+        date: { gte: startOfToday },
+      }
+    : {
+        status: "PUBLISHED",
+        date: { gte: startOfToday },
+        ...(query
+          ? suggest && tokens.length > 0
+            ? {
+                OR: tokens.flatMap((token) => [
+                  { title: { contains: token } },
+                  { city: { contains: token } },
+                  { venue: { is: { name: { contains: token } } } },
+                ]),
+              }
+            : {
+                AND: words.map((word) => ({
+                  OR: [
+                    { title: { contains: word } },
+                    { city: { contains: word } },
+                    { venue: { is: { name: { contains: word } } } },
+                  ],
+                })),
+              }
+          : {}),
+      };
 
   const events = await prisma.event.findMany({
     where,
-    orderBy: query
+    orderBy: query || id
       ? { date: "asc" }
       : [{ interests: { _count: "desc" } }, { date: "asc" }],
-    take: 8,
+    take: id ? 1 : 8,
     select: {
       id: true,
       slug: true,
@@ -82,7 +109,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json(
     events.map((event) => {
-      const primaryIso = event.date.toISOString().slice(0, 10);
+      const primaryIso = toSaoPauloIsoDate(event.date);
       const allDates = Array.from(
         new Set([primaryIso, ...parseJsonDates(event.extraDates)]),
       ).sort();

@@ -74,7 +74,7 @@ export default async function DisputesPage() {
                 </Badge>
               </div>
 
-              <p className="mt-4 whitespace-pre-wrap rounded-xl bg-bg px-3.5 py-3 text-sm text-fg-muted">
+              <p className="mt-4 whitespace-pre-wrap rounded-xl border border-border bg-bg-elevated px-3.5 py-3 text-sm text-fg-muted">
                 {dispute.description}
               </p>
 
@@ -114,7 +114,8 @@ export default async function DisputesPage() {
                     name="favor"
                     value="comprador"
                     size="sm"
-                    variant="secondary"
+                    variant="outline"
+                    className="border-[color-mix(in_srgb,var(--danger)_35%,transparent)] text-[color:var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                   >
                     Reembolsar comprador
                   </Button>
@@ -123,7 +124,7 @@ export default async function DisputesPage() {
                   </Button>
                 </form>
               ) : (
-                <p className="mt-4 rounded-xl bg-bg px-3.5 py-3 text-sm text-fg">
+                <p className="mt-4 rounded-xl border border-border bg-bg-elevated px-3.5 py-3 text-sm text-fg">
                   <strong>Resolução:</strong> {dispute.resolution}
                   {dispute.resolvedAt && (
                     <span className="block text-xs text-fg-subtle">

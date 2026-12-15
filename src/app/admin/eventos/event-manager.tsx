@@ -26,6 +26,7 @@ import {
   Textarea,
 } from "@/components/ui/primitives";
 import { FileDropzone } from "@/components/ui/interactive";
+import { detectBoxOfficeNameFromUrl } from "@/lib/box-offices";
 import { EVENT_CATEGORIES } from "@/lib/domain";
 import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
 import {
@@ -64,6 +65,8 @@ type ImportApiResult = {
   title?: string | null;
   description?: string | null;
   dateIso?: string | null;
+  extraDatesIso?: string[];
+  category?: string | null;
   venueName?: string | null;
   city?: string | null;
   state?: string | null;
@@ -90,39 +93,67 @@ function Feedback({ state }: { state: AdminEventState }) {
 }
 
 export function CreateEventPanel() {
-  const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState<AdminEventState, FormData>(
-    createAdminEvent,
-    undefined,
-  );
-
+  const [open, setOpen] = useState(true);
   const [officialUrl, setOfficialUrl] = useState("");
+  const [pulledFromUrl, setPulledFromUrl] = useState("");
   const [importing, setImporting] = useState(false);
   const [importMsg, setImportMsg] = useState<{
-    tone: "ok" | "err";
+    tone: "ok" | "warn" | "err";
     text: string;
   } | null>(null);
 
   const [title, setTitle] = useState("");
   const [dateIso, setDateIso] = useState("");
   const [extraDates, setExtraDates] = useState("");
-  const [category, setCategory] = useState("SHOW");
-  const [uf, setUf] = useState("SP");
-  const [city, setCity] = useState("São Paulo");
+  const [category, setCategory] = useState("");
+  const [uf, setUf] = useState("");
+  const [city, setCity] = useState("");
   const [customCity, setCustomCity] = useState(false);
   const [venueName, setVenueName] = useState("");
   const [boxOffice, setBoxOffice] = useState("");
   const [description, setDescription] = useState("");
   const [importedImageUrl, setImportedImageUrl] = useState("");
 
-  const stateCities = citiesForState(uf);
+  const [state, action, pending] = useActionState<AdminEventState, FormData>(
+    async (prevState, formData) => {
+      const result = await createAdminEvent(prevState, formData);
+      if (result?.success) {
+        setOfficialUrl("");
+        setPulledFromUrl("");
+        setTitle("");
+        setDateIso("");
+        setExtraDates("");
+        setCategory("");
+        setUf("");
+        setCity("");
+        setCustomCity(false);
+        setVenueName("");
+        setBoxOffice("");
+        setDescription("");
+        setImportedImageUrl("");
+        setImportMsg(null);
+      }
+      return result;
+    },
+    undefined,
+  );
+
+  const stateCities = uf ? citiesForState(uf) : [];
+
+  function handleUrlChange(nextUrl: string) {
+    setOfficialUrl(nextUrl);
+    const detected = detectBoxOfficeNameFromUrl(nextUrl);
+    if (detected && !boxOffice) {
+      setBoxOffice(detected);
+    }
+  }
 
   async function handleImportFromLink() {
     const trimmed = officialUrl.trim();
     if (!trimmed) {
       setImportMsg({
         tone: "err",
-        text: "Cole primeiro o link oficial do evento (https://...).",
+        text: "Cole primeiro o link oficial do evento na bilheteria (https://...).",
       });
       return;
     }
@@ -139,25 +170,46 @@ export function CreateEventPanel() {
       if (!res.ok || !data.ok) {
         setImportMsg({
           tone: "err",
-          text: data.error ?? "Não foi possível extrair dados desse link.",
+          text: data.error ?? "Não foi possível extrair os dados desse link.",
         });
         return;
       }
 
-      if (data.officialUrl) setOfficialUrl(data.officialUrl);
+      const resolvedUrl = data.officialUrl || trimmed;
+      setOfficialUrl(resolvedUrl);
+      setPulledFromUrl(resolvedUrl);
+
       if (data.title) setTitle(data.title);
       if (data.description) setDescription(data.description);
       if (data.boxOffice) setBoxOffice(data.boxOffice);
       if (data.dateIso) setDateIso(data.dateIso);
+      if (Array.isArray(data.extraDatesIso)) {
+        setExtraDates(data.extraDatesIso.join(", "));
+      }
+      if (
+        data.category &&
+        EVENT_CATEGORIES.some((cat) => cat.value === data.category)
+      ) {
+        setCategory(data.category);
+      }
       if (data.venueName) setVenueName(data.venueName);
+
       if (data.state && BRAZIL_STATES.some((s) => s.uf === data.state)) {
         setUf(data.state);
-        const cities = citiesForState(data.state);
+        const presetCities = citiesForState(data.state);
         if (data.city) {
-          setCity(data.city);
-          setCustomCity(!cities.includes(data.city));
+          const matchedPreset = presetCities.find(
+            (c) => c.toLowerCase() === data.city!.trim().toLowerCase(),
+          );
+          if (matchedPreset) {
+            setCity(matchedPreset);
+            setCustomCity(false);
+          } else {
+            setCity(data.city);
+            setCustomCity(true);
+          }
         } else {
-          setCity(cities[0] ?? "");
+          setCity(presetCities[0] ?? "");
           setCustomCity(false);
         }
       } else if (data.city) {
@@ -167,20 +219,34 @@ export function CreateEventPanel() {
 
       if (data.imageUrl) {
         setImportedImageUrl(data.imageUrl);
+      }
+
+      const missing: string[] = [];
+      if (!data.title && !title) missing.push("nome");
+      if (!data.dateIso && !dateIso) missing.push("data principal");
+      if (!data.state && !uf) missing.push("estado (UF)");
+      if (!data.city && !city) missing.push("cidade");
+
+      if (missing.length > 0) {
+        setImportMsg({
+          tone: "warn",
+          text: `Dados parciais extraídos do link. Complete manualmente antes de salvar: ${missing.join(", ")}.`,
+        });
+      } else if (data.imageUrl) {
         setImportMsg({
           tone: "ok",
-          text: "Capa oficial e informações importadas do link com sucesso!",
+          text: "Dados oficiais e capa extraídos do link! Revise os campos abaixo antes de publicar.",
         });
       } else {
         setImportMsg({
           tone: "ok",
-          text: "Informações lidas do link (nenhuma capa og:image encontrada — você pode enviar a arte abaixo).",
+          text: "Dados do evento extraídos do link (nenhuma capa og:image pública encontrada — envie uma arte opcionalmente abaixo).",
         });
       }
     } catch {
       setImportMsg({
         tone: "err",
-        text: "Falha de rede ao consultar o link oficial.",
+        text: "Falha de rede ao consultar o link oficial da bilheteria.",
       });
     } finally {
       setImporting(false);
@@ -188,18 +254,25 @@ export function CreateEventPanel() {
   }
 
   return (
-    <Card className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold text-fg">
-            Catálogo oficial de eventos
+    <Card className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="brand">Exclusivo para administradores</Badge>
+            <span className="text-xs text-fg-muted">
+              Sympla · Ingresse · Eventim · Ticketmaster · Total Acesso · Shotgun · Blueticket
+            </span>
+          </div>
+          <h2 className="font-display text-lg font-semibold text-fg sm:text-xl">
+            Cadastrar evento pelo link da bilheteria oficial
           </h2>
-          <p className="text-xs text-fg-muted">
-            Cadastre eventos antecipadamente ou puxe a capa oficial direto pelo
-            link da bilheteria (Sympla, Ingresse, Ticketmaster, Eventim,
-            Shotgun).
+          <p className="max-w-2xl text-xs text-fg-muted">
+            Cole o link oficial da bilheteria para puxar automaticamente título,
+            datas, local, cidade/UF, categoria e capa oficial. Assim que salvo, o
+            evento fica disponível para usuários anunciarem ingressos.
           </p>
         </div>
+
         <Button
           type="button"
           size="sm"
@@ -209,67 +282,107 @@ export function CreateEventPanel() {
           {open ? (
             <>
               <ChevronDown className="h-4 w-4 rotate-180" aria-hidden />
-              Fechar cadastro
+              Recolher painel
             </>
           ) : (
             <>
               <Plus className="h-4 w-4" aria-hidden />
-              Novo evento oficial
+              Cadastrar pelo link oficial
             </>
           )}
         </Button>
       </div>
 
+      {!open && state?.success && (
+        <div className="mt-4">
+          <Feedback state={state} />
+        </div>
+      )}
+
       {open && (
-        <form action={action} className="mt-5 space-y-5 border-t border-border pt-5">
+        <form
+          action={action}
+          className="mt-5 space-y-5 border-t border-border pt-5"
+        >
           <input
             type="hidden"
             name="importedImageUrl"
             value={importedImageUrl}
           />
+          <input type="hidden" name="pulledFromUrl" value={pulledFromUrl} />
 
-          {/* Opção 3: Importação automática via link oficial */}
-          <div className="rounded-xl border border-border bg-bg p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[color:var(--brand)]">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              Importar capa e dados automaticamente pelo link oficial
+          {/* Passo 1: Link oficial obrigatório + Puxar dados do link */}
+          <div className="space-y-3 rounded-xl border border-border bg-bg-elevated p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="admin-official-url"
+                className="flex items-center gap-1.5 text-sm font-semibold text-fg"
+              >
+                <Sparkles
+                  className="h-4 w-4 text-[color:var(--brand)]"
+                  aria-hidden
+                />
+                Link oficial na bilheteria
+                <span className="text-[color:var(--danger)]">*</span>
+              </label>
+              {boxOffice && (
+                <Badge tone="info">Bilheteria: {boxOffice}</Badge>
+              )}
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
+
+            <div className="flex flex-col gap-2.5 sm:flex-row">
               <Input
+                id="admin-official-url"
                 name="officialUrl"
                 type="url"
+                required
                 value={officialUrl}
-                onChange={(e) => setOfficialUrl(e.target.value)}
-                placeholder="https://www.sympla.com.br/evento/... ou https://www.ingresse.com/..."
-                className="flex-1"
+                onChange={(e) => handleUrlChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && officialUrl.trim() && !pulledFromUrl) {
+                    e.preventDefault();
+                    void handleImportFromLink();
+                  }
+                }}
+                placeholder="https://www.sympla.com.br/evento/... ou https://www.eventim.com.br/..."
+                className="flex-1 bg-surface"
               />
               <Button
                 type="button"
-                variant="secondary"
+                variant="primary"
                 size="md"
                 disabled={importing}
                 onClick={handleImportFromLink}
+                className="shrink-0"
               >
                 {importing ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                    Importando...
+                    Puxando dados...
                   </>
                 ) : (
                   <>
                     <Link2 className="h-4 w-4" aria-hidden />
-                    Puxar pelo link
+                    Puxar dados do link
                   </>
                 )}
               </Button>
             </div>
 
+            <p className="text-xs text-fg-muted">
+              Clique em <strong>Puxar dados do link</strong> para preencher e
+              revisar as informações abaixo, ou publique diretamente pelo link
+              oficial.
+            </p>
+
             {importMsg && (
               <p
-                className={`text-xs ${
+                className={`rounded-lg border px-3 py-2 text-xs ${
                   importMsg.tone === "ok"
-                    ? "text-[color:var(--success)]"
-                    : "text-[color:var(--danger)]"
+                    ? "border-[color-mix(in_srgb,var(--success)_35%,transparent)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] text-[color:var(--success)]"
+                    : importMsg.tone === "warn"
+                      ? "border-[color-mix(in_srgb,var(--warning)_35%,transparent)] bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] text-[color:var(--warning)]"
+                      : "border-[color-mix(in_srgb,var(--danger)_35%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[color:var(--danger)]"
                 }`}
               >
                 {importMsg.text}
@@ -278,10 +391,10 @@ export function CreateEventPanel() {
 
             {importedImageUrl && (
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-2.5">
-                <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-surface-hover">
+                <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-border bg-bg-elevated">
                   <Image
                     src={importedImageUrl}
-                    alt="Capa oficial importada"
+                    alt="Prévia da capa oficial importada"
                     fill
                     unoptimized
                     className="object-cover"
@@ -289,16 +402,16 @@ export function CreateEventPanel() {
                 </div>
                 <div className="min-w-0 flex-1 text-xs">
                   <p className="font-medium text-fg">
-                    Capa oficial pronta para publicar
+                    Capa oficial importada da bilheteria
                   </p>
-                  <p className="text-fg-subtle">
-                    Extraída do link oficial e salva no armazenamento seguro.
+                  <p className="text-fg-muted">
+                    Armazenada com segurança e pronta para a vitrine do evento.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setImportedImageUrl("")}
-                  className="rounded-pill px-2.5 py-1 text-xs text-fg-subtle hover:bg-surface-hover hover:text-fg"
+                  className="rounded-pill border border-border bg-bg-elevated px-2.5 py-1 text-xs text-fg-muted transition hover:text-fg"
                 >
                   Remover
                 </button>
@@ -306,180 +419,214 @@ export function CreateEventPanel() {
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nome do evento" required>
-              <Input
-                name="title"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex.: Lollapalooza Brasil 2027"
-              />
-            </Field>
-            <Field label="Categoria">
-              <Select
-                name="category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
+          {/* Passo 2: Revisão / ajuste fino dos campos extraídos */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
+                Dados do evento (revise ou ajuste se necessário)
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Nome do evento"
+                hint="Extraído automaticamente do link oficial."
               >
-                {EVENT_CATEGORIES.map((cat) => (
-                  <option key={cat.value} value={cat.value}>
-                    {cat.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
+                <Input
+                  name="title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ex.: Lollapalooza Brasil 2027"
+                />
+              </Field>
+              <Field label="Categoria">
+                <Select
+                  name="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value="">Detectar automaticamente pelo link</option>
+                  {EVENT_CATEGORIES.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Data principal" required>
-              <Input
-                name="date"
-                type="date"
-                required
-                value={dateIso}
-                onChange={(e) => setDateIso(e.target.value)}
-              />
-            </Field>
-            <Field
-              label="Datas adicionais de festival (opcional)"
-              hint="Formato AAAA-MM-DD separadas por vírgula."
-            >
-              <Input
-                name="extraDates"
-                value={extraDates}
-                onChange={(e) => setExtraDates(e.target.value)}
-                placeholder="Ex.: 2027-03-21, 2027-03-22"
-              />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-[170px_1fr]">
-            <Field label="Estado (UF)" required>
-              <Select
-                name="state"
-                value={uf}
-                onChange={(e) => {
-                  const nextUf = e.target.value;
-                  setUf(nextUf);
-                  const list = citiesForState(nextUf);
-                  setCity(list[0] ?? "");
-                  setCustomCity(false);
-                }}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Data principal"
+                hint="Extraída do link (ou selecione manualmente)."
               >
-                {BRAZIL_STATES.map((st) => (
-                  <option key={st.uf} value={st.uf}>
-                    {st.name} ({st.uf})
-                  </option>
-                ))}
-              </Select>
-            </Field>
+                <Input
+                  name="date"
+                  type="date"
+                  value={dateIso}
+                  onChange={(e) => setDateIso(e.target.value)}
+                />
+              </Field>
+              <Field
+                label="Datas adicionais de festival (opcional)"
+                hint="Formato AAAA-MM-DD separadas por vírgula."
+              >
+                <Input
+                  name="extraDates"
+                  value={extraDates}
+                  onChange={(e) => setExtraDates(e.target.value)}
+                  placeholder="Ex.: 2027-03-27, 2027-03-28"
+                />
+              </Field>
+            </div>
 
-            <Field label="Cidade" required>
-              {customCity ? (
-                <div className="flex gap-2">
+            <div className="grid gap-4 sm:grid-cols-[210px_1fr]">
+              <Field label="Estado (UF)">
+                <Select
+                  name="state"
+                  value={uf}
+                  onChange={(e) => {
+                    const nextUf = e.target.value;
+                    setUf(nextUf);
+                    if (!nextUf) {
+                      setCity("");
+                      setCustomCity(false);
+                      return;
+                    }
+                    const list = citiesForState(nextUf);
+                    setCity(list[0] ?? "");
+                    setCustomCity(false);
+                  }}
+                >
+                  <option value="">Detectar pelo link...</option>
+                  {BRAZIL_STATES.map((st) => (
+                    <option key={st.uf} value={st.uf}>
+                      {st.name} ({st.uf})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label="Cidade">
+                {!uf ? (
                   <Input
                     name="city"
-                    required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Nome da cidade"
+                    placeholder="Preenchida ao puxar dados do link (ou escolha a UF)"
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCustomCity(false);
-                      setCity(stateCities[0] ?? "");
-                    }}
-                    className="shrink-0 text-xs text-[color:var(--brand)] hover:underline"
-                  >
-                    Lista
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <Select
-                    name="city"
-                    required
-                    value={city || stateCities[0] || ""}
-                    onChange={(e) => setCity(e.target.value)}
-                  >
-                    {stateCities.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </Select>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCustomCity(true);
-                      setCity("");
-                    }}
-                    className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-xs font-medium text-fg hover:border-border-strong"
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden /> Outra
-                  </button>
-                </div>
-              )}
-            </Field>
-          </div>
+                ) : customCity ? (
+                  <div className="flex gap-2">
+                    <Input
+                      name="city"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Digite o nome da cidade"
+                    />
+                    {stateCities.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomCity(false);
+                          setCity(stateCities[0] ?? "");
+                        }}
+                        className="inline-flex h-11 shrink-0 items-center rounded-xl border border-border bg-surface px-3 text-xs font-medium text-[color:var(--brand)] hover:border-border-strong"
+                      >
+                        Usar lista
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <Select
+                      name="city"
+                      value={city || stateCities[0] || ""}
+                      onChange={(e) => setCity(e.target.value)}
+                    >
+                      {stateCities.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </Select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomCity(true);
+                        setCity("");
+                      }}
+                      className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-xs font-medium text-fg hover:border-border-strong"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden /> Outra cidade
+                    </button>
+                  </div>
+                )}
+              </Field>
+            </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Local / Arena (opcional)">
-              <Input
-                name="venueName"
-                value={venueName}
-                onChange={(e) => setVenueName(e.target.value)}
-                placeholder="Ex.: Autódromo de Interlagos"
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Local / Arena (opcional)">
+                <Input
+                  name="venueName"
+                  value={venueName}
+                  onChange={(e) => setVenueName(e.target.value)}
+                  placeholder="Ex.: Autódromo de Interlagos"
+                />
+              </Field>
+              <Field label="Bilheteria oficial">
+                <Input
+                  name="boxOffice"
+                  value={boxOffice}
+                  onChange={(e) => setBoxOffice(e.target.value)}
+                  placeholder="Detectada pelo domínio (Sympla, Ingresse, Eventim...)"
+                />
+              </Field>
+            </div>
+
+            <Field label="Descrição do evento (opcional)">
+              <Textarea
+                name="description"
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Resumo importado da bilheteria (se ficar em branco, geramos automaticamente)."
               />
             </Field>
-            <Field label="Bilheteria oficial (opcional)">
-              <Input
-                name="boxOffice"
-                value={boxOffice}
-                onChange={(e) => setBoxOffice(e.target.value)}
-                placeholder="Ex.: Ticketmaster, Sympla, Ingresse..."
+
+            <Field
+              label="Substituir capa manualmente (opcional)"
+              hint="Se você enviar uma imagem aqui, ela terá prioridade sobre a capa extraída do link."
+            >
+              <FileDropzone
+                name="coverFile"
+                accept="image/png,image/jpeg,image/webp"
+                compact
+                label="Arraste uma arte de capa ou clique para escolher"
+                hint="PNG, JPG ou WebP até 8 MB"
               />
             </Field>
           </div>
-
-          <Field label="Descrição do evento (opcional)">
-            <Textarea
-              name="description"
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Resumo curto do evento (se deixar em branco, geramos automaticamente)."
-            />
-          </Field>
-
-          <Field
-            label="Ou envie uma capa oficial manualmente (opcional)"
-            hint="Se você enviar um arquivo aqui, ele terá prioridade sobre a imagem importada do link."
-          >
-            <FileDropzone
-              name="coverFile"
-              accept="image/png,image/jpeg,image/webp"
-              compact
-              label="Arraste a arte oficial do evento ou clique para escolher"
-              hint="PNG, JPG ou WebP até 8 MB (exclusivo para administradores)"
-            />
-          </Field>
 
           <Feedback state={state} />
 
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              Fechar
             </Button>
-            <Button type="submit" size="sm" disabled={pending}>
-              {pending ? "Salvando evento..." : "Publicar evento oficial"}
+            <Button type="submit" size="md" disabled={pending || importing}>
+              {pending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                  Salvando evento...
+                </>
+              ) : (
+                "Publicar evento oficial"
+              )}
             </Button>
           </div>
         </form>
@@ -564,10 +711,10 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
 
   return (
     <li>
-      <Card className="p-4 sm:p-5 space-y-4">
+      <Card className="space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
-            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-hover sm:h-20 sm:w-32">
+            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-bg-elevated sm:h-20 sm:w-32">
               {event.imageUrl ? (
                 <Image
                   src={event.imageUrl}
@@ -643,7 +790,7 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
           </Button>
         </div>
 
-        {/* Fila de aprovação de capa sugerida via link oficial de vendedor */}
+        {/* Fila de aprovação de capa sugerida pendente (legado) */}
         {event.pendingImageUrl && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color-mix(in_srgb,var(--brand)_40%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] p-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -658,7 +805,7 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
               </div>
               <div className="min-w-0 text-xs">
                 <p className="font-semibold text-fg">
-                  Capa oficial extraída de link sugerido por vendedor
+                  Capa oficial extraída de link pendente de aprovação
                 </p>
                 <p className="text-fg-muted">
                   Ainda invisível na vitrine pública até sua aprovação.
@@ -702,13 +849,13 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
               value={removeCover ? "1" : "0"}
             />
 
-            <div className="rounded-xl border border-border bg-bg p-3.5 space-y-3">
+            <div className="space-y-3 rounded-xl border border-border bg-bg-elevated p-3.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-fg">
                 <ImagePlus
                   className="h-3.5 w-3.5 text-[color:var(--brand)]"
                   aria-hidden
                 />
-                Capa oficial do evento
+                Link oficial e capa do evento
               </p>
 
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -718,7 +865,7 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
                   value={officialUrl}
                   onChange={(e) => setOfficialUrl(e.target.value)}
                   placeholder="Link oficial na bilheteria (https://...)"
-                  className="flex-1"
+                  className="flex-1 bg-surface"
                 />
                 <Button
                   type="button"
@@ -756,7 +903,7 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
               {previewCover && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-2.5">
                   <div className="flex items-center gap-3">
-                    <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-md">
+                    <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-md border border-border">
                       <Image
                         src={previewCover}
                         alt=""
@@ -843,7 +990,7 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
               </Field>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
+            <div className="grid gap-3 sm:grid-cols-[110px_1fr_1fr]">
               <Field label="UF" required>
                 <Select name="state" defaultValue={event.state}>
                   {BRAZIL_STATES.map((st) => (
@@ -855,6 +1002,13 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
               </Field>
               <Field label="Cidade" required>
                 <Input name="city" defaultValue={event.city} required />
+              </Field>
+              <Field label="Local / Arena">
+                <Input
+                  name="venueName"
+                  defaultValue={event.venueName ?? ""}
+                  placeholder="Ex.: Allianz Parque"
+                />
               </Field>
             </div>
 
