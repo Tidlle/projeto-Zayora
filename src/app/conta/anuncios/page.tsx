@@ -102,7 +102,6 @@ export default async function ListingsPage() {
                           Criado {relativeTime(listing.createdAt)}
                         </p>
                         {(listing.vaultEnabled ||
-                          listing.absorbsBuyerFee ||
                           listing.autoAcceptMinCents ||
                           listing.competitorRule !== "OFF" ||
                           datesCount > 1) && (
@@ -116,9 +115,6 @@ export default async function ListingsPage() {
                               <Badge tone="brand">
                                 Passaporte · {datesCount} dias
                               </Badge>
-                            )}
-                            {listing.absorbsBuyerFee && (
-                              <Badge tone="success">Sem taxa p/ comprador</Badge>
                             )}
                             {listing.autoAcceptMinCents && (
                               <Badge tone="info">

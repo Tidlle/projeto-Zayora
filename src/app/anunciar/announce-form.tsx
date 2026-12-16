@@ -435,8 +435,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     "NOTIFY" | "UNDERCUT"
   >("NOTIFY");
   const [minPrice, setMinPrice] = useState("");
-
-  const [absorbsBuyerFee, setAbsorbsBuyerFee] = useState(false);
   const [originalPrice, setOriginalPrice] = useState("");
 
   const priceCents = parseBRLToCents(rawPrice) ?? 0;
@@ -495,9 +493,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
           : "Aviso de ingresso mais barato",
       );
     }
-    if (absorbsBuyerFee) {
-      parts.push("Sem taxa para o comprador");
-    }
     return parts.length ? parts.join(" · ") : "Propostas e automações desligadas";
   }, [
     sellTogether,
@@ -505,14 +500,13 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     autoAcceptMin,
     reactCompetitor,
     competitorAction,
-    absorbsBuyerFee,
   ]);
 
   const netPreview = useMemo(() => {
     if (priceCents < 500) return null;
     const pixFee = calcPaymentFeeCents(priceCents * quantity, "PIX");
-    return calcOrderAmounts(priceCents, quantity, pixFee, absorbsBuyerFee);
-  }, [priceCents, quantity, absorbsBuyerFee]);
+    return calcOrderAmounts(priceCents, quantity, pixFee, false);
+  }, [priceCents, quantity]);
 
   const currentBoxOffice = activeEvent?.boxOffice ?? null;
 
@@ -702,9 +696,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
         name="competitorRule"
         value={computedCompetitorRule}
       />
-      {absorbsBuyerFee && (
-        <input type="hidden" name="absorbsBuyerFee" value="on" />
-      )}
 
       {/* Barra de Progresso 1 a 3 */}
       <div className="space-y-2">
@@ -1502,31 +1493,7 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
                   )}
                 </div>
 
-                {/* 3. Assumir taxa do comprador */}
-                <div className="py-4">
-                  <label className="flex cursor-pointer items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-fg">
-                        Assumir a tarifa do comprador
-                        <Badge tone="success">Selo Sem taxa</Badge>
-                      </p>
-                      <p className="mt-0.5 text-xs text-fg-muted">
-                        Seu anúncio ganha o selo <strong>“Sem taxa”</strong> e
-                        prioridade na página do evento. A tarifa de
-                        processamento do pagamento sai do seu repasse apenas
-                        quando vendido.
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={absorbsBuyerFee}
-                      onChange={(e) => setAbsorbsBuyerFee(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
-                    />
-                  </label>
-                </div>
-
-                {/* 4. Valor original na bilheteria */}
+                {/* 3. Valor original na bilheteria */}
                 <div className="py-4">
                   <Field
                     label="Valor original do ingresso na bilheteria (opcional)"

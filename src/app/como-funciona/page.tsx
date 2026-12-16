@@ -106,16 +106,17 @@ export default function HowItWorksPage() {
       <section className="mt-16">
         <SectionTitle
           title="A menor taxa do mercado de revenda"
-          description={`Outras plataformas chegam a cobrar até 20% de taxa de serviço. No Zayora a taxa de intermediação é fixa em ${Math.round(PLATFORM_FEE_RATE * 100)}% e sai apenas do vendedor — o comprador paga somente o valor do ingresso mais a tarifa operacional do meio de pagamento escolhido (Pix ou Cartão).`}
+          description={`Outras plataformas chegam a cobrar até 20% de taxa de serviço. No Zayora a taxa de intermediação é fixa em ${Math.round(PLATFORM_FEE_RATE * 100)}% do vendedor e ${Math.round(PLATFORM_FEE_RATE * 100)}% do comprador (mais a tarifa operacional do meio de pagamento escolhido no checkout).`}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Card className="ring-gradient p-6">
             <p className="text-sm text-fg-muted">Zayora</p>
             <p className="mt-1 font-display text-5xl font-semibold text-gradient-brand">
-              {Math.round(PLATFORM_FEE_RATE * 100)}%
+              {Math.round(PLATFORM_FEE_RATE * 100)}% + {Math.round(PLATFORM_FEE_RATE * 100)}%
             </p>
             <p className="mt-3 text-sm text-fg-muted">
-              Taxa fixa e transparente, sem surpresas, cobrada apenas em vendas
+              {Math.round(PLATFORM_FEE_RATE * 100)}% do vendedor e{" "}
+              {Math.round(PLATFORM_FEE_RATE * 100)}% do comprador, cobrada apenas em vendas
               concluídas.
             </p>
           </Card>

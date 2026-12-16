@@ -19,7 +19,12 @@ import {
   HoldToConfirmButton,
   useToast,
 } from "@/components/ui/interactive";
-import { calcPaymentFeeCents, DISPUTE_REASONS } from "@/lib/domain";
+import {
+  BUYER_FEE_RATE,
+  calcBuyerServiceFeeCents,
+  calcPaymentFeeCents,
+  DISPUTE_REASONS,
+} from "@/lib/domain";
 import { formatBRL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -82,9 +87,11 @@ export function PaymentPanel({
   );
   const [copied, setCopied] = useState(false);
 
-  const rawFee = calcPaymentFeeCents(subtotalCents, method);
-  const feeCents = absorbsBuyerFee ? 0 : rawFee;
-  const totalCents = subtotalCents + feeCents;
+  const buyerServiceFeeCents = calcBuyerServiceFeeCents(subtotalCents);
+  const feeCents = calcPaymentFeeCents(subtotalCents, method);
+  const totalCents = subtotalCents + buyerServiceFeeCents + feeCents;
+  const buyerFeePct = Math.round(BUYER_FEE_RATE * 100);
+  void absorbsBuyerFee;
   const hasPendingExternal = Boolean(
     existingCharge?.pixCopyPaste || existingCharge?.paymentUrl,
   );
@@ -122,17 +129,13 @@ export function PaymentPanel({
                 key: "PIX" as const,
                 icon: QrCode,
                 label: "Pix",
-                hint: absorbsBuyerFee
-                  ? "Sem taxa extra"
-                  : `Taxa fixa ${formatBRL(calcPaymentFeeCents(subtotalCents, "PIX"))}`,
+                hint: `Taxa fixa ${formatBRL(calcPaymentFeeCents(subtotalCents, "PIX"))}`,
               },
               {
                 key: "CARTAO" as const,
                 icon: CreditCard,
                 label: "Cartão",
-                hint: absorbsBuyerFee
-                  ? "Sem taxa extra"
-                  : `Taxa ${formatBRL(calcPaymentFeeCents(subtotalCents, "CARTAO"))}`,
+                hint: `Taxa ${formatBRL(calcPaymentFeeCents(subtotalCents, "CARTAO"))}`,
               },
             ]
           ).map((option) => (
@@ -169,6 +172,10 @@ export function PaymentPanel({
           <div className="flex justify-between">
             <span>Ingressos</span>
             <span>{formatBRL(subtotalCents)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Taxa de serviço Zayora ({buyerFeePct}%)</span>
+            <span>{formatBRL(buyerServiceFeeCents)}</span>
           </div>
           <div className="flex justify-between">
             <span>Taxa do meio de pagamento ({method === "PIX" ? "Pix" : "Cartão"})</span>

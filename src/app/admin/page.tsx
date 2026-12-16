@@ -104,7 +104,7 @@ export default async function AdminHome() {
       icon: CheckCircle2,
     },
     {
-      label: `Receita da plataforma (${Math.round(PLATFORM_FEE_RATE * 100)}%)`,
+      label: `Receita da plataforma (${Math.round(PLATFORM_FEE_RATE * 100)}% + ${Math.round(PLATFORM_FEE_RATE * 100)}%)`,
       value: formatBRL(completed._sum.feeCents ?? 0),
       hint: "Taxas acumuladas",
       icon: TrendingUp,

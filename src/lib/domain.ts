@@ -3,8 +3,10 @@
  * SQLite não tem enums, então os estados vivem aqui como uniões tipadas + rótulos.
  */
 
-/** Taxa da plataforma cobrada do vendedor sobre o valor do anúncio. */
+/** Taxa da plataforma cobrada de cada parte (4% do vendedor e 4% do comprador). */
 export const PLATFORM_FEE_RATE = 0.04;
+export const SELLER_FEE_RATE = PLATFORM_FEE_RATE;
+export const BUYER_FEE_RATE = PLATFORM_FEE_RATE;
 
 /** Fatia da taxa repassada a quem indicou o comprador. */
 export const REFERRAL_SHARE_RATE = 0.2;
@@ -227,28 +229,37 @@ export const DISPUTE_STATUS_LABEL: Record<DisputeStatus, string> = {
   CANCELADA: "Cancelada",
 };
 
+export function calcSellerServiceFeeCents(subtotalCents: number): number {
+  return Math.round(subtotalCents * SELLER_FEE_RATE);
+}
+
+export function calcBuyerServiceFeeCents(subtotalCents: number): number {
+  return Math.round(subtotalCents * BUYER_FEE_RATE);
+}
+
 /**
- * Quebra do valor base de um pedido. A taxa do Zayora (4%) sai do vendedor;
- * a tarifa do meio de pagamento (Pix/Cartão) vai para o comprador por padrão,
- * ou é descontada do vendedor quando o anúncio tem o selo "Sem taxa" (`absorbsBuyerFee`).
+ * Quebra do valor de um pedido:
+ * - Vendedor paga 4% (`SELLER_FEE_RATE`) descontados do repasse líquido;
+ * - Comprador paga 4% (`BUYER_FEE_RATE`) + tarifa do meio de pagamento (Pix/Cartão).
+ * `feeCents` armazena a receita total da plataforma no pedido (vendedor + comprador).
  */
 export function calcOrderAmounts(
   unitPriceCents: number,
   quantity: number,
   paymentFeeCents = 0,
-  absorbsBuyerFee = false,
+  _absorbsBuyerFee = false,
 ) {
+  void _absorbsBuyerFee;
   const subtotalCents = unitPriceCents * quantity;
-  const feeCents = Math.round(subtotalCents * PLATFORM_FEE_RATE);
+  const sellerFeeCents = calcSellerServiceFeeCents(subtotalCents);
+  const buyerFeeCents = calcBuyerServiceFeeCents(subtotalCents);
+  const feeCents = sellerFeeCents + buyerFeeCents;
   return {
     subtotalCents,
     feeCents,
     paymentFeeCents,
-    totalCents: absorbsBuyerFee ? subtotalCents : subtotalCents + paymentFeeCents,
-    sellerPayoutCents: Math.max(
-      0,
-      subtotalCents - feeCents - (absorbsBuyerFee ? paymentFeeCents : 0),
-    ),
+    totalCents: subtotalCents + buyerFeeCents + paymentFeeCents,
+    sellerPayoutCents: Math.max(0, subtotalCents - sellerFeeCents),
   };
 }
 

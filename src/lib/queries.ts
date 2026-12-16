@@ -210,7 +210,7 @@ const fetchHomeCatalogRaw = unstable_cache(
           quantity: { gt: 0 },
           event: { status: "PUBLISHED", date: { gte: now } },
         },
-        orderBy: [{ absorbsBuyerFee: "desc" }, { priceCents: "asc" }],
+        orderBy: [{ priceCents: "asc" }],
         take: 24,
         select: {
           id: true,
@@ -256,7 +256,6 @@ const fetchHomeCatalogRaw = unstable_cache(
     const dealListings: HomeDealItem[] = rawDeals
       .filter(
         (item) =>
-          item.absorbsBuyerFee ||
           (item.previousPriceCents !== null &&
             item.previousPriceCents > item.priceCents) ||
           (item.originalPriceCents !== null &&

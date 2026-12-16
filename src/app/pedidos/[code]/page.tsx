@@ -20,12 +20,15 @@ import { findBoxOfficeGuide } from "@/lib/box-offices";
 import { decryptVaultLinks } from "@/lib/vault";
 import { formatBRL, formatDateLong, formatDateTime } from "@/lib/format";
 import {
+  BUYER_FEE_RATE,
   DELIVERY_METHODS,
   DISPUTE_STATUS_LABEL,
   ORDER_STATUS_HINT,
   ORDER_STATUS_LABEL,
   ORDER_STATUS_TONE,
-  PLATFORM_FEE_RATE,
+  SELLER_FEE_RATE,
+  calcBuyerServiceFeeCents,
+  calcSellerServiceFeeCents,
   formatTicketCategory,
   autoReleaseAt,
   deliveryDeadlineAt,
@@ -446,32 +449,33 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                 <dd className="text-fg">{formatBRL(order.subtotalCents)}</dd>
               </div>
               {isSeller ? (
+                <div className="flex justify-between">
+                  <dt className="text-fg-muted">
+                    Taxa Zayora ({Math.round(SELLER_FEE_RATE * 100)}%)
+                  </dt>
+                  <dd className="text-fg">
+                    −{formatBRL(calcSellerServiceFeeCents(order.subtotalCents))}
+                  </dd>
+                </div>
+              ) : (
                 <>
                   <div className="flex justify-between">
                     <dt className="text-fg-muted">
-                      Taxa Zayora ({Math.round(PLATFORM_FEE_RATE * 100)}%)
+                      Taxa de serviço Zayora ({Math.round(BUYER_FEE_RATE * 100)}%)
                     </dt>
-                    <dd className="text-fg">−{formatBRL(order.feeCents)}</dd>
+                    <dd className="text-fg">
+                      {formatBRL(calcBuyerServiceFeeCents(order.subtotalCents))}
+                    </dd>
                   </div>
-                  {order.listing.absorbsBuyerFee && order.paymentFeeCents > 0 && (
+                  {order.paymentFeeCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-fg-muted">Tarifa assumida (Sem taxa)</dt>
+                      <dt className="text-fg-muted">Taxa de processamento</dt>
                       <dd className="text-fg">
-                        −{formatBRL(order.paymentFeeCents)}
+                        {formatBRL(order.paymentFeeCents)}
                       </dd>
                     </div>
                   )}
                 </>
-              ) : (
-                !order.listing.absorbsBuyerFee &&
-                order.paymentFeeCents > 0 && (
-                  <div className="flex justify-between">
-                    <dt className="text-fg-muted">Taxa de processamento</dt>
-                    <dd className="text-fg">
-                      {formatBRL(order.paymentFeeCents)}
-                    </dd>
-                  </div>
-                )
               )}
               <div className="mt-3 flex justify-between border-t border-border pt-3">
                 <dt className="font-medium text-fg">

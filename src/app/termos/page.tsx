@@ -182,9 +182,10 @@ export default function TermsPage() {
               <p>
                 <strong className="text-fg">Do comprador:</strong> o Zayora{" "}
                 <strong className="text-fg">não cobra taxa de serviço</strong>{" "}
-                do comprador. Incide apenas a tarifa operacional do meio de
-                pagamento escolhido no checkout, exibida de forma transparente
-                antes da confirmação:{" "}
+                do comprador, além da taxa de serviço de{" "}
+                <strong className="text-fg">4%</strong> da plataforma e da
+                tarifa operacional do meio de pagamento escolhido no checkout,
+                exibidas de forma transparente antes da confirmação:{" "}
                 <strong className="text-fg">
                   {formatBRL(PIX_GATEWAY_FEE_CENTS)}
                 </strong>{" "}
@@ -192,11 +193,7 @@ export default function TermsPage() {
                 <strong className="text-fg">
                   {formatBRL(CARD_GATEWAY_FIXED_CENTS)} + {cardRatePct}%
                 </strong>{" "}
-                no Cartão de Crédito. Quando o vendedor ativa opcionalmente o
-                recurso <em>“Sem taxa”</em> no anúncio, essa tarifa operacional
-                do meio de pagamento passa a ser custeada pelo próprio vendedor
-                (descontada do repasse líquido na conclusão) e o comprador paga
-                apenas o subtotal dos ingressos.
+                no Cartão de Crédito.
               </p>
             </>
           ),

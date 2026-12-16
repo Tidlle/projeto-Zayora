@@ -10,6 +10,7 @@ import { payments } from "@/lib/payments";
 import { decryptVaultLinks, encryptVaultLinks } from "@/lib/vault";
 import {
   calcOrderAmounts,
+  calcSellerServiceFeeCents,
   REFERRAL_SHARE_RATE,
   type OrderStatus,
 } from "@/lib/domain";
@@ -31,6 +32,7 @@ export type SettleableOrder = {
   buyerId: string;
   sellerId: string;
   quantity: number;
+  subtotalCents?: number;
   totalCents: number;
   feeCents: number;
   sellerPayoutCents: number;
@@ -63,7 +65,11 @@ async function payReferralCommission(order: SettleableOrder) {
   });
   if (!buyer?.referredById) return;
 
-  const amountCents = Math.round(order.feeCents * REFERRAL_SHARE_RATE);
+  const baseFeeCents =
+    order.subtotalCents !== undefined
+      ? calcSellerServiceFeeCents(order.subtotalCents)
+      : Math.round(order.feeCents / 2);
+  const amountCents = Math.round(baseFeeCents * REFERRAL_SHARE_RATE);
   if (amountCents <= 0) return;
 
   await prisma.$transaction([

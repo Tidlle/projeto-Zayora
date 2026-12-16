@@ -211,13 +211,7 @@ export async function createListing(
     minPriceCents = parsedMin;
   }
 
-  const absorbsBuyerFee = formData.get("absorbsBuyerFee") === "on";
-  if (absorbsBuyerFee && priceCents < 1000) {
-    return {
-      error:
-        'Para ativar o selo "Sem taxa", o preço do ingresso precisa ser de no mínimo R$ 10,00.',
-    };
-  }
+  const absorbsBuyerFee = false;
 
   let originalPriceCents: number | null = null;
   const rawOriginal = String(formData.get("originalPrice") ?? "").trim();

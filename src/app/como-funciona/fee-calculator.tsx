@@ -3,13 +3,16 @@
 import { useState } from "react";
 import { ArrowRight, Minus, Plus, Sparkles, TrendingUp } from "lucide-react";
 import {
+  BUYER_FEE_RATE,
+  calcBuyerServiceFeeCents,
   calcOrderAmounts,
   calcPaymentFeeCents,
-  PLATFORM_FEE_RATE,
+  calcSellerServiceFeeCents,
+  SELLER_FEE_RATE,
 } from "@/lib/domain";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
 import { ButtonLink } from "@/components/ui/button";
-import { Badge, Card, Input } from "@/components/ui/primitives";
+import { Card, Input } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 const PRESETS_CENTS = [10000, 20000, 35000, 60000];
@@ -19,7 +22,6 @@ export function FeeCalculator() {
   const [mode, setMode] = useState<"seller" | "buyer">("seller");
   const [rawValue, setRawValue] = useState("250,00");
   const [quantity, setQuantity] = useState(1);
-  const [absorbsFee, setAbsorbsFee] = useState(false);
 
   const unitCents = Math.min(5_000_00, Math.max(0, parseBRLToCents(rawValue) ?? 0));
   const subtotalCents = unitCents * quantity;
@@ -27,7 +29,10 @@ export function FeeCalculator() {
   const cardFee =
     subtotalCents > 0 ? calcPaymentFeeCents(subtotalCents, "CARTAO") : 0;
 
-  const amounts = calcOrderAmounts(unitCents, quantity, pixFee, absorbsFee);
+  const amounts = calcOrderAmounts(unitCents, quantity, pixFee, false);
+  const sellerFeeCents = calcSellerServiceFeeCents(subtotalCents);
+  const buyerFeeCents = calcBuyerServiceFeeCents(subtotalCents);
+  const cardAmounts = calcOrderAmounts(unitCents, quantity, cardFee, false);
   const otherPlatformNetCents = Math.max(
     0,
     subtotalCents - Math.round(subtotalCents * OTHER_PLATFORM_RATE),
@@ -38,8 +43,9 @@ export function FeeCalculator() {
   );
 
   const sliderCents = Math.min(150000, Math.max(3000, unitCents || 3000));
-  const feePct = Math.round(PLATFORM_FEE_RATE * 100);
-  const netPct = 100 - feePct;
+  const sellerFeePct = Math.round(SELLER_FEE_RATE * 100);
+  const buyerFeePct = Math.round(BUYER_FEE_RATE * 100);
+  const netPct = 100 - sellerFeePct;
 
   function applyCents(cents: number) {
     setRawValue((cents / 100).toFixed(2).replace(".", ","));
@@ -175,25 +181,6 @@ export function FeeCalculator() {
 
       {mode === "seller" ? (
         <div className="space-y-4">
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-bg px-4 py-3">
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-fg sm:text-sm">
-                Simular com Selo “Sem taxa”
-                <Badge tone="success">Destaque na vitrine</Badge>
-              </p>
-              <p className="text-xs text-fg-subtle">
-                Você assume a tarifa Pix do comprador ({formatBRL(pixFee)}) para
-                vender mais rápido.
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={absorbsFee}
-              onChange={(e) => setAbsorbsFee(e.target.checked)}
-              className="h-4 w-4 shrink-0 accent-[color:var(--brand)]"
-            />
-          </label>
-
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-[color-mix(in_srgb,var(--success)_40%,transparent)] bg-[color-mix(in_srgb,var(--success)_8%,transparent)] p-4">
               <p className="text-xs font-medium text-fg-muted">
@@ -203,11 +190,8 @@ export function FeeCalculator() {
                 {formatBRL(amounts.sellerPayoutCents)}
               </p>
               <p className="mt-1.5 text-xs text-fg-subtle">
-                Subtotal {formatBRL(amounts.subtotalCents)} − taxa {feePct}% (
-                {formatBRL(amounts.feeCents)})
-                {absorbsFee && pixFee > 0
-                  ? ` − Pix (${formatBRL(pixFee)})`
-                  : ""}
+                Subtotal {formatBRL(amounts.subtotalCents)} − taxa {sellerFeePct}% (
+                {formatBRL(sellerFeeCents)})
               </p>
             </div>
 
@@ -250,27 +234,26 @@ export function FeeCalculator() {
               </dd>
             </div>
             <div className="flex justify-between gap-3 text-fg-muted">
-              <dt>Taxa de serviço Zayora p/ comprador</dt>
-              <dd className="font-medium text-[color:var(--success)]">
-                Grátis (R$ 0,00)
+              <dt>Taxa de serviço Zayora ({buyerFeePct}%)</dt>
+              <dd className="font-medium text-fg">
+                {formatBRL(buyerFeeCents)}
               </dd>
             </div>
             <div className="flex justify-between gap-3 border-t border-border pt-2.5 font-medium text-fg">
               <dt>Total no Pix (+ tarifa gateway {formatBRL(pixFee)})</dt>
               <dd className="font-display text-xl font-semibold text-[color:var(--success)]">
-                {formatBRL(amounts.subtotalCents + pixFee)}
+                {formatBRL(amounts.totalCents)}
               </dd>
             </div>
             <div className="flex justify-between gap-3 text-xs text-fg-muted">
               <dt>Total no Cartão (+ {formatBRL(cardFee)})</dt>
-              <dd>{formatBRL(amounts.subtotalCents + cardFee)}</dd>
+              <dd>{formatBRL(cardAmounts.totalCents)}</dd>
             </div>
           </dl>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <p className="text-xs text-fg-subtle">
-              Em anúncios com selo <strong>Sem taxa</strong>, até a tarifa do
-              Pix/Cartão sai R$ 0,00 para você.
+              Taxa transparente de {buyerFeePct}% para o comprador e {sellerFeePct}% para o vendedor.
             </p>
             <ButtonLink href="/eventos" variant="secondary" size="md">
               Explorar ingressos <ArrowRight className="h-4 w-4" aria-hidden />

@@ -15,7 +15,6 @@ import {
   Sparkles,
   TrendingDown,
   Trophy,
-  Zap,
 } from "lucide-react";
 import { BOX_OFFICE_GUIDES } from "@/lib/box-offices";
 import { formatBRL, formatDateShort } from "@/lib/format";
@@ -363,12 +362,12 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* Ideia 2 — Caiu de Preço & Sem Taxa */}
+      {/* Ideia 2 — Ofertas com preço reduzido */}
       {dealListings.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
           <SectionTitle
-            title="Caiu de preço & Sem taxa"
-            description="Ingressos selecionados com tarifa zero para o comprador ou abaixo do valor anterior."
+            title="Ofertas com preço reduzido"
+            description="Ingressos com valor reduzido em relação ao preço anterior ou ao valor original."
             action={
               <Link
                 href="/eventos"
@@ -402,12 +401,6 @@ export default async function HomePage() {
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {deal.absorbsBuyerFee && (
-                        <Badge tone="success">
-                          <Zap className="h-3 w-3" aria-hidden />
-                          Sem taxa
-                        </Badge>
-                      )}
                       {discountPct > 0 && (
                         <Badge tone="brand">
                           <TrendingDown className="h-3 w-3" aria-hidden />−
