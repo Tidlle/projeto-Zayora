@@ -6,7 +6,13 @@ import { requireAdmin } from "@/lib/auth";
 import { ai } from "@/lib/ai";
 import { notify, notifyMany } from "@/lib/notifications";
 import { formatBRL, slugify } from "@/lib/format";
-import { EVENT_CATEGORIES, type EventCategory } from "@/lib/domain";
+import {
+  DEFAULT_EVENT_SECTORS,
+  DEFAULT_TICKET_CATEGORIES,
+  EVENT_CATEGORIES,
+  parseEventStringList,
+  type EventCategory,
+} from "@/lib/domain";
 import { BRAZIL_STATES } from "@/lib/brazil-locations";
 import {
   assertSafePublicHttpsUrl,
@@ -184,6 +190,36 @@ function isInternalEventCoverUrl(url: string): boolean {
   return /^\/api\/arquivos\/eventos\/[0-9a-f-]{36}\.(png|jpg|webp)$/i.test(
     url.trim(),
   );
+}
+
+function parseAdminOptionList(
+  raw: FormDataEntryValue | null,
+  fallback: readonly string[],
+): string[] {
+  if (raw === null) return [...fallback];
+  const text = String(raw).trim();
+  if (!text) return [];
+  if (text.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) {
+        return parseEventStringList(text, []);
+      }
+    } catch {
+      // fallback abaixo
+    }
+  }
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of text.split(/[\n,;]+/)) {
+    const clean = part.trim().slice(0, 50);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out;
 }
 
 /** Cria um evento oficial pelo painel administrativo a partir do link oficial da bilheteria. */
@@ -373,6 +409,26 @@ export async function createAdminEvent(
     });
   }
 
+  const sectors = parseAdminOptionList(
+    formData.get("sectors"),
+    DEFAULT_EVENT_SECTORS,
+  );
+  if (!sectors.length) {
+    return {
+      error: "Informe pelo menos um tipo de ingresso / setor para o evento.",
+    };
+  }
+
+  const ticketCategories = parseAdminOptionList(
+    formData.get("ticketCategories"),
+    DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
+  );
+  if (!ticketCategories.length) {
+    return {
+      error: "Informe pelo menos uma categoria de ingresso para o evento.",
+    };
+  }
+
   await prisma.event.create({
     data: {
       slug,
@@ -380,6 +436,8 @@ export async function createAdminEvent(
       description,
       date,
       extraDates,
+      sectors: JSON.stringify(sectors),
+      ticketCategories: JSON.stringify(ticketCategories),
       category: finalCategory,
       imageUrl,
       officialUrl,
@@ -521,12 +579,37 @@ export async function updateAdminEvent(
     }
   }
 
+  const sectors = parseAdminOptionList(
+    formData.get("sectors"),
+    parseEventStringList(existing.sectors, DEFAULT_EVENT_SECTORS),
+  );
+  if (!sectors.length) {
+    return {
+      error: "Informe pelo menos um tipo de ingresso / setor para o evento.",
+    };
+  }
+
+  const ticketCategories = parseAdminOptionList(
+    formData.get("ticketCategories"),
+    parseEventStringList(
+      existing.ticketCategories,
+      DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
+    ),
+  );
+  if (!ticketCategories.length) {
+    return {
+      error: "Informe pelo menos uma categoria de ingresso para o evento.",
+    };
+  }
+
   await prisma.event.update({
     where: { id: existing.id },
     data: {
       title,
       date,
       extraDates,
+      sectors: JSON.stringify(sectors),
+      ticketCategories: JSON.stringify(ticketCategories),
       category,
       state,
       city,
@@ -582,4 +665,31 @@ export async function rejectPendingEventCover(formData: FormData) {
   });
   revalidatePath("/admin");
   revalidatePath("/admin/eventos");
+}
+
+/** Habilita ou desabilita recebimento antecipado (antes do evento) apenas para vendedores de confiança. */
+export async function toggleEarlyPayout(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "").trim();
+  const enabled = formData.get("enabled") === "1";
+  if (!userId) return;
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { earlyPayoutEnabled: enabled },
+  });
+
+  await notify({
+    userId,
+    type: "ACCOUNT",
+    title: enabled
+      ? "Recebimento antecipado liberado"
+      : "Recebimento antecipado desativado",
+    body: enabled
+      ? "Sua conta foi marcada como confiável pela equipe Zayora: quando o comprador confirmar o ingresso, você poderá receber antes do evento."
+      : "Seus pagamentos voltam a seguir a regra padrão de liberação após o evento.",
+    link: "/conta/carteira",
+  });
+
+  revalidatePath("/admin/usuarios");
 }

@@ -19,6 +19,7 @@ export default async function AdminLayout({
     { href: "/admin/eventos", label: "Eventos" },
     { href: "/admin/anuncios", label: "Moderação", badge: pendingListings },
     { href: "/admin/disputas", label: "Disputas", badge: openDisputes },
+    { href: "/admin/usuarios", label: "Usuários" },
   ];
 
   return (

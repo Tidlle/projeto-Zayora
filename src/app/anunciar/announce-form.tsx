@@ -407,10 +407,10 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
   const [sector, setSector] = useState<string>(
     initialEvent?.sectors?.[0] ?? "Pista",
   );
-  const [customSectorMode, setCustomSectorMode] = useState(false);
 
-  const [category, setCategory] = useState<string>("INTEIRA");
-  const [customCategoryMode, setCustomCategoryMode] = useState(false);
+  const [category, setCategory] = useState<string>(
+    initialEvent?.categories?.[0] ?? "INTEIRA",
+  );
 
   // Passo 2 — Preço, Quantidade, Lote e Entrega / Cofre Automático
   const [rawPrice, setRawPrice] = useState("");
@@ -546,7 +546,8 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
       setSelectedDates(evDates.length ? [evDates[0]] : []);
       const firstSec = ev.sectors?.[0] ?? "Pista";
       setSector(firstSec);
-      setCustomSectorMode(false);
+      const firstCat = ev.categories?.[0] ?? "INTEIRA";
+      setCategory(firstCat);
     } else {
       setSelectedDates([]);
     }
@@ -570,13 +571,6 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
     }
     if (result.priceCents && result.priceCents > 0) {
       setRawPrice((result.priceCents / 100).toFixed(2).replace(".", ","));
-    }
-    if (result.sector) {
-      setSector(result.sector);
-      setCustomSectorMode(true);
-    }
-    if (result.ticketType) {
-      setCategory(result.ticketType);
     }
 
     let matchedOption: EventOption | null = null;
@@ -639,10 +633,28 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
       } else {
         setSelectedDates(evDates.length ? [evDates[0]] : []);
       }
-      if (!result.sector) {
-        setSector(matchedOption.sectors?.[0] ?? "Pista");
-        setCustomSectorMode(false);
-      }
+      const evSectors = matchedOption.sectors?.length
+        ? matchedOption.sectors
+        : ["Pista", "Pista Premium", "VIP", "Camarote"];
+      const matchedSector = result.sector
+        ? evSectors.find(
+            (s) => s.toLowerCase() === result.sector!.trim().toLowerCase(),
+          )
+        : undefined;
+      setSector(matchedSector ?? evSectors[0]);
+
+      const evCategories = matchedOption.categories?.length
+        ? matchedOption.categories
+        : DEFAULT_TICKET_CATEGORIES.map((c) => c.value);
+      const matchedCat = result.ticketType
+        ? evCategories.find(
+            (c) =>
+              c.toLowerCase() === result.ticketType!.trim().toLowerCase() ||
+              formatTicketCategory(c).toLowerCase() ===
+                result.ticketType!.trim().toLowerCase(),
+          )
+        : undefined;
+      setCategory(matchedCat ?? evCategories[0]);
     } else if (extractedTitle) {
       setActiveEvent(null);
       setSelectedDates([]);
@@ -849,134 +861,70 @@ function SellForm({ initialEvent }: { initialEvent: EventOption | null }) {
               )}
             </div>
 
-            {/* Tipo / Setor */}
+            {/* Tipo / Setor (definido pelo admin no evento) */}
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium text-fg">
                   Tipo de ingresso / Setor
                   <span className="ml-0.5 text-[color:var(--danger)]">*</span>
                 </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customSectorMode) {
-                      setCustomSectorMode(false);
-                      setSector(sectorChoices[0] ?? "Pista");
-                    } else {
-                      setCustomSectorMode(true);
-                      setSector("");
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
-                >
-                  {customSectorMode ? (
-                    "Voltar às opções"
-                  ) : (
-                    <>
-                      <Plus className="h-3.5 w-3.5" aria-hidden /> Cadastrar
-                      novo tipo
-                    </>
-                  )}
-                </button>
               </div>
 
-              {customSectorMode ? (
-                <Input
-                  value={sector}
-                  maxLength={50}
-                  required
-                  onChange={(e) => setSector(e.target.value)}
-                  placeholder="Ex.: Pista Premium, Backstage, Cadeira Inferior..."
-                />
-              ) : (
-                <div role="radiogroup" className="flex flex-wrap gap-2">
-                  {sectorChoices.map((sec) => {
-                    const active = sector === sec;
-                    return (
-                      <button
-                        key={sec}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setSector(sec)}
-                        className={cn(
-                          "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
-                          active
-                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
-                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
-                        )}
-                      >
-                        {sec}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div role="radiogroup" className="flex flex-wrap gap-2">
+                {sectorChoices.map((sec) => {
+                  const active = sector === sec;
+                  return (
+                    <button
+                      key={sec}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setSector(sec)}
+                      className={cn(
+                        "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                        active
+                          ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                          : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                      )}
+                    >
+                      {sec}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Categoria (Inteira, Meia, Social ou Custom) */}
+            {/* Categoria (definida pelo admin no evento) */}
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium text-fg">
                   Categoria
                   <span className="ml-0.5 text-[color:var(--danger)]">*</span>
                 </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customCategoryMode) {
-                      setCustomCategoryMode(false);
-                      setCategory("INTEIRA");
-                    } else {
-                      setCustomCategoryMode(true);
-                      setCategory("");
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
-                >
-                  {customCategoryMode ? (
-                    "Voltar às opções"
-                  ) : (
-                    <>
-                      <Plus className="h-3.5 w-3.5" aria-hidden /> Cadastrar
-                      nova categoria
-                    </>
-                  )}
-                </button>
               </div>
 
-              {customCategoryMode ? (
-                <Input
-                  value={category}
-                  maxLength={50}
-                  required
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Ex.: Meia Estudante, Ingresso Social, Passaporte..."
-                />
-              ) : (
-                <div role="radiogroup" className="flex flex-wrap gap-2">
-                  {categoryChoices.map((cat) => {
-                    const active = category === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setCategory(cat)}
-                        className={cn(
-                          "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
-                          active
-                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
-                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
-                        )}
-                      >
-                        {formatTicketCategory(cat)}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div role="radiogroup" className="flex flex-wrap gap-2">
+                {categoryChoices.map((cat) => {
+                  const active = category === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setCategory(cat)}
+                      className={cn(
+                        "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                        active
+                          ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                          : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                      )}
+                    >
+                      {formatTicketCategory(cat)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </>
         )}
@@ -1646,9 +1594,7 @@ function WantedForm({ initialEvent }: { initialEvent: EventOption | null }) {
   );
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [sector, setSector] = useState("");
-  const [customSectorMode, setCustomSectorMode] = useState(false);
   const [category, setCategory] = useState("");
-  const [customCategoryMode, setCustomCategoryMode] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [deliveryMethod, setDeliveryMethod] = useState("");
   const [rawMaxPrice, setRawMaxPrice] = useState("");
@@ -1686,9 +1632,7 @@ function WantedForm({ initialEvent }: { initialEvent: EventOption | null }) {
     setActiveEvent(ev);
     setSelectedDates([]);
     setSector("");
-    setCustomSectorMode(false);
     setCategory("");
-    setCustomCategoryMode(false);
   }
 
   function toggleDate(iso: string) {
@@ -1786,155 +1730,94 @@ function WantedForm({ initialEvent }: { initialEvent: EventOption | null }) {
               </div>
             )}
 
-            {/* Tipo de ingresso / Setor */}
+            {/* Tipo de ingresso / Setor (definido pelo admin no evento) */}
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium text-fg">
                   Tipo de ingresso / Setor
                 </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customSectorMode) {
-                      setCustomSectorMode(false);
-                      setSector("");
-                    } else {
-                      setCustomSectorMode(true);
-                      setSector("");
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
-                >
-                  {customSectorMode ? (
-                    "Voltar às opções"
-                  ) : (
-                    <>
-                      <Plus className="h-3.5 w-3.5" aria-hidden /> Outro setor
-                    </>
-                  )}
-                </button>
               </div>
 
-              {customSectorMode ? (
-                <Input
-                  value={sector}
-                  maxLength={50}
-                  onChange={(e) => setSector(e.target.value)}
-                  placeholder="Ex.: Pista Premium, Backstage, Cadeira Inferior..."
-                />
-              ) : (
-                <div role="radiogroup" className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={sector === ""}
-                    onClick={() => setSector("")}
-                    className={cn(
-                      "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
-                      sector === ""
-                        ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
-                        : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
-                    )}
-                  >
-                    Qualquer setor
-                  </button>
-                  {sectorChoices.map((sec) => {
-                    const active = sector === sec;
-                    return (
-                      <button
-                        key={sec}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setSector(sec)}
-                        className={cn(
-                          "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
-                          active
-                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
-                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
-                        )}
-                      >
-                        {sec}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div role="radiogroup" className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={sector === ""}
+                  onClick={() => setSector("")}
+                  className={cn(
+                    "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                    sector === ""
+                      ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                      : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                  )}
+                >
+                  Qualquer setor
+                </button>
+                {sectorChoices.map((sec) => {
+                  const active = sector === sec;
+                  return (
+                    <button
+                      key={sec}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setSector(sec)}
+                      className={cn(
+                        "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                        active
+                          ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                          : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                      )}
+                    >
+                      {sec}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Categoria (Inteira, Meia, Solidária / Social) */}
+            {/* Categoria (definida pelo admin no evento) */}
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <label className="text-sm font-medium text-fg">Categoria</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customCategoryMode) {
-                      setCustomCategoryMode(false);
-                      setCategory("");
-                    } else {
-                      setCustomCategoryMode(true);
-                      setCategory("");
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
-                >
-                  {customCategoryMode ? (
-                    "Voltar às opções"
-                  ) : (
-                    <>
-                      <Plus className="h-3.5 w-3.5" aria-hidden /> Outra
-                      categoria
-                    </>
-                  )}
-                </button>
               </div>
 
-              {customCategoryMode ? (
-                <Input
-                  value={category}
-                  maxLength={40}
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Ex.: VIP Open Bar, Idoso, PCD..."
-                />
-              ) : (
-                <div role="radiogroup" className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={category === ""}
-                    onClick={() => setCategory("")}
-                    className={cn(
-                      "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
-                      category === ""
-                        ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
-                        : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
-                    )}
-                  >
-                    Qualquer categoria
-                  </button>
-                  {categoryChoices.map((code) => {
-                    const active = category === code;
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setCategory(code)}
-                        className={cn(
-                          "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
-                          active
-                            ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
-                            : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
-                        )}
-                      >
-                        {formatTicketCategory(code)}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div role="radiogroup" className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={category === ""}
+                  onClick={() => setCategory("")}
+                  className={cn(
+                    "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                    category === ""
+                      ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                      : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                  )}
+                >
+                  Qualquer categoria
+                </button>
+                {categoryChoices.map((code) => {
+                  const active = category === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setCategory(code)}
+                      className={cn(
+                        "rounded-pill border px-3.5 py-1.5 text-xs font-medium transition",
+                        active
+                          ? "border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-fg"
+                          : "border-border bg-bg text-fg-muted hover:border-border-strong hover:text-fg",
+                      )}
+                    >
+                      {formatTicketCategory(code)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Forma de entrega preferida */}

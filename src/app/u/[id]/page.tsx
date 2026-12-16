@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, CalendarDays, Clock, ShieldCheck, Ticket } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 import {
   formatBRL,
   formatDateShort,
@@ -36,6 +37,10 @@ function activityStatus(lastSeenAt: Date | null): {
 
 export default async function PublicProfilePage(props: PageProps<"/u/[id]">) {
   const { id } = await props.params;
+  const session = await getSession();
+  if (!session || (session.userId !== id && session.role !== "ADMIN")) {
+    notFound();
+  }
 
   const user = await prisma.user.findUnique({
     where: { id },

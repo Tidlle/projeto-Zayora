@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import {
@@ -131,20 +130,17 @@ export function ListingCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 gap-3">
-          <Link href={`/u/${listing.sellerId}`} className="shrink-0">
-            <Avatar name={listing.sellerName} />
-          </Link>
+          <span className="shrink-0">
+            <Avatar name="Z" />
+          </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Link
-                href={`/u/${listing.sellerId}`}
-                className="font-medium text-fg hover:text-[color:var(--brand)] hover:underline"
-              >
-                {listing.sellerName}
-              </Link>
+              <span className="font-medium text-fg">
+                {listing.sellerVerified ? "Vendedor verificado" : "Vendedor Zayora"}
+              </span>
               {listing.sellerVerified && (
                 <span
-                  title="Identidade verificada (CPF e WhatsApp)"
+                  title="Identidade verificada pela Zayora"
                   className="inline-flex items-center gap-0.5 text-xs font-medium text-[color:var(--success)]"
                 >
                   <BadgeCheck className="h-4 w-4" aria-hidden />

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  DEFAULT_EVENT_SECTORS,
+  DEFAULT_TICKET_CATEGORIES,
+  parseEventStringList,
+} from "@/lib/domain";
 import { formatDateShort } from "@/lib/format";
 
 const saoPauloIsoFormatter = new Intl.DateTimeFormat("en-CA", {
@@ -91,6 +96,8 @@ export async function GET(request: Request) {
       title: true,
       date: true,
       extraDates: true,
+      sectors: true,
+      ticketCategories: true,
       city: true,
       state: true,
       boxOffice: true,
@@ -114,24 +121,14 @@ export async function GET(request: Request) {
         new Set([primaryIso, ...parseJsonDates(event.extraDates)]),
       ).sort();
 
-      const existingSectors = Array.from(
-        new Set(
-          event.listings
-            .map((l) => l.sector?.trim())
-            .filter((s): s is string => Boolean(s)),
-        ),
+      const sectors = parseEventStringList(
+        event.sectors,
+        DEFAULT_EVENT_SECTORS,
       );
-      const sectors = existingSectors.length
-        ? existingSectors
-        : ["Pista", "Pista Premium", "VIP", "Camarote"];
 
-      const existingCategories = Array.from(
-        new Set([
-          "INTEIRA",
-          "MEIA",
-          "SOLIDARIA",
-          ...event.listings.map((l) => l.ticketType),
-        ]),
+      const existingCategories = parseEventStringList(
+        event.ticketCategories,
+        DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
       );
 
       return {

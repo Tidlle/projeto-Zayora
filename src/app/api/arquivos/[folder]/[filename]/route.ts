@@ -82,6 +82,14 @@ export async function GET(
     allowed = Boolean(order || message || ownVaultListing);
   }
 
+  if (!allowed && folder === "selfies") {
+    const owner = await prisma.user.findFirst({
+      where: { id: user.id, selfieUrl: url },
+      select: { id: true },
+    });
+    allowed = Boolean(owner);
+  }
+
   if (!allowed) {
     return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
   }

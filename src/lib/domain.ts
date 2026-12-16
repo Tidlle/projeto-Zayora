@@ -61,8 +61,58 @@ export const DEFAULT_TICKET_CATEGORIES: { value: string; label: string }[] = [
   { value: "SOLIDARIA", label: "Solidária / Social" },
 ];
 
+export const DEFAULT_EVENT_SECTORS: readonly string[] = [
+  "Pista",
+  "Pista Premium",
+  "VIP",
+  "Camarote",
+];
+
 export function formatTicketCategory(value: string): string {
   return TICKET_TYPES.find((t) => t.value === value)?.label ?? value;
+}
+
+/** Lê uma lista JSON (setores ou categorias) salva no evento, com fallback padrão. */
+export function parseEventStringList(
+  raw: string | null | undefined,
+  fallback: readonly string[],
+): string[] {
+  if (!raw) return [...fallback];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...fallback];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of parsed) {
+      const clean = String(item ?? "").trim();
+      if (!clean) continue;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(clean);
+    }
+    return out.length ? out : [...fallback];
+  } catch {
+    return [...fallback];
+  }
+}
+
+/** Valida uma opção enviada contra a lista permitida no evento (case-insensitive). */
+export function matchAllowedEventOption(
+  input: string,
+  allowed: readonly string[],
+): string | null {
+  const needle = input.trim().toLowerCase();
+  if (!needle) return null;
+  for (const option of allowed) {
+    if (
+      option.toLowerCase() === needle ||
+      formatTicketCategory(option).toLowerCase() === needle
+    ) {
+      return option;
+    }
+  }
+  return null;
 }
 
 export type DeliveryMethod = "TRANSFERENCIA" | "PDF" | "LOGIN";

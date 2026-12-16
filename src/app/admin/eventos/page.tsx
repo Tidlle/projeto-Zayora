@@ -7,6 +7,11 @@ import { EmptyState, Input } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  DEFAULT_EVENT_SECTORS,
+  DEFAULT_TICKET_CATEGORIES,
+  parseEventStringList,
+} from "@/lib/domain";
+import {
   AdminEventCard,
   CreateEventPanel,
   type AdminEventItem,
@@ -84,6 +89,11 @@ export default async function AdminEventsPage(
     dateIso: brIsoDateFormatter.format(ev.date),
     dateLabel: formatDateShort(ev.date),
     extraDatesText: formatExtraDates(ev.extraDates),
+    sectors: parseEventStringList(ev.sectors, DEFAULT_EVENT_SECTORS),
+    ticketCategories: parseEventStringList(
+      ev.ticketCategories,
+      DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
+    ),
     category: ev.category,
     imageUrl: ev.imageUrl,
     pendingImageUrl: ev.pendingImageUrl,

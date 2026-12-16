@@ -16,8 +16,12 @@ import { saveUpload } from "@/lib/uploads";
 import { encryptVaultLinks, validateVaultTransferLinks } from "@/lib/vault";
 import { revalidateCatalog } from "@/lib/queries";
 import {
+  DEFAULT_EVENT_SECTORS,
+  DEFAULT_TICKET_CATEGORIES,
   DELIVERY_METHODS,
+  matchAllowedEventOption,
   matchesPriceAlert,
+  parseEventStringList,
   type DeliveryMethod,
 } from "@/lib/domain";
 
@@ -140,17 +144,29 @@ export async function createListing(
     Math.max(1, Number(formData.get("quantity") ?? 1) || 1),
   );
 
-  const sector = String(formData.get("sector") ?? "").trim().slice(0, 50);
+  const allowedSectors = parseEventStringList(
+    resolvedEvent.sectors,
+    DEFAULT_EVENT_SECTORS,
+  );
+  const rawSector = String(formData.get("sector") ?? "").trim().slice(0, 50);
+  const sector = matchAllowedEventOption(rawSector, allowedSectors);
   if (!sector) {
-    return { error: "Informe ou escolha o tipo/setor do ingresso (ex.: Pista, VIP)." };
+    return {
+      error: "Selecione um tipo de ingresso / setor disponível neste evento.",
+    };
   }
 
-  const ticketType = String(formData.get("ticketType") ?? "INTEIRA")
+  const allowedCategories = parseEventStringList(
+    resolvedEvent.ticketCategories,
+    DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
+  );
+  const rawTicketType = String(formData.get("ticketType") ?? "")
     .trim()
     .slice(0, 50);
+  const ticketType = matchAllowedEventOption(rawTicketType, allowedCategories);
   if (!ticketType) {
     return {
-      error: "Informe ou escolha a categoria do ingresso (ex.: Inteira, Meia).",
+      error: "Selecione uma categoria de ingresso disponível neste evento.",
     };
   }
 
@@ -462,9 +478,35 @@ export async function createWantedAlert(
     ? JSON.stringify(selectedDates)
     : null;
 
-  const sector = String(formData.get("sector") ?? "").trim().slice(0, 50) || null;
-  const ticketType =
-    String(formData.get("ticketType") ?? "").trim().slice(0, 40) || null;
+  const allowedSectors = parseEventStringList(
+    event.sectors,
+    DEFAULT_EVENT_SECTORS,
+  );
+  const rawSector = String(formData.get("sector") ?? "").trim().slice(0, 50);
+  const sector = rawSector
+    ? matchAllowedEventOption(rawSector, allowedSectors)
+    : null;
+  if (rawSector && !sector) {
+    return {
+      error: "Selecione um tipo de ingresso / setor disponível neste evento.",
+    };
+  }
+
+  const allowedCategories = parseEventStringList(
+    event.ticketCategories,
+    DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
+  );
+  const rawTicketType = String(formData.get("ticketType") ?? "")
+    .trim()
+    .slice(0, 50);
+  const ticketType = rawTicketType
+    ? matchAllowedEventOption(rawTicketType, allowedCategories)
+    : null;
+  if (rawTicketType && !ticketType) {
+    return {
+      error: "Selecione uma categoria de ingresso disponível neste evento.",
+    };
+  }
 
   const rawDelivery = String(formData.get("deliveryMethod") ?? "").trim();
   const validDeliveries = new Set<string>(

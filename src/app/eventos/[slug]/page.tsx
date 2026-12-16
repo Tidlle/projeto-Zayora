@@ -182,7 +182,9 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
         physicalCity: listing.physicalCity,
         physicalState: listing.physicalState,
         notes: listing.notes,
-        sellerName: publicName(listing.seller.name),
+        sellerName: listing.seller.verified
+          ? "Vendedor verificado"
+          : "Vendedor Zayora",
         sellerSales: listing.seller._count.sales,
         fairPrice: marketPrices.length > 1
           ? { verdict: fair.verdict, explanation: fair.explanation }
@@ -387,7 +389,7 @@ export default async function EventPage(props: PageProps<"/eventos/[slug]">) {
                   />
                   <span>
                     <strong className="text-fg">
-                      {publicName(recentSale.buyer.name)}
+                      Comprador protegido
                     </strong>{" "}
                     comprou {recentSale.quantity} ingresso(s){" "}
                     {relativeTime(recentSale.paidAt)}

@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
-export type UploadFolder = "comprovantes" | "ingressos" | "eventos";
+export type UploadFolder = "comprovantes" | "ingressos" | "eventos" | "selfies";
 
 const ALLOWED = new Map([
   ["image/png", "png"],

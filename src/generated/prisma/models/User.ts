@@ -46,6 +46,15 @@ export type UserMinAggregateOutputType = {
   bio: string | null
   role: string | null
   verified: boolean | null
+  earlyPayoutEnabled: boolean | null
+  selfieUrl: string | null
+  zipCode: string | null
+  street: string | null
+  number: string | null
+  complement: string | null
+  neighborhood: string | null
+  city: string | null
+  state: string | null
   balanceCents: number | null
   pixKey: string | null
   referralCode: string | null
@@ -66,6 +75,15 @@ export type UserMaxAggregateOutputType = {
   bio: string | null
   role: string | null
   verified: boolean | null
+  earlyPayoutEnabled: boolean | null
+  selfieUrl: string | null
+  zipCode: string | null
+  street: string | null
+  number: string | null
+  complement: string | null
+  neighborhood: string | null
+  city: string | null
+  state: string | null
   balanceCents: number | null
   pixKey: string | null
   referralCode: string | null
@@ -86,6 +104,15 @@ export type UserCountAggregateOutputType = {
   bio: number
   role: number
   verified: number
+  earlyPayoutEnabled: number
+  selfieUrl: number
+  zipCode: number
+  street: number
+  number: number
+  complement: number
+  neighborhood: number
+  city: number
+  state: number
   balanceCents: number
   pixKey: number
   referralCode: number
@@ -116,6 +143,15 @@ export type UserMinAggregateInputType = {
   bio?: true
   role?: true
   verified?: true
+  earlyPayoutEnabled?: true
+  selfieUrl?: true
+  zipCode?: true
+  street?: true
+  number?: true
+  complement?: true
+  neighborhood?: true
+  city?: true
+  state?: true
   balanceCents?: true
   pixKey?: true
   referralCode?: true
@@ -136,6 +172,15 @@ export type UserMaxAggregateInputType = {
   bio?: true
   role?: true
   verified?: true
+  earlyPayoutEnabled?: true
+  selfieUrl?: true
+  zipCode?: true
+  street?: true
+  number?: true
+  complement?: true
+  neighborhood?: true
+  city?: true
+  state?: true
   balanceCents?: true
   pixKey?: true
   referralCode?: true
@@ -156,6 +201,15 @@ export type UserCountAggregateInputType = {
   bio?: true
   role?: true
   verified?: true
+  earlyPayoutEnabled?: true
+  selfieUrl?: true
+  zipCode?: true
+  street?: true
+  number?: true
+  complement?: true
+  neighborhood?: true
+  city?: true
+  state?: true
   balanceCents?: true
   pixKey?: true
   referralCode?: true
@@ -263,6 +317,15 @@ export type UserGroupByOutputType = {
   bio: string | null
   role: string
   verified: boolean
+  earlyPayoutEnabled: boolean
+  selfieUrl: string | null
+  zipCode: string | null
+  street: string | null
+  number: string | null
+  complement: string | null
+  neighborhood: string | null
+  city: string | null
+  state: string | null
   balanceCents: number
   pixKey: string | null
   referralCode: string
@@ -306,6 +369,15 @@ export type UserWhereInput = {
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
   verified?: Prisma.BoolFilter<"User"> | boolean
+  earlyPayoutEnabled?: Prisma.BoolFilter<"User"> | boolean
+  selfieUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  zipCode?: Prisma.StringNullableFilter<"User"> | string | null
+  street?: Prisma.StringNullableFilter<"User"> | string | null
+  number?: Prisma.StringNullableFilter<"User"> | string | null
+  complement?: Prisma.StringNullableFilter<"User"> | string | null
+  neighborhood?: Prisma.StringNullableFilter<"User"> | string | null
+  city?: Prisma.StringNullableFilter<"User"> | string | null
+  state?: Prisma.StringNullableFilter<"User"> | string | null
   balanceCents?: Prisma.IntFilter<"User"> | number
   pixKey?: Prisma.StringNullableFilter<"User"> | string | null
   referralCode?: Prisma.StringFilter<"User"> | string
@@ -342,6 +414,15 @@ export type UserOrderByWithRelationInput = {
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  earlyPayoutEnabled?: Prisma.SortOrder
+  selfieUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  zipCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  street?: Prisma.SortOrderInput | Prisma.SortOrder
+  number?: Prisma.SortOrderInput | Prisma.SortOrder
+  complement?: Prisma.SortOrderInput | Prisma.SortOrder
+  neighborhood?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
   balanceCents?: Prisma.SortOrder
   pixKey?: Prisma.SortOrderInput | Prisma.SortOrder
   referralCode?: Prisma.SortOrder
@@ -382,6 +463,15 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
   verified?: Prisma.BoolFilter<"User"> | boolean
+  earlyPayoutEnabled?: Prisma.BoolFilter<"User"> | boolean
+  selfieUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  zipCode?: Prisma.StringNullableFilter<"User"> | string | null
+  street?: Prisma.StringNullableFilter<"User"> | string | null
+  number?: Prisma.StringNullableFilter<"User"> | string | null
+  complement?: Prisma.StringNullableFilter<"User"> | string | null
+  neighborhood?: Prisma.StringNullableFilter<"User"> | string | null
+  city?: Prisma.StringNullableFilter<"User"> | string | null
+  state?: Prisma.StringNullableFilter<"User"> | string | null
   balanceCents?: Prisma.IntFilter<"User"> | number
   pixKey?: Prisma.StringNullableFilter<"User"> | string | null
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
@@ -417,6 +507,15 @@ export type UserOrderByWithAggregationInput = {
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  earlyPayoutEnabled?: Prisma.SortOrder
+  selfieUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  zipCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  street?: Prisma.SortOrderInput | Prisma.SortOrder
+  number?: Prisma.SortOrderInput | Prisma.SortOrder
+  complement?: Prisma.SortOrderInput | Prisma.SortOrder
+  neighborhood?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
   balanceCents?: Prisma.SortOrder
   pixKey?: Prisma.SortOrderInput | Prisma.SortOrder
   referralCode?: Prisma.SortOrder
@@ -445,6 +544,15 @@ export type UserScalarWhereWithAggregatesInput = {
   bio?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.StringWithAggregatesFilter<"User"> | string
   verified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  earlyPayoutEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  selfieUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  zipCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  street?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  number?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  complement?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  neighborhood?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  state?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   balanceCents?: Prisma.IntWithAggregatesFilter<"User"> | number
   pixKey?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   referralCode?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -465,6 +573,15 @@ export type UserCreateInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -500,6 +617,15 @@ export type UserUncheckedCreateInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -535,6 +661,15 @@ export type UserUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -570,6 +705,15 @@ export type UserUncheckedUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -605,6 +749,15 @@ export type UserCreateManyInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -625,6 +778,15 @@ export type UserUpdateManyMutationInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -644,6 +806,15 @@ export type UserUncheckedUpdateManyInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -679,6 +850,15 @@ export type UserCountOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  earlyPayoutEnabled?: Prisma.SortOrder
+  selfieUrl?: Prisma.SortOrder
+  zipCode?: Prisma.SortOrder
+  street?: Prisma.SortOrder
+  number?: Prisma.SortOrder
+  complement?: Prisma.SortOrder
+  neighborhood?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
   balanceCents?: Prisma.SortOrder
   pixKey?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
@@ -703,6 +883,15 @@ export type UserMaxOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  earlyPayoutEnabled?: Prisma.SortOrder
+  selfieUrl?: Prisma.SortOrder
+  zipCode?: Prisma.SortOrder
+  street?: Prisma.SortOrder
+  number?: Prisma.SortOrder
+  complement?: Prisma.SortOrder
+  neighborhood?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
   balanceCents?: Prisma.SortOrder
   pixKey?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
@@ -723,6 +912,15 @@ export type UserMinOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  earlyPayoutEnabled?: Prisma.SortOrder
+  selfieUrl?: Prisma.SortOrder
+  zipCode?: Prisma.SortOrder
+  street?: Prisma.SortOrder
+  number?: Prisma.SortOrder
+  complement?: Prisma.SortOrder
+  neighborhood?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
   balanceCents?: Prisma.SortOrder
   pixKey?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
@@ -1038,6 +1236,15 @@ export type UserCreateWithoutReferralsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1072,6 +1279,15 @@ export type UserUncheckedCreateWithoutReferralsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1111,6 +1327,15 @@ export type UserCreateWithoutReferredByInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1145,6 +1370,15 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1199,6 +1433,15 @@ export type UserUpdateWithoutReferralsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1233,6 +1476,15 @@ export type UserUncheckedUpdateWithoutReferralsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1286,6 +1538,15 @@ export type UserScalarWhereInput = {
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.StringFilter<"User"> | string
   verified?: Prisma.BoolFilter<"User"> | boolean
+  earlyPayoutEnabled?: Prisma.BoolFilter<"User"> | boolean
+  selfieUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  zipCode?: Prisma.StringNullableFilter<"User"> | string | null
+  street?: Prisma.StringNullableFilter<"User"> | string | null
+  number?: Prisma.StringNullableFilter<"User"> | string | null
+  complement?: Prisma.StringNullableFilter<"User"> | string | null
+  neighborhood?: Prisma.StringNullableFilter<"User"> | string | null
+  city?: Prisma.StringNullableFilter<"User"> | string | null
+  state?: Prisma.StringNullableFilter<"User"> | string | null
   balanceCents?: Prisma.IntFilter<"User"> | number
   pixKey?: Prisma.StringNullableFilter<"User"> | string | null
   referralCode?: Prisma.StringFilter<"User"> | string
@@ -1306,6 +1567,15 @@ export type UserCreateWithoutEventsCreatedInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1340,6 +1610,15 @@ export type UserUncheckedCreateWithoutEventsCreatedInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1390,6 +1669,15 @@ export type UserUpdateWithoutEventsCreatedInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1424,6 +1712,15 @@ export type UserUncheckedUpdateWithoutEventsCreatedInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1458,6 +1755,15 @@ export type UserCreateWithoutListingsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1492,6 +1798,15 @@ export type UserUncheckedCreateWithoutListingsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1542,6 +1857,15 @@ export type UserUpdateWithoutListingsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1576,6 +1900,15 @@ export type UserUncheckedUpdateWithoutListingsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1610,6 +1943,15 @@ export type UserCreateWithoutOffersInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1644,6 +1986,15 @@ export type UserUncheckedCreateWithoutOffersInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1694,6 +2045,15 @@ export type UserUpdateWithoutOffersInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1728,6 +2088,15 @@ export type UserUncheckedUpdateWithoutOffersInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1762,6 +2131,15 @@ export type UserCreateWithoutPurchasesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1796,6 +2174,15 @@ export type UserUncheckedCreateWithoutPurchasesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1835,6 +2222,15 @@ export type UserCreateWithoutSalesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1869,6 +2265,15 @@ export type UserUncheckedCreateWithoutSalesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -1919,6 +2324,15 @@ export type UserUpdateWithoutPurchasesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1953,6 +2367,15 @@ export type UserUncheckedUpdateWithoutPurchasesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1998,6 +2421,15 @@ export type UserUpdateWithoutSalesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2032,6 +2464,15 @@ export type UserUncheckedUpdateWithoutSalesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2066,6 +2507,15 @@ export type UserCreateWithoutOrderMessagesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2100,6 +2550,15 @@ export type UserUncheckedCreateWithoutOrderMessagesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2150,6 +2609,15 @@ export type UserUpdateWithoutOrderMessagesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2184,6 +2652,15 @@ export type UserUncheckedUpdateWithoutOrderMessagesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2218,6 +2695,15 @@ export type UserCreateWithoutDisputesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2252,6 +2738,15 @@ export type UserUncheckedCreateWithoutDisputesInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2302,6 +2797,15 @@ export type UserUpdateWithoutDisputesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2336,6 +2840,15 @@ export type UserUncheckedUpdateWithoutDisputesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2370,6 +2883,15 @@ export type UserCreateWithoutCommentsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2404,6 +2926,15 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2454,6 +2985,15 @@ export type UserUpdateWithoutCommentsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2488,6 +3028,15 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2522,6 +3071,15 @@ export type UserCreateWithoutPriceAlertsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2556,6 +3114,15 @@ export type UserUncheckedCreateWithoutPriceAlertsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2606,6 +3173,15 @@ export type UserUpdateWithoutPriceAlertsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2640,6 +3216,15 @@ export type UserUncheckedUpdateWithoutPriceAlertsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2674,6 +3259,15 @@ export type UserCreateWithoutInterestsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2708,6 +3302,15 @@ export type UserUncheckedCreateWithoutInterestsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2758,6 +3361,15 @@ export type UserUpdateWithoutInterestsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2792,6 +3404,15 @@ export type UserUncheckedUpdateWithoutInterestsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2826,6 +3447,15 @@ export type UserCreateWithoutNotificationsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2860,6 +3490,15 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -2910,6 +3549,15 @@ export type UserUpdateWithoutNotificationsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2944,6 +3592,15 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2978,6 +3635,15 @@ export type UserCreateWithoutCommissionsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3012,6 +3678,15 @@ export type UserUncheckedCreateWithoutCommissionsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3062,6 +3737,15 @@ export type UserUpdateWithoutCommissionsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3096,6 +3780,15 @@ export type UserUncheckedUpdateWithoutCommissionsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3130,6 +3823,15 @@ export type UserCreateWithoutWithdrawalsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3164,6 +3866,15 @@ export type UserUncheckedCreateWithoutWithdrawalsInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3214,6 +3925,15 @@ export type UserUpdateWithoutWithdrawalsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3248,6 +3968,15 @@ export type UserUncheckedUpdateWithoutWithdrawalsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3282,6 +4011,15 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3316,6 +4054,15 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3366,6 +4113,15 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3400,6 +4156,15 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3434,6 +4199,15 @@ export type UserCreateManyReferredByInput = {
   bio?: string | null
   role?: string
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: string | null
+  zipCode?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  neighborhood?: string | null
+  city?: string | null
+  state?: string | null
   balanceCents?: number
   pixKey?: string | null
   referralCode: string
@@ -3453,6 +4227,15 @@ export type UserUpdateWithoutReferredByInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3487,6 +4270,15 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3521,6 +4313,15 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  earlyPayoutEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  selfieUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zipCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  street?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  number?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   pixKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referralCode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3697,6 +4498,15 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   bio?: boolean
   role?: boolean
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: boolean
+  zipCode?: boolean
+  street?: boolean
+  number?: boolean
+  complement?: boolean
+  neighborhood?: boolean
+  city?: boolean
+  state?: boolean
   balanceCents?: boolean
   pixKey?: boolean
   referralCode?: boolean
@@ -3734,6 +4544,15 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   bio?: boolean
   role?: boolean
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: boolean
+  zipCode?: boolean
+  street?: boolean
+  number?: boolean
+  complement?: boolean
+  neighborhood?: boolean
+  city?: boolean
+  state?: boolean
   balanceCents?: boolean
   pixKey?: boolean
   referralCode?: boolean
@@ -3755,6 +4574,15 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   bio?: boolean
   role?: boolean
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: boolean
+  zipCode?: boolean
+  street?: boolean
+  number?: boolean
+  complement?: boolean
+  neighborhood?: boolean
+  city?: boolean
+  state?: boolean
   balanceCents?: boolean
   pixKey?: boolean
   referralCode?: boolean
@@ -3776,6 +4604,15 @@ export type UserSelectScalar = {
   bio?: boolean
   role?: boolean
   verified?: boolean
+  earlyPayoutEnabled?: boolean
+  selfieUrl?: boolean
+  zipCode?: boolean
+  street?: boolean
+  number?: boolean
+  complement?: boolean
+  neighborhood?: boolean
+  city?: boolean
+  state?: boolean
   balanceCents?: boolean
   pixKey?: boolean
   referralCode?: boolean
@@ -3784,7 +4621,7 @@ export type UserSelectScalar = {
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "document" | "googleId" | "avatarUrl" | "bio" | "role" | "verified" | "balanceCents" | "pixKey" | "referralCode" | "referredById" | "lastSeenAt" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "phone" | "document" | "googleId" | "avatarUrl" | "bio" | "role" | "verified" | "earlyPayoutEnabled" | "selfieUrl" | "zipCode" | "street" | "number" | "complement" | "neighborhood" | "city" | "state" | "balanceCents" | "pixKey" | "referralCode" | "referredById" | "lastSeenAt" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   referrals?: boolean | Prisma.User$referralsArgs<ExtArgs>
@@ -3843,6 +4680,15 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     bio: string | null
     role: string
     verified: boolean
+    earlyPayoutEnabled: boolean
+    selfieUrl: string | null
+    zipCode: string | null
+    street: string | null
+    number: string | null
+    complement: string | null
+    neighborhood: string | null
+    city: string | null
+    state: string | null
     balanceCents: number
     pixKey: string | null
     referralCode: string
@@ -4299,6 +5145,15 @@ export interface UserFieldRefs {
   readonly bio: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'String'>
   readonly verified: Prisma.FieldRef<"User", 'Boolean'>
+  readonly earlyPayoutEnabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly selfieUrl: Prisma.FieldRef<"User", 'String'>
+  readonly zipCode: Prisma.FieldRef<"User", 'String'>
+  readonly street: Prisma.FieldRef<"User", 'String'>
+  readonly number: Prisma.FieldRef<"User", 'String'>
+  readonly complement: Prisma.FieldRef<"User", 'String'>
+  readonly neighborhood: Prisma.FieldRef<"User", 'String'>
+  readonly city: Prisma.FieldRef<"User", 'String'>
+  readonly state: Prisma.FieldRef<"User", 'String'>
   readonly balanceCents: Prisma.FieldRef<"User", 'Int'>
   readonly pixKey: Prisma.FieldRef<"User", 'String'>
   readonly referralCode: Prisma.FieldRef<"User", 'String'>

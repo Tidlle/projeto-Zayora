@@ -252,8 +252,34 @@ export async function payOrder(
   return {
     success:
       method === "PIX"
-        ? "QR Code Pix gerado! Pague no app do seu banco — a página atualiza automaticamente."
-        : "Cobrança gerada! Conclua o pagamento na fatura segura do Asaas.",
+        ? "QR Code Pix gerado! Após pagar no banco, clique em “Compra efetuada”."
+        : "Cobrança gerada! Após pagar no Asaas, clique em “Compra efetuada”.",
+  };
+}
+
+/** Verifica se a compra já foi confirmada para a plataforma e atualiza a tela do pedido. */
+export async function checkPurchasePayment(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const orderId = String(formData.get("orderId"));
+  const loaded = await loadOrderFor(orderId, "buyer");
+  if ("error" in loaded) return loaded;
+
+  const { order } = loaded;
+  revalidatePath(`/pedidos/${order.code}`);
+
+  if (order.status !== "AGUARDANDO_PAGAMENTO") {
+    return {
+      success: order.autoDelivered
+        ? "Compra efetuada! O Cofre Zayora já liberou seu ingresso."
+        : "Compra efetuada! O vendedor já foi avisado para transferir seu ingresso.",
+    };
+  }
+
+  return {
+    error:
+      "Ainda aguardando a confirmação do banco. Aguarde alguns segundos após pagar e clique novamente em “Compra efetuada”.",
   };
 }
 
@@ -336,15 +362,62 @@ export async function confirmReceipt(
     return { error: "Este pedido não pode ser confirmado agora." };
   }
 
-  await releaseEscrowToSeller(order, {
-    confirmedByBuyer: true,
-    timelineType: "CONCLUIDO",
-    timelineMessage: `Comprador confirmou o recebimento. ${formatBRL(order.sellerPayoutCents)} liberados para o vendedor.`,
-    sellerNotice: `${formatBRL(order.sellerPayoutCents)} foram creditados na sua carteira.`,
+  const [seller, event] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: order.sellerId },
+      select: { earlyPayoutEnabled: true },
+    }),
+    prisma.event.findUnique({
+      where: { id: order.eventId },
+      select: { date: true, title: true },
+    }),
+  ]);
+
+  const now = new Date();
+  const eventAlreadyHappened = Boolean(event && event.date <= now);
+  const canReleaseNow = Boolean(seller?.earlyPayoutEnabled || eventAlreadyHappened);
+
+  if (canReleaseNow) {
+    await releaseEscrowToSeller(order, {
+      confirmedByBuyer: true,
+      timelineType: "CONCLUIDO",
+      timelineMessage: `Comprador marcou como recebido. ${formatBRL(order.sellerPayoutCents)} liberados para o vendedor.`,
+      sellerNotice: `${formatBRL(order.sellerPayoutCents)} foram creditados na sua carteira.`,
+    });
+
+    revalidatePath(`/pedidos/${order.code}`);
+    return { success: "Recebimento confirmado! Bom evento!" };
+  }
+
+  // Regra padrão: pagamento só sai para o vendedor após o evento.
+  await prisma.order.update({
+    where: { id: order.id },
+    data: {
+      status: "ENTREGUE" satisfies OrderStatus,
+      confirmedAt: now,
+      ...(order.deliveredAt ? {} : { deliveredAt: now }),
+    },
+  });
+
+  await logOrderEvent(
+    order.id,
+    "RECEBIDO_CONFIRMADO",
+    "Comprador marcou o ingresso como recebido. O valor permanece retido e será liberado ao vendedor após o evento.",
+  );
+
+  await notify({
+    userId: order.sellerId,
+    type: "ORDER_DELIVERED",
+    title: "Comprador confirmou o recebimento",
+    body: `O comprador marcou o ingresso de ${event?.title ?? "seu evento"} como recebido. O valor (${formatBRL(order.sellerPayoutCents)}) será liberado na sua carteira após o evento.`,
+    link: `/pedidos/${order.code}`,
   });
 
   revalidatePath(`/pedidos/${order.code}`);
-  return { success: "Recebimento confirmado. Bom evento!" };
+  return {
+    success:
+      "Recebimento confirmado! O pagamento ao vendedor será liberado após o evento.",
+  };
 }
 
 export async function cancelOrder(

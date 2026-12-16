@@ -27,7 +27,12 @@ import {
 } from "@/components/ui/primitives";
 import { FileDropzone } from "@/components/ui/interactive";
 import { detectBoxOfficeNameFromUrl } from "@/lib/box-offices";
-import { EVENT_CATEGORIES } from "@/lib/domain";
+import {
+  DEFAULT_EVENT_SECTORS,
+  DEFAULT_TICKET_CATEGORIES,
+  EVENT_CATEGORIES,
+  formatTicketCategory,
+} from "@/lib/domain";
 import { BRAZIL_STATES, citiesForState } from "@/lib/brazil-locations";
 import {
   approvePendingEventCover,
@@ -45,6 +50,8 @@ export type AdminEventItem = {
   dateIso: string;
   dateLabel: string;
   extraDatesText: string;
+  sectors: string[];
+  ticketCategories: string[];
   category: string;
   imageUrl: string | null;
   pendingImageUrl: string | null;
@@ -90,6 +97,225 @@ function Feedback({ state }: { state: AdminEventState }) {
     );
   }
   return null;
+}
+
+function TicketOptionsEditor({
+  initialSectors,
+  initialCategories,
+}: {
+  initialSectors: string[];
+  initialCategories: string[];
+}) {
+  const [sectors, setSectors] = useState<string[]>(initialSectors);
+  const [newSector, setNewSector] = useState("");
+  const [categories, setCategories] = useState<string[]>(initialCategories);
+  const [newCategory, setNewCategory] = useState("");
+
+  function addItem(
+    rawValue: string,
+    list: string[],
+    setList: (next: string[]) => void,
+    clear: () => void,
+  ) {
+    const clean = rawValue.trim().slice(0, 50);
+    if (!clean) return;
+    if (!list.some((item) => item.toLowerCase() === clean.toLowerCase())) {
+      setList([...list, clean]);
+    }
+    clear();
+  }
+
+  function removeItem(
+    target: string,
+    list: string[],
+    setList: (next: string[]) => void,
+  ) {
+    if (list.length <= 1) return;
+    setList(list.filter((item) => item !== target));
+  }
+
+  function togglePreset(
+    value: string,
+    list: string[],
+    setList: (next: string[]) => void,
+  ) {
+    const exists = list.some(
+      (item) => item.toLowerCase() === value.toLowerCase(),
+    );
+    if (exists) {
+      if (list.length <= 1) return;
+      setList(
+        list.filter((item) => item.toLowerCase() !== value.toLowerCase()),
+      );
+    } else {
+      setList([...list, value]);
+    }
+  }
+
+  const sectorPresets = [...DEFAULT_EVENT_SECTORS, "Backstage", "Camarote Open Bar"];
+
+  return (
+    <div className="space-y-4 rounded-xl border border-border bg-bg-elevated p-4">
+      <input type="hidden" name="sectors" value={JSON.stringify(sectors)} />
+      <input
+        type="hidden"
+        name="ticketCategories"
+        value={JSON.stringify(categories)}
+      />
+
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+          Opções liberadas para quem vai vender neste evento
+        </p>
+      </div>
+
+      {/* Tipos de ingresso / Setores */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-fg">
+          Tipos de ingresso / Setores <span className="text-[color:var(--danger)]">*</span>
+        </label>
+        <div className="flex flex-wrap gap-1.5">
+          {sectors.map((sec) => (
+            <span
+              key={sec}
+              className="inline-flex items-center gap-1 rounded-pill border border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] px-3 py-1 text-xs font-medium text-fg"
+            >
+              {sec}
+              {sectors.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => removeItem(sec, sectors, setSectors)}
+                  aria-label={`Remover ${sec}`}
+                  className="ml-0.5 rounded-full p-0.5 text-fg-muted hover:bg-surface hover:text-fg"
+                >
+                  <X className="h-3 w-3" aria-hidden />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {sectorPresets
+            .filter(
+              (preset) =>
+                !sectors.some((s) => s.toLowerCase() === preset.toLowerCase()),
+            )
+            .map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => togglePreset(preset, sectors, setSectors)}
+                className="inline-flex items-center gap-1 rounded-pill border border-dashed border-border-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-fg-muted hover:border-[color:var(--brand)] hover:text-fg"
+              >
+                <Plus className="h-3 w-3" aria-hidden />
+                {preset}
+              </button>
+            ))}
+        </div>
+        <div className="flex gap-2">
+          <Input
+            value={newSector}
+            onChange={(e) => setNewSector(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addItem(newSector, sectors, setSectors, () => setNewSector(""));
+              }
+            }}
+            placeholder="Adicionar outro tipo/setor (ex.: Cadeira Inferior, Área VIP)..."
+            className="h-9 text-xs"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              addItem(newSector, sectors, setSectors, () => setNewSector(""))
+            }
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            Adicionar
+          </Button>
+        </div>
+      </div>
+
+      {/* Categorias */}
+      <div className="space-y-2 border-t border-border pt-3">
+        <label className="block text-sm font-medium text-fg">
+          Categorias de ingresso <span className="text-[color:var(--danger)]">*</span>
+        </label>
+        <div className="flex flex-wrap gap-1.5">
+          {categories.map((cat) => (
+            <span
+              key={cat}
+              className="inline-flex items-center gap-1 rounded-pill border border-[color:var(--brand)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)] px-3 py-1 text-xs font-medium text-fg"
+            >
+              {formatTicketCategory(cat)}
+              {categories.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => removeItem(cat, categories, setCategories)}
+                  aria-label={`Remover ${formatTicketCategory(cat)}`}
+                  className="ml-0.5 rounded-full p-0.5 text-fg-muted hover:bg-surface hover:text-fg"
+                >
+                  <X className="h-3 w-3" aria-hidden />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {DEFAULT_TICKET_CATEGORIES.filter(
+            (preset) =>
+              !categories.some(
+                (c) => c.toLowerCase() === preset.value.toLowerCase(),
+              ),
+          ).map((preset) => (
+            <button
+              key={preset.value}
+              type="button"
+              onClick={() =>
+                togglePreset(preset.value, categories, setCategories)
+              }
+              className="inline-flex items-center gap-1 rounded-pill border border-dashed border-border-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-fg-muted hover:border-[color:var(--brand)] hover:text-fg"
+            >
+              <Plus className="h-3 w-3" aria-hidden />
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Input
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addItem(newCategory, categories, setCategories, () =>
+                  setNewCategory(""),
+                );
+              }
+            }}
+            placeholder="Adicionar outra categoria (ex.: Meia Estudante, Passaporte)..."
+            className="h-9 text-xs"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              addItem(newCategory, categories, setCategories, () =>
+                setNewCategory(""),
+              )
+            }
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            Adicionar
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function CreateEventPanel() {
@@ -593,6 +819,11 @@ export function CreateEventPanel() {
               />
             </Field>
 
+            <TicketOptionsEditor
+              initialSectors={[...DEFAULT_EVENT_SECTORS]}
+              initialCategories={DEFAULT_TICKET_CATEGORIES.map((c) => c.value)}
+            />
+
             <Field
               label="Substituir capa manualmente (opcional)"
               hint="Se você enviar uma imagem aqui, ela terá prioridade sobre a capa extraída do link."
@@ -1019,6 +1250,11 @@ export function AdminEventCard({ event }: { event: AdminEventItem }) {
                 defaultValue={event.description ?? ""}
               />
             </Field>
+
+            <TicketOptionsEditor
+              initialSectors={event.sectors}
+              initialCategories={event.ticketCategories}
+            />
 
             <Feedback state={state} />
 

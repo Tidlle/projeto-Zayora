@@ -128,20 +128,27 @@ async function releaseDeliveredOrders(now: Date) {
   const orders = await prisma.order.findMany({
     where: {
       status: "ENTREGUE",
-      deliveredAt: { not: null, lt: hoursAgo(now, BUYER_REVIEW_WINDOW_HOURS) },
       event: {
         is: { date: { lt: hoursAgo(now, AUTO_RELEASE_AFTER_EVENT_HOURS) } },
       },
+      OR: [
+        { confirmedAt: { not: null } },
+        {
+          deliveredAt: {
+            not: null,
+            lt: hoursAgo(now, BUYER_REVIEW_WINDOW_HOURS),
+          },
+        },
+      ],
     },
     include: { event: { select: { title: true, date: true } } },
   });
 
-  // O prazo é o maior entre os dois limites; a query acima já garante ambos,
-  // mas recalculamos para a regra viver num lugar só.
   const due = orders.filter(
     (order) =>
-      order.deliveredAt &&
-      autoReleaseAt(order.deliveredAt, order.event.date) <= now,
+      Boolean(order.confirmedAt) ||
+      (order.deliveredAt &&
+        autoReleaseAt(order.deliveredAt, order.event.date) <= now),
   );
 
   for (const order of due) {

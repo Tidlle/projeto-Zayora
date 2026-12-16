@@ -24,6 +24,7 @@ import { formatBRL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   cancelOrder,
+  checkPurchasePayment,
   confirmReceipt,
   markDelivered,
   openDispute,
@@ -72,6 +73,10 @@ export function PaymentPanel({
     payOrder,
     undefined,
   );
+  const [confirmState, confirmAction, confirmPending] = useActionState<
+    ActionState,
+    FormData
+  >(checkPurchasePayment, undefined);
   const [method, setMethod] = useState<"PIX" | "CARTAO">(
     existingCharge?.method === "CARTAO" ? "CARTAO" : "PIX",
   );
@@ -191,9 +196,25 @@ export function PaymentPanel({
             ? "Processando..."
             : isLiveGateway
               ? `Gerar pagamento (${formatBRL(totalCents)})`
-              : `Pagar ${formatBRL(totalCents)}`}
+              : `Compra efetuada (${formatBRL(totalCents)})`}
         </Button>
       </form>
+
+      {hasPendingExternal && (
+        <form action={confirmAction} className="space-y-2">
+          <input type="hidden" name="orderId" value={orderId} />
+          <Feedback state={confirmState} />
+          <Button
+            type="submit"
+            size="lg"
+            variant="secondary"
+            className="w-full"
+            disabled={confirmPending}
+          >
+            {confirmPending ? "Verificando pagamento..." : "Compra efetuada"}
+          </Button>
+        </form>
+      )}
 
       {existingCharge?.pixQrCode && (
         <div className="rounded-xl border border-border bg-bg p-4 text-center space-y-3">
@@ -290,7 +311,7 @@ export function DeliveryPanel({ orderId }: { orderId: string }) {
       />
       <Feedback state={state} />
       <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Registrando..." : "Registrar entrega"}
+        {pending ? "Registrando envio..." : "Enviado"}
       </Button>
     </form>
   );
@@ -327,20 +348,18 @@ export function ConfirmPanel({ orderId }: { orderId: string }) {
           disabled={pending}
           onClick={() => setModalOpen(true)}
         >
-          {pending
-            ? "Confirmando..."
-            : "Confirmar recebimento e liberar pagamento"}
+          {pending ? "Confirmando..." : "Recebido"}
         </Button>
       </form>
       <p className="text-center text-xs text-fg-subtle">
-        Só confirme depois de checar que o ingresso está ativo no seu nome.
+        Só clique em “Recebido” depois de conferir que o ingresso está ativo no seu nome.
       </p>
 
       <ConfirmModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Liberar pagamento ao vendedor?"
-        description="Esta ação encerra a custódia e transfere imediatamente o saldo para a carteira do vendedor. Confirme apenas se o ingresso já está ativo no seu nome."
+        title="Confirmar que o ingresso foi recebido?"
+        description="Confirme apenas se o ingresso já está ativo no seu nome na bilheteria oficial."
       >
         <div className="space-y-3">
           <HoldToConfirmButton

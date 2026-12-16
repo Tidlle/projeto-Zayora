@@ -18,7 +18,7 @@ import { requireUser } from "@/lib/auth";
 import { paymentsIsLive } from "@/lib/payments";
 import { findBoxOfficeGuide } from "@/lib/box-offices";
 import { decryptVaultLinks } from "@/lib/vault";
-import { formatBRL, formatDateLong, formatDateTime, publicName } from "@/lib/format";
+import { formatBRL, formatDateLong, formatDateTime } from "@/lib/format";
 import {
   DELIVERY_METHODS,
   DISPUTE_STATUS_LABEL,
@@ -239,18 +239,15 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                   {isBuyer ? "Vendedor" : "Comprador"}
                 </dt>
                 <dd className="min-w-0 text-right text-fg">
-                  <Link
-                    href={`/u/${counterpart.id}`}
-                    className="inline-flex items-center gap-1 font-medium hover:text-[color:var(--brand)] hover:underline"
-                  >
-                    {publicName(counterpart.name)}
+                  <span className="inline-flex items-center gap-1 font-medium">
+                    {isBuyer ? "Vendedor protegido" : "Comprador protegido"}
                     {counterpart.verified && (
                       <BadgeCheck
                         className="h-4 w-4 shrink-0 text-[color:var(--success)]"
                         aria-label="Identidade verificada"
                       />
                     )}
-                  </Link>
+                  </span>
                 </dd>
               </div>
               {boxOfficeGuide && (
@@ -397,7 +394,12 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
               messages={order.messages.map((msg) => ({
                 id: msg.id,
                 senderId: msg.senderId,
-                senderName: publicName(msg.sender.name),
+                senderName:
+                  msg.senderId === user.id
+                    ? "Você"
+                    : msg.senderId === order.sellerId
+                      ? "Vendedor"
+                      : "Comprador",
                 body: msg.body,
                 attachmentUrl:
                   msg.attachmentUrl && isSafeFileUrl(msg.attachmentUrl)
@@ -529,15 +531,29 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
 
           {isSeller && status === "EM_CUSTODIA" && (
             <Card className="p-5">
-              <h2 className="mb-4 font-medium text-fg">Enviar ingresso</h2>
+              <h2 className="mb-1.5 font-medium text-fg">Transferir ingresso</h2>
+              <p className="mb-4 text-xs text-fg-muted">
+                O pagamento foi confirmado para a plataforma. Transfira o ingresso e clique em “Enviado”.
+              </p>
               <DeliveryPanel orderId={order.id} />
             </Card>
           )}
 
-          {isBuyer && (status === "ENTREGUE" || status === "EM_CUSTODIA") && (
+          {isBuyer &&
+            (status === "ENTREGUE" || status === "EM_CUSTODIA") &&
+            !order.confirmedAt && (
+              <Card className="p-5">
+                <h2 className="mb-4 font-medium text-fg">Confirmar recebimento</h2>
+                <ConfirmPanel orderId={order.id} />
+              </Card>
+            )}
+
+          {order.confirmedAt && status === "ENTREGUE" && (
             <Card className="p-5">
-              <h2 className="mb-4 font-medium text-fg">Confirmar recebimento</h2>
-              <ConfirmPanel orderId={order.id} />
+              <h2 className="font-medium text-fg">Recebimento confirmado</h2>
+              <p className="mt-1.5 text-xs text-fg-muted">
+                O comprador já marcou este ingresso como recebido. O valor permanece retido com segurança e será liberado ao vendedor após o evento.
+              </p>
             </Card>
           )}
 

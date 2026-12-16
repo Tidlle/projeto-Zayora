@@ -3,6 +3,11 @@ import { ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { formatDateShort } from "@/lib/format";
+import {
+  DEFAULT_EVENT_SECTORS,
+  DEFAULT_TICKET_CATEGORIES,
+  parseEventStringList,
+} from "@/lib/domain";
 import { AnnounceTabs } from "./announce-form";
 import type { EventOption } from "./event-picker";
 
@@ -59,6 +64,8 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
         status: true,
         date: true,
         extraDates: true,
+        sectors: true,
+        ticketCategories: true,
         city: true,
         state: true,
         boxOffice: true,
@@ -74,13 +81,6 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
       const dates = Array.from(
         new Set([primaryIso, ...parseJsonDates(event.extraDates)]),
       ).sort();
-      const existingSectors = Array.from(
-        new Set(
-          event.listings
-            .map((l) => l.sector?.trim())
-            .filter((s): s is string => Boolean(s)),
-        ),
-      );
 
       initialEvent = {
         id: event.id,
@@ -92,16 +92,10 @@ export default async function AnnouncePage(props: PageProps<"/anunciar">) {
         venueName: event.venue?.name ?? null,
         subtitle: `${formatDateShort(event.date)} · ${event.venue ? `${event.venue.name}, ` : ""}${event.city}/${event.state}`,
         dates,
-        sectors: existingSectors.length
-          ? existingSectors
-          : ["Pista", "Pista Premium", "VIP", "Camarote"],
-        categories: Array.from(
-          new Set([
-            "INTEIRA",
-            "MEIA",
-            "SOLIDARIA",
-            ...event.listings.map((l) => l.ticketType),
-          ]),
+        sectors: parseEventStringList(event.sectors, DEFAULT_EVENT_SECTORS),
+        categories: parseEventStringList(
+          event.ticketCategories,
+          DEFAULT_TICKET_CATEGORIES.map((c) => c.value),
         ),
         marketPrices: event.listings.map((l) => ({
           sector: l.sector,
