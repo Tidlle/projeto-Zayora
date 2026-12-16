@@ -14,6 +14,7 @@ export type EventOption = {
   id: string;
   slug: string;
   title: string;
+  imageUrl?: string | null;
   subtitle: string;
   city?: string;
   state?: string;
@@ -102,15 +103,29 @@ export function EventPicker({
     return (
       <div>
         <input type="hidden" name="eventId" value={selected.id} />
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-4 py-3">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 font-medium text-fg">
-              <Check className="h-4 w-4 text-[color:var(--brand)]" aria-hidden />
-              {selected.title}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-fg-muted">
-              {selected.subtitle}
-            </p>
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {selected.imageUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={selected.imageUrl}
+                alt={selected.title}
+                className="h-11 w-11 shrink-0 rounded-lg border border-border object-cover"
+              />
+            ) : (
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-elevated text-[color:var(--brand)]">
+                <CalendarSearch className="h-4 w-4" aria-hidden />
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 font-medium text-fg">
+                <Check className="h-4 w-4 shrink-0 text-[color:var(--brand)]" aria-hidden />
+                <span className="truncate">{selected.title}</span>
+              </p>
+              <p className="mt-0.5 truncate text-xs text-fg-muted">
+                {selected.subtitle}
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -180,13 +195,27 @@ export function EventPicker({
                 <button
                   type="button"
                   onClick={() => chooseExisting(option)}
-                  className="w-full px-4 py-2.5 text-left transition hover:bg-surface-hover"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-surface-hover"
                 >
-                  <span className="block text-sm font-medium text-fg">
-                    {option.title}
-                  </span>
-                  <span className="block text-xs text-fg-muted">
-                    {option.subtitle}
+                  {option.imageUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={option.imageUrl}
+                      alt={option.title}
+                      className="h-11 w-11 shrink-0 rounded-lg border border-border object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-fg-subtle">
+                      <CalendarSearch className="h-4 w-4" aria-hidden />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-fg">
+                      {option.title}
+                    </span>
+                    <span className="block truncate text-xs text-fg-muted">
+                      {option.subtitle}
+                    </span>
                   </span>
                 </button>
               </li>
