@@ -27,6 +27,7 @@ export async function GET(
       headers: {
         "Content-Type": file.contentType,
         "Content-Disposition": `inline; filename="${filename}"`,
+        "X-Content-Type-Options": "nosniff",
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
@@ -47,7 +48,14 @@ export async function GET(
         proofUrl: url,
         OR: [
           { sellerId: user.id },
-          { orders: { some: { buyerId: user.id } } },
+          {
+            orders: {
+              some: {
+                buyerId: user.id,
+                status: { in: ["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO", "EM_DISPUTA"] },
+              },
+            },
+          },
         ],
       },
       select: { id: true },
@@ -60,7 +68,13 @@ export async function GET(
       prisma.order.findFirst({
         where: {
           deliveryFileUrl: url,
-          OR: [{ buyerId: user.id }, { sellerId: user.id }],
+          OR: [
+            { sellerId: user.id },
+            {
+              buyerId: user.id,
+              status: { in: ["EM_CUSTODIA", "ENTREGUE", "CONCLUIDO", "EM_DISPUTA"] },
+            },
+          ],
         },
         select: { id: true },
       }),
@@ -104,6 +118,7 @@ export async function GET(
     headers: {
       "Content-Type": file.contentType,
       "Content-Disposition": `inline; filename="${filename}"`,
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-store",
     },
   });

@@ -74,7 +74,9 @@ export function validatePixKeyAgainstUser(
 
   const digits = onlyDigits(trimmed);
   const looksLikeCpf =
-    /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(trimmed) && !trimmed.startsWith("+");
+    !trimmed.startsWith("+") &&
+    digits.length === 11 &&
+    !/[a-zA-Z@]/.test(trimmed);
 
   if (looksLikeCpf && isValidCPF(digits)) {
     if (userCpfDigits && digits !== userCpfDigits) {

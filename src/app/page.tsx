@@ -18,11 +18,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BOX_OFFICE_GUIDES } from "@/lib/box-offices";
-import {
-  formatBRL,
-  formatDateShort,
-  publicName,
-} from "@/lib/format";
+import { formatBRL, formatDateShort } from "@/lib/format";
 import {
   formatTicketCategory,
   PLATFORM_FEE_RATE,
@@ -449,7 +445,9 @@ export default async function HomePage() {
                     </div>
 
                     <span className="inline-flex items-center gap-1 text-xs text-fg-muted">
-                      {publicName(deal.seller.name)}
+                      {deal.seller.verified
+                        ? "Vendedor verificado"
+                        : "Vendedor Zayora"}
                       {deal.seller.verified && (
                         <BadgeCheck
                           className="h-3.5 w-3.5 text-[color:var(--success)]"

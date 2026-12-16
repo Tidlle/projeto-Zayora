@@ -12,22 +12,31 @@ const FETCH_TIMEOUT_MS = 8_000;
 const MAX_REDIRECTS = 4;
 
 const BOX_OFFICE_BY_DOMAIN: [string, string][] = [
+  ["sympla.com.br", "Sympla"],
   ["sympla.com", "Sympla"],
   ["ingresse.com", "Ingresse"],
+  ["ticketmaster.com.br", "Ticketmaster"],
   ["ticketmaster.com", "Ticketmaster"],
+  ["eventim.com.br", "Eventim"],
   ["eventim.com", "Eventim"],
   ["shotgun.live", "Shotgun"],
+  ["ticket360.com.br", "Ticket360"],
   ["ticket360.com", "Ticket360"],
   ["futebolcard.com", "Futebol Card"],
   ["totalacesso.com", "Total Acesso"],
+  ["blueticket.com.br", "Blueticket"],
   ["blueticket.com", "Blueticket"],
   ["zig.tickets", "Zig.tickets"],
+  ["guicheweb.com.br", "Guichê Web"],
   ["guicheweb.com", "Guichê Web"],
   ["uhuu.com", "Uhuu"],
   ["bilheteriadigital.com", "Bilheteria Digital"],
+  ["ingressonacional.com.br", "Ingresso Nacional"],
   ["ingressonacional.com", "Ingresso Nacional"],
   ["ingresso.com", "Ingresso.com"],
+  ["baladapp.com.br", "BaladAPP"],
   ["baladapp.com", "BaladAPP"],
+  ["q2ingressos.com.br", "Q2 Ingressos"],
   ["q2ingressos.com", "Q2 Ingressos"],
   ["feverup.com", "Fever"],
 ];
@@ -122,7 +131,7 @@ export function detectBoxOfficeFromUrl(rawUrl: string): string | null {
   try {
     const host = new URL(rawUrl).hostname.toLowerCase();
     for (const [domain, label] of BOX_OFFICE_BY_DOMAIN) {
-      if (host === domain || host.endsWith(`.${domain}`) || host.includes(domain)) {
+      if (host === domain || host.endsWith(`.${domain}`)) {
         return label;
       }
     }

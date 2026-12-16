@@ -186,5 +186,20 @@ export function createAsaasProvider(apiKey: string): PaymentProvider {
         externalTransferId: transfer.data.id,
       };
     },
+
+    async refundPayment(externalPaymentId: string, description?: string) {
+      const refunded = await request<{ status?: string }>(
+        `/payments/${encodeURIComponent(externalPaymentId)}/refund`,
+        {
+          method: "POST",
+          body: JSON.stringify(description ? { description } : {}),
+        },
+      );
+      if (!refunded.ok) return refunded;
+      return {
+        ok: true,
+        status: refunded.data.status ?? "REFUNDED",
+      };
+    },
   };
 }

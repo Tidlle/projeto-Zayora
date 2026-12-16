@@ -88,7 +88,10 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
   );
   const boxOfficeGuide = findBoxOfficeGuide(order.event.boxOffice);
   const counterpart = isBuyer ? order.seller : order.buyer;
-  const canViewVaultSecrets = isBuyer || user.role === "ADMIN";
+  const isActiveOrder = !["CANCELADO", "REEMBOLSADO", "AGUARDANDO_PAGAMENTO"].includes(
+    status,
+  );
+  const canViewVaultSecrets = (isBuyer && isActiveOrder) || user.role === "ADMIN";
   const vaultClaimLinks =
     canViewVaultSecrets && order.deliveryLinksEncrypted
       ? decryptVaultLinks(order.deliveryLinksEncrypted).filter((url) =>
@@ -350,7 +353,8 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
                   {order.deliveryNote}
                 </p>
                 {order.deliveryFileUrl &&
-                  isSafeFileUrl(order.deliveryFileUrl) && (
+                  isSafeFileUrl(order.deliveryFileUrl) &&
+                  (isActiveOrder || isSeller || user.role === "ADMIN") && (
                     <a
                       href={order.deliveryFileUrl}
                       target="_blank"
@@ -539,14 +543,12 @@ export default async function OrderPage(props: PageProps<"/pedidos/[code]">) {
             </Card>
           )}
 
-          {isBuyer &&
-            (status === "ENTREGUE" || status === "EM_CUSTODIA") &&
-            !order.confirmedAt && (
-              <Card className="p-5">
-                <h2 className="mb-4 font-medium text-fg">Confirmar recebimento</h2>
-                <ConfirmPanel orderId={order.id} />
-              </Card>
-            )}
+          {isBuyer && status === "ENTREGUE" && !order.confirmedAt && (
+            <Card className="p-5">
+              <h2 className="mb-4 font-medium text-fg">Confirmar recebimento</h2>
+              <ConfirmPanel orderId={order.id} />
+            </Card>
+          )}
 
           {order.confirmedAt && status === "ENTREGUE" && (
             <Card className="p-5">

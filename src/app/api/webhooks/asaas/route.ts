@@ -1,7 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { confirmOrderPayment } from "@/lib/orders";
+import { confirmOrderPayment, logOrderEvent } from "@/lib/orders";
+import { payments } from "@/lib/payments";
+import { logger } from "@/lib/logger";
 import { notify } from "@/lib/notifications";
 import { formatBRL } from "@/lib/format";
 
@@ -21,6 +23,7 @@ type AsaasWebhookPayload = {
     id?: string;
     billingType?: string;
     externalReference?: string;
+    value?: number;
   };
   transfer?: {
     id?: string;
@@ -63,6 +66,48 @@ export async function POST(request: Request) {
     });
 
     if (order) {
+      if (typeof payload.payment.value === "number") {
+        const paidCents = Math.round(payload.payment.value * 100);
+        if (Math.abs(paidCents - order.totalCents) > 1) {
+          logger.error("asaas.payment.amount_mismatch", {
+            component: "webhook",
+            orderId: order.id,
+            orderCode: order.code,
+            expectedCents: order.totalCents,
+            receivedCents: paidCents,
+          });
+          return NextResponse.json({ received: true });
+        }
+      }
+
+      if (order.status === "CANCELADO" || order.status === "REEMBOLSADO") {
+        const refundRes = await payments().refundPayment(
+          payload.payment.id,
+          `Estorno automático: pagamento recebido após cancelamento do pedido ${order.code}.`,
+        );
+        logger.error("asaas.payment.late_on_cancelled_order", {
+          component: "webhook",
+          orderId: order.id,
+          orderCode: order.code,
+          refundOk: refundRes.ok,
+        });
+        await logOrderEvent(
+          order.id,
+          "ESTORNO_TARDIO",
+          refundRes.ok
+            ? "Pagamento recebido após expiração da reserva. Estorno automático solicitado no Asaas."
+            : `Pagamento recebido após expiração da reserva, mas o estorno automático falhou: ${refundRes.error}`,
+        );
+        await notify({
+          userId: order.buyerId,
+          type: "ORDER_REFUNDED",
+          title: "Pagamento recebido após expiração",
+          body: `O pagamento do pedido ${order.code} chegou após o prazo de reserva e foi encaminhado para estorno.`,
+          link: `/pedidos/${order.code}`,
+        });
+        return NextResponse.json({ received: true });
+      }
+
       const method =
         payload.payment.billingType === "CREDIT_CARD" ? "CARTAO" : "PIX";
       await confirmOrderPayment({
@@ -88,29 +133,34 @@ export async function POST(request: Request) {
       where: { externalTransferId: payload.transfer.id, status: "PENDENTE" },
     });
     if (failed) {
-      await prisma.$transaction([
-        prisma.withdrawal.update({
-          where: { id: failed.id },
+      const refundedBalance = await prisma.$transaction(async (tx) => {
+        const updated = await tx.withdrawal.updateMany({
+          where: { id: failed.id, status: "PENDENTE" },
           data: {
             status: "FALHOU",
             failureReason:
-              payload.transfer.failReason ??
+              payload.transfer?.failReason ??
               "Falha ao transferir para a chave Pix informada.",
           },
-        }),
-        prisma.user.update({
+        });
+        if (updated.count === 0) return false;
+
+        await tx.user.update({
           where: { id: failed.userId },
           data: { balanceCents: { increment: failed.amountCents } },
-        }),
-      ]);
-
-      await notify({
-        userId: failed.userId,
-        type: "WITHDRAW",
-        title: "Falha no saque via Pix",
-        body: `Não conseguimos enviar ${formatBRL(failed.amountCents)} para sua chave Pix. O saldo voltou para a sua carteira.`,
-        link: "/conta/carteira",
+        });
+        return true;
       });
+
+      if (refundedBalance) {
+        await notify({
+          userId: failed.userId,
+          type: "WITHDRAW",
+          title: "Falha no saque via Pix",
+          body: `Não conseguimos enviar ${formatBRL(failed.amountCents)} para sua chave Pix. O saldo voltou para a sua carteira.`,
+          link: "/conta/carteira",
+        });
+      }
     }
   }
 

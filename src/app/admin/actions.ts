@@ -10,6 +10,7 @@ import {
   DEFAULT_EVENT_SECTORS,
   DEFAULT_TICKET_CATEGORIES,
   EVENT_CATEGORIES,
+  matchesPriceAlert,
   parseEventStringList,
   type EventCategory,
 } from "@/lib/domain";
@@ -53,7 +54,7 @@ export async function approveListing(formData: FormData) {
   });
 
   // Avisa quem tinha alerta de preço compatível.
-  const alerts = await prisma.priceAlert.findMany({
+  const rawAlerts = await prisma.priceAlert.findMany({
     where: {
       eventId: listing.eventId,
       active: true,
@@ -64,6 +65,15 @@ export async function approveListing(formData: FormData) {
       ],
     },
   });
+  const alerts = rawAlerts.filter((alert) =>
+    matchesPriceAlert(alert, {
+      sector: listing.sector,
+      ticketType: listing.ticketType,
+      deliveryMethod: listing.deliveryMethod,
+      eventDates: listing.eventDates,
+      quantity: listing.quantity,
+    }),
+  );
 
   await notifyMany(
     alerts.map((alert) => ({

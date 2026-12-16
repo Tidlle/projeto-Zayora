@@ -24,6 +24,39 @@ const EXT_TO_MIME: Record<string, string> = {
 
 const VALID_FILENAME = /^[0-9a-f-]{36}\.(png|jpg|webp|pdf)$/i;
 
+function matchesMagicBytes(buffer: Buffer, mimeType: string): boolean {
+  if (mimeType === "image/png") {
+    return (
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    );
+  }
+  if (mimeType === "image/jpeg") {
+    return (
+      buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff
+    );
+  }
+  if (mimeType === "image/webp") {
+    return (
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  if (mimeType === "application/pdf") {
+    return (
+      buffer.length >= 5 && buffer.subarray(0, 5).toString("ascii") === "%PDF-"
+    );
+  }
+  return false;
+}
+
 export type UploadResult =
   | { ok: true; url: string }
   | { ok: false; error: string };
@@ -148,6 +181,12 @@ export async function saveUploadBuffer(
   if (!extension) {
     return { ok: false, error: "Envie uma imagem (PNG, JPG, WebP) ou um PDF." };
   }
+  if (!matchesMagicBytes(buffer, mimeType)) {
+    return {
+      ok: false,
+      error: "O conteúdo do arquivo não corresponde a uma imagem ou PDF válido.",
+    };
+  }
 
   const name = `${randomUUID()}.${extension}`;
   const s3 = getS3Config();
@@ -194,7 +233,8 @@ export async function readPrivateUpload(
   if (
     folder !== "comprovantes" &&
     folder !== "ingressos" &&
-    folder !== "eventos"
+    folder !== "eventos" &&
+    folder !== "selfies"
   ) {
     return null;
   }

@@ -69,6 +69,7 @@ export interface AiProvider {
   }): Promise<FairPrice>;
   assessListingRisk(input: {
     priceCents: number;
+    originalPriceCents?: number | null;
     marketPricesCents: number[];
     sellerAccountAgeDays: number;
     sellerCompletedSales: number;

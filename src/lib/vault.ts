@@ -164,7 +164,13 @@ export function validateVaultTransferLinks(params: {
     }
 
     const cleanPath = parsed.pathname.replace(/\/+$/, "");
-    if (cleanPath.length <= 1 && parsed.search.length <= 1) {
+    const segments = cleanPath.split("/").filter(Boolean);
+    const isGenericHomeSegment =
+      segments.length === 1 &&
+      ["pt-br", "pt", "en", "es", "home", "index.html", "eventos", "events"].includes(
+        segments[0].toLowerCase(),
+      );
+    if ((segments.length === 0 || isGenericHomeSegment) && parsed.search.length <= 1) {
       return {
         ok: false,
         error: `O link do ingresso ${index + 1} aponta apenas para a página inicial da ${params.boxOfficeName}. Cole o link específico de transferência/resgate do ingresso.`,

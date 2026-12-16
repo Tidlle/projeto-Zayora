@@ -6,8 +6,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
-import { calcOrderAmounts } from "@/lib/domain";
+import { calcOrderAmounts, checkoutReservationExpiresAt } from "@/lib/domain";
 import { generateOrderCode } from "@/lib/orders";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
 
 export type ActionState =
@@ -26,6 +27,11 @@ export async function addComment(
 ): Promise<ActionState> {
   const slug = String(formData.get("slug"));
   const user = await requireUserOrRedirect(slug);
+
+  const rl = checkRateLimit(`offer:${user.id}`, 12, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return { error: "Muitas propostas em sequência. Aguarde alguns minutos." };
+  }
 
   const parsed = z
     .string()
@@ -53,6 +59,11 @@ export async function savePriceAlert(
 ): Promise<ActionState> {
   const slug = String(formData.get("slug"));
   const user = await requireUserOrRedirect(slug);
+
+  const rl = checkRateLimit(`offer:${user.id}`, 12, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return { error: "Muitas propostas em sequência. Aguarde alguns minutos." };
+  }
 
   const event = await prisma.event.findUnique({ where: { slug } });
   if (!event) return { error: "Evento não encontrado." };
@@ -112,6 +123,11 @@ export async function makeOffer(
   const slug = String(formData.get("slug"));
   const user = await requireUserOrRedirect(slug);
 
+  const rl = checkRateLimit(`offer:${user.id}`, 12, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return { error: "Muitas propostas em sequência. Aguarde alguns minutos." };
+  }
+
   const listingId = String(formData.get("listingId"));
   const amountCents = parseBRLToCents(String(formData.get("amount") ?? ""));
   if (!amountCents || amountCents < 500) {
@@ -154,8 +170,30 @@ export async function makeOffer(
       listing.absorbsBuyerFee,
     );
     const code = generateOrderCode();
+    const reservedUntil = checkoutReservationExpiresAt(new Date());
 
     const order = await prisma.$transaction(async (tx) => {
+      const reserved = await tx.listing.updateMany({
+        where: {
+          id: listing.id,
+          status: "APPROVED",
+          quantity: { gte: quantity },
+        },
+        data: { quantity: { decrement: quantity } },
+      });
+      if (reserved.count === 0) return null;
+
+      const updatedListing = await tx.listing.findUnique({
+        where: { id: listing.id },
+        select: { quantity: true },
+      });
+      if (updatedListing && updatedListing.quantity === 0) {
+        await tx.listing.update({
+          where: { id: listing.id },
+          data: { status: "SOLD" },
+        });
+      }
+
       await tx.offer.create({
         data: {
           listingId,
@@ -178,6 +216,7 @@ export async function makeOffer(
           unitPriceCents: amountCents,
           ...amounts,
           status: "AGUARDANDO_PAGAMENTO",
+          reservedUntil,
         },
       });
 
@@ -185,12 +224,16 @@ export async function makeOffer(
         data: {
           orderId: created.id,
           type: "CRIADO",
-          message: `Proposta de ${formatBRL(amountCents)} (${quantity} un.) aceita automaticamente pelo piso do vendedor.`,
+          message: `Proposta de ${formatBRL(amountCents)} (${quantity} un.) aceita automaticamente pelo piso do vendedor. Estoque reservado por 15 minutos.`,
         },
       });
 
       return created;
     });
+
+    if (!order) {
+      return { error: "Este ingresso acabou de ser reservado por outro comprador." };
+    }
 
     await Promise.all([
       notify({

@@ -6,6 +6,7 @@ import { formatBRL } from "@/lib/format";
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
 import { revalidateCatalog } from "@/lib/queries";
 import { logger } from "@/lib/logger";
+import { payments } from "@/lib/payments";
 import { decryptVaultLinks, encryptVaultLinks } from "@/lib/vault";
 import {
   calcOrderAmounts,
@@ -103,20 +104,28 @@ export async function releaseEscrowToSeller(
 ) {
   const now = new Date();
 
-  await prisma.$transaction([
-    prisma.order.update({
-      where: { id: order.id },
+  const released = await prisma.$transaction(async (tx) => {
+    const updated = await tx.order.updateMany({
+      where: {
+        id: order.id,
+        status: { in: ["EM_CUSTODIA", "ENTREGUE", "EM_DISPUTA"] },
+      },
       data: {
         status: "CONCLUIDO" satisfies OrderStatus,
         releasedAt: now,
         ...(options.confirmedByBuyer ? { confirmedAt: now } : {}),
       },
-    }),
-    prisma.user.update({
+    });
+    if (updated.count === 0) return false;
+
+    await tx.user.update({
       where: { id: order.sellerId },
       data: { balanceCents: { increment: order.sellerPayoutCents } },
-    }),
-  ]);
+    });
+    return true;
+  });
+
+  if (!released) return;
 
   await logOrderEvent(order.id, options.timelineType, options.timelineMessage);
   await payReferralCommission(order);
@@ -155,24 +164,58 @@ export async function refundBuyer(
       where: { id: order.listingId },
       select: { status: true, vaultEnabled: true },
     }),
-    order.autoDelivered !== undefined
-      ? Promise.resolve({ autoDelivered: order.autoDelivered })
-      : prisma.order.findUnique({
-          where: { id: order.id },
-          select: { autoDelivered: true },
-        }),
+    prisma.order.findUnique({
+      where: { id: order.id },
+      select: {
+        status: true,
+        autoDelivered: true,
+        paymentProvider: true,
+        externalPaymentId: true,
+      },
+    }),
   ]);
 
-  const wasAutoDelivered = Boolean(orderMeta?.autoDelivered);
+  if (
+    !orderMeta ||
+    !["EM_CUSTODIA", "ENTREGUE", "EM_DISPUTA"].includes(orderMeta.status)
+  ) {
+    return;
+  }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.order.update({
-      where: { id: order.id },
+  let gatewayRefundNote = "";
+  if (orderMeta.paymentProvider === "ASAAS" && orderMeta.externalPaymentId) {
+    const refundRes = await payments().refundPayment(
+      orderMeta.externalPaymentId,
+      options.timelineMessage,
+    );
+    if (!refundRes.ok) {
+      logger.error("asaas.refund.failed", {
+        component: "orders",
+        operation: "refundBuyer",
+        orderId: order.id,
+        orderCode: order.code,
+        externalPaymentId: orderMeta.externalPaymentId,
+        outcome: "gateway_refund_failed",
+        errorMessage: refundRes.error,
+      });
+      gatewayRefundNote = ` (Atenção: falha no estorno automático Asaas: ${refundRes.error})`;
+    }
+  }
+
+  const wasAutoDelivered = Boolean(orderMeta.autoDelivered);
+
+  const refunded = await prisma.$transaction(async (tx) => {
+    const updated = await tx.order.updateMany({
+      where: {
+        id: order.id,
+        status: { in: ["EM_CUSTODIA", "ENTREGUE", "EM_DISPUTA"] },
+      },
       data: {
         status: "REEMBOLSADO" satisfies OrderStatus,
         cancelledAt: new Date(),
       },
     });
+    if (updated.count === 0) return false;
 
     // Se o link/arquivo do Cofre já foi revelado ao comprador reembolsado,
     // não devolvemos essa unidade automaticamente ao estoque ativo para
@@ -186,7 +229,10 @@ export async function refundBuyer(
         },
       });
     }
+    return true;
   });
+
+  if (!refunded) return;
 
   if (wasAutoDelivered) {
     logger.info("vault.refund.stock_guarded", {
@@ -200,7 +246,11 @@ export async function refundBuyer(
     });
   }
 
-  await logOrderEvent(order.id, options.timelineType, options.timelineMessage);
+  await logOrderEvent(
+    order.id,
+    options.timelineType,
+    `${options.timelineMessage}${gatewayRefundNote}`,
+  );
   revalidateCatalog();
 
   await notify({

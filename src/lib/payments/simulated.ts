@@ -28,4 +28,11 @@ export const simulatedPaymentProvider: PaymentProvider = {
       externalTransferId: `sim_tx_${randomUUID()}`,
     };
   },
+
+  async refundPayment() {
+    return {
+      ok: true,
+      status: "REFUNDED",
+    };
+  },
 };

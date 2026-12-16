@@ -41,8 +41,16 @@ export type PixTransferResult =
     }
   | { ok: false; error: string };
 
+export type RefundPaymentResult =
+  | { ok: true; status: string }
+  | { ok: false; error: string };
+
 export interface PaymentProvider {
   readonly name: "SIMULADO" | "ASAAS";
   createCharge(input: ChargeInput): Promise<ChargeResult>;
   createPixTransfer(input: PixTransferInput): Promise<PixTransferResult>;
+  refundPayment(
+    externalPaymentId: string,
+    description?: string,
+  ): Promise<RefundPaymentResult>;
 }

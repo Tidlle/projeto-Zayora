@@ -14,6 +14,7 @@ import {
 } from "@/lib/auth";
 import { notify, sendExternalAlert } from "@/lib/notifications";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 import { isImage, saveUpload } from "@/lib/uploads";
 import type { Role } from "@/lib/domain";
 
@@ -106,6 +107,9 @@ export async function register(
     referral,
   } = parsed.data;
 
+  const livenessVerified = formData.get("livenessVerified") === "1";
+  const livenessChallenge = String(formData.get("livenessChallenge") ?? "");
+
   if (await prisma.user.findUnique({ where: { email } })) {
     return { error: "Já existe uma conta com este e-mail." };
   }
@@ -114,6 +118,13 @@ export async function register(
   if (!selfieUpload.ok) {
     return { error: selfieUpload.error };
   }
+
+  logger.info("auth.register.selfie_captured", {
+    component: "auth",
+    operation: "register",
+    livenessVerified,
+    livenessChallenge: livenessChallenge || "none",
+  });
 
   const referrer = referral
     ? await prisma.user.findUnique({ where: { referralCode: referral } })
@@ -190,20 +201,27 @@ export async function login(
     return { error: parsed.error.issues[0].message };
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: parsed.data.email },
-  });
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: parsed.data.email },
+    });
 
-  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
-    return { error: "E-mail ou senha incorretos." };
+    if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+      return { error: "E-mail ou senha incorretos." };
+    }
+
+    await createSession({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role as Role,
+    });
+  } catch {
+    return {
+      error:
+        "Não foi possível concluir o login agora. Tente novamente em instantes.",
+    };
   }
-
-  await createSession({
-    userId: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role as Role,
-  });
 
   const next = String(formData.get("next") || "");
   redirect(

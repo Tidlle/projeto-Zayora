@@ -279,7 +279,10 @@ const fetchHomeCatalogRaw = unstable_cache(
           city: item.event.city,
           state: item.event.state,
         },
-        seller: item.seller,
+        seller: {
+          name: item.seller.verified ? "Vendedor verificado" : "Vendedor Zayora",
+          verified: item.seller.verified,
+        },
       }));
 
     return {

@@ -236,6 +236,7 @@ export const heuristicProvider: AiProvider = {
 
   async assessListingRisk({
     priceCents,
+    originalPriceCents,
     marketPricesCents,
     sellerAccountAgeDays,
     sellerCompletedSales,
@@ -245,10 +246,23 @@ export const heuristicProvider: AiProvider = {
     let score = 0;
     const reasons: string[] = [];
 
+    if (originalPriceCents && originalPriceCents > 0) {
+      if (priceCents >= originalPriceCents * 2.5) {
+        score += 60;
+        reasons.push("Preço muito acima do valor original informado");
+      } else if (priceCents > originalPriceCents * 1.5) {
+        score += 30;
+        reasons.push("Preço acima do valor original informado");
+      }
+    }
+
     const market = median(marketPricesCents);
     if (market && priceCents < market * 0.5) {
       score += 35;
       reasons.push("Preço muito abaixo do mercado do evento");
+    } else if (market && priceCents > market * 2) {
+      score += 35;
+      reasons.push("Preço muito acima do mercado do evento");
     }
     if (!hasProof) {
       score += 25;

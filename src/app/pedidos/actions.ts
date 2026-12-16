@@ -75,7 +75,12 @@ export async function startPurchase(formData: FormData) {
     ? listing.quantity
     : Math.min(listing.quantity, requestedQty);
 
-  const amounts = calcOrderAmounts(listing.priceCents, quantity);
+  const amounts = calcOrderAmounts(
+    listing.priceCents,
+    quantity,
+    0,
+    listing.absorbsBuyerFee,
+  );
   const now = new Date();
   const reservedUntil = checkoutReservationExpiresAt(now);
 
@@ -358,8 +363,15 @@ export async function confirmReceipt(
   if ("error" in loaded) return loaded;
 
   const { order } = loaded;
-  if (order.status !== "ENTREGUE" && order.status !== "EM_CUSTODIA") {
-    return { error: "Este pedido não pode ser confirmado agora." };
+  if (order.status !== "ENTREGUE") {
+    return {
+      error: "Aguarde o vendedor registrar a entrega antes de confirmar o recebimento.",
+    };
+  }
+  if (order.confirmedAt) {
+    return {
+      success: "Recebimento já confirmado! O pagamento será liberado após o evento.",
+    };
   }
 
   const [seller, event] = await Promise.all([

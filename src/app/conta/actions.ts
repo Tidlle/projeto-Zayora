@@ -12,6 +12,7 @@ import { formatBRL, parseBRLToCents } from "@/lib/format";
 import { triggerCompetitorReactions } from "@/lib/competitor-pricing";
 import {
   calcOrderAmounts,
+  checkoutReservationExpiresAt,
   matchesPriceAlert,
   MIN_WITHDRAW_CENTS,
 } from "@/lib/domain";
@@ -45,35 +46,68 @@ export async function acceptOffer(formData: FormData) {
     return;
   }
 
-  const amounts = calcOrderAmounts(offer.amountCents, offer.quantity);
+  const amounts = calcOrderAmounts(
+    offer.amountCents,
+    offer.quantity,
+    0,
+    offer.listing.absorbsBuyerFee,
+  );
+  const reservedUntil = checkoutReservationExpiresAt(new Date());
 
-  const order = await prisma.order.create({
-    data: {
-      code: generateOrderCode(),
-      listingId: offer.listingId,
-      eventId: offer.listing.eventId,
-      buyerId: offer.buyerId,
-      sellerId: user.id,
-      quantity: offer.quantity,
-      unitPriceCents: offer.amountCents,
-      ...amounts,
-      status: "AGUARDANDO_PAGAMENTO",
-    },
-  });
+  const order = await prisma.$transaction(async (tx) => {
+    const reserved = await tx.listing.updateMany({
+      where: {
+        id: offer.listingId,
+        status: "APPROVED",
+        quantity: { gte: offer.quantity },
+      },
+      data: { quantity: { decrement: offer.quantity } },
+    });
+    if (reserved.count === 0) return null;
 
-  await prisma.$transaction([
-    prisma.offer.update({
+    const updatedListing = await tx.listing.findUnique({
+      where: { id: offer.listingId },
+      select: { quantity: true },
+    });
+    if (updatedListing && updatedListing.quantity === 0) {
+      await tx.listing.update({
+        where: { id: offer.listingId },
+        data: { status: "SOLD" },
+      });
+    }
+
+    const created = await tx.order.create({
+      data: {
+        code: generateOrderCode(),
+        listingId: offer.listingId,
+        eventId: offer.listing.eventId,
+        buyerId: offer.buyerId,
+        sellerId: user.id,
+        quantity: offer.quantity,
+        unitPriceCents: offer.amountCents,
+        ...amounts,
+        status: "AGUARDANDO_PAGAMENTO",
+        reservedUntil,
+      },
+    });
+
+    await tx.offer.update({
       where: { id: offerId },
       data: { status: "ACCEPTED" },
-    }),
-    prisma.orderEvent.create({
+    });
+
+    await tx.orderEvent.create({
       data: {
-        orderId: order.id,
+        orderId: created.id,
         type: "CRIADO",
-        message: `Proposta de ${formatBRL(offer.amountCents)} (${offer.quantity} un.) aceita pelo vendedor.`,
+        message: `Proposta de ${formatBRL(offer.amountCents)} (${offer.quantity} un.) aceita pelo vendedor. Estoque reservado por 15 minutos.`,
       },
-    }),
-  ]);
+    });
+
+    return created;
+  });
+
+  if (!order) return;
 
   await notify({
     userId: offer.buyerId,
@@ -395,6 +429,28 @@ export async function requestWithdraw(
     return { error: "O valor solicitado é maior que o seu saldo disponível." };
   }
 
+  // Debita o saldo atomicamente antes de chamar o gateway (evita race condition TOCTOU).
+  const withdrawal = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.updateMany({
+      where: { id: user.id, balanceCents: { gte: amountCents } },
+      data: { balanceCents: { decrement: amountCents } },
+    });
+    if (updated.count === 0) return null;
+
+    return tx.withdrawal.create({
+      data: {
+        userId: user.id,
+        amountCents,
+        pixKey: pixCheck.normalized,
+        status: "PENDENTE",
+      },
+    });
+  });
+
+  if (!withdrawal) {
+    return { error: "Saldo insuficiente para concluir o saque." };
+  }
+
   const transfer = await payments().createPixTransfer({
     amountCents,
     pixKey: pixCheck.normalized,
@@ -403,28 +459,29 @@ export async function requestWithdraw(
   });
 
   if (!transfer.ok) {
+    await prisma.$transaction([
+      prisma.withdrawal.update({
+        where: { id: withdrawal.id },
+        data: { status: "FALHOU", failureReason: transfer.error },
+      }),
+      prisma.user.update({
+        where: { id: user.id },
+        data: { balanceCents: { increment: amountCents } },
+      }),
+    ]);
     return { error: transfer.error };
   }
 
-  const debited = await prisma.$transaction(async (tx) => {
-    const updated = await tx.user.updateMany({
-      where: { id: user.id, balanceCents: { gte: amountCents } },
-      data: { balanceCents: { decrement: amountCents } },
-    });
-    if (updated.count === 0) return false;
-
-    await tx.withdrawal.create({
+  await prisma.$transaction([
+    prisma.withdrawal.update({
+      where: { id: withdrawal.id },
       data: {
-        userId: user.id,
-        amountCents,
-        pixKey: pixCheck.normalized,
         status: transfer.status,
         externalTransferId: transfer.externalTransferId,
         processedAt: transfer.status === "PROCESSADO" ? new Date() : null,
       },
-    });
-
-    await tx.notification.create({
+    }),
+    prisma.notification.create({
       data: {
         userId: user.id,
         type: "WITHDRAW",
@@ -438,14 +495,8 @@ export async function requestWithdraw(
             : `${formatBRL(amountCents)} enviados para a chave Pix ${pixCheck.normalized} (simulação local).`,
         link: "/conta/carteira",
       },
-    });
-
-    return true;
-  });
-
-  if (!debited) {
-    return { error: "Saldo insuficiente para concluir o saque." };
-  }
+    }),
+  ]);
 
   revalidatePath("/conta/carteira");
   revalidatePath("/conta");

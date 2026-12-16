@@ -332,6 +332,7 @@ export async function createListing(
   const [risk, fair] = await Promise.all([
     ai().assessListingRisk({
       priceCents,
+      originalPriceCents,
       marketPricesCents,
       sellerAccountAgeDays: Math.floor(
         (Date.now() - user.createdAt.getTime()) / 86_400_000,

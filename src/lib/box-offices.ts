@@ -160,16 +160,22 @@ export function findBoxOfficeGuide(nameOrSlug?: string | null): BoxOfficeGuide |
 }
 
 const KNOWN_BOX_OFFICE_DOMAINS: [string, string][] = [
+  ["sympla.com.br", "Sympla"],
   ["sympla.com", "Sympla"],
   ["ingresse.com", "Ingresse"],
+  ["ticketmaster.com.br", "Ticketmaster"],
   ["ticketmaster.com", "Ticketmaster"],
+  ["eventim.com.br", "Eventim"],
   ["eventim.com", "Eventim"],
   ["shotgun.live", "Shotgun"],
+  ["ticket360.com.br", "Ticket360"],
   ["ticket360.com", "Ticket360"],
   ["futebolcard.com", "Futebol Card"],
   ["totalacesso.com", "Total Acesso"],
+  ["blueticket.com.br", "Blueticket"],
   ["blueticket.com", "Blueticket"],
   ["zig.tickets", "Zig.tickets"],
+  ["guicheweb.com.br", "Guichê Web"],
   ["guicheweb.com", "Guichê Web"],
   ["uhuu.com", "Uhuu"],
   ["bilheteriadigital.com", "Bilheteria Digital"],
@@ -181,7 +187,7 @@ export function detectBoxOfficeNameFromUrl(rawUrl?: string | null): string | nul
   try {
     const host = new URL(rawUrl.trim()).hostname.toLowerCase();
     for (const [domain, label] of KNOWN_BOX_OFFICE_DOMAINS) {
-      if (host === domain || host.endsWith(`.${domain}`) || host.includes(domain)) {
+      if (host === domain || host.endsWith(`.${domain}`)) {
         return label;
       }
     }
