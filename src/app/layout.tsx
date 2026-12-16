@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Manrope, Sora } from "next/font/google";
+import { Manrope, Syne } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -18,7 +18,7 @@ const sans = Manrope({
   display: "swap",
 });
 
-const display = Sora({
+const display = Syne({
   variable: "--font-display-stack",
   subsets: ["latin"],
   display: "swap",
