@@ -25,12 +25,23 @@ const display = Syne({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.APP_URL?.trim() || "https://zayorapass.com.br",
+  ),
   title: {
     default: "Zayora — ingressos com pagamento protegido",
     template: "%s | Zayora",
   },
   description:
     "Compre e venda ingressos para shows, festivais e festas com pagamento retido em custódia até a confirmação da entrega.",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Zayora",
+    title: "Zayora — ingressos com pagamento protegido",
+    description:
+      "Compre e venda ingressos para shows, festivais e festas com pagamento retido em custódia até a confirmação da entrega.",
+  },
 };
 
 export const viewport: Viewport = {

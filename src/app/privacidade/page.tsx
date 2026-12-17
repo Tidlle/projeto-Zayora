@@ -277,7 +277,7 @@ export default function PrivacyPage() {
               reclamações sobre privacidade, entre em contato diretamente com
               nosso Encarregado de Proteção de Dados (Art. 41 da LGPD) pelo
               e-mail{" "}
-              <strong className="text-fg">privacidade@zayora.com</strong>.
+              <strong className="text-fg">privacidade@zayorapass.com.br</strong>.
               Confirmamos o recebimento imediatamente e respondemos às
               requisições completas em até{" "}
               <strong className="text-fg">15 (quinze) dias</strong>, nos termos

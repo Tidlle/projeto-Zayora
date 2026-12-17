@@ -19,7 +19,7 @@ const channels = [
   {
     icon: Mail,
     title: "Suporte geral por e-mail",
-    text: "suporte@zayora.com — atendimento todos os dias, com resposta em até 24 horas.",
+    text: "suporte@zayorapass.com.br — atendimento todos os dias, com resposta em até 24 horas.",
   },
   {
     icon: ShieldAlert,
@@ -29,7 +29,7 @@ const channels = [
   {
     icon: Shield,
     title: "Privacidade e LGPD (DPO)",
-    text: "privacidade@zayora.com — canal direto com o Encarregado de Dados (Art. 41 da LGPD), com retorno completo em até 15 dias.",
+    text: "privacidade@zayorapass.com.br — canal direto com o Encarregado de Dados (Art. 41 da LGPD), com retorno completo em até 15 dias.",
   },
   {
     icon: MessageCircle,
@@ -39,7 +39,7 @@ const channels = [
   {
     icon: LifeBuoy,
     title: "Parcerias e produtoras",
-    text: "parcerias@zayora.com para produtoras, casas de eventos e bilheterias oficiais.",
+    text: "parcerias@zayorapass.com.br para produtoras, casas de eventos e bilheterias oficiais.",
   },
 ];
 

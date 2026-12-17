@@ -392,10 +392,17 @@ export function ConfirmPanel({ orderId }: { orderId: string }) {
 }
 
 export function CancelButton({ orderId }: { orderId: string }) {
+  const router = useRouter();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     cancelOrder,
     undefined,
   );
+
+  useEffect(() => {
+    if (state?.success) {
+      router.refresh();
+    }
+  }, [state, router]);
 
   return (
     <form action={action} className="space-y-2">

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { buildZayoraEmailHtml } from "@/lib/email-template";
 
 export type NotificationInput = {
   userId: string;
@@ -45,10 +46,17 @@ export async function sendExternalAlert(params: {
     : appBaseUrl();
 
   const resendKey = process.env.RESEND_API_KEY;
-  const mailFrom = process.env.MAIL_FROM ?? "Zayora <nao-responda@zayora.com>";
+  const mailFrom =
+    process.env.MAIL_FROM ?? "Zayora <nao-responda@zayorapass.com.br>";
 
   if (resendKey) {
     try {
+      const html = buildZayoraEmailHtml({
+        title: params.title,
+        body: params.body,
+        ctaUrl: fullUrl,
+        baseUrl: appBaseUrl(),
+      });
       await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -59,6 +67,7 @@ export async function sendExternalAlert(params: {
           from: mailFrom,
           to: [params.email],
           subject: `${params.title} — Zayora`,
+          html,
           text: `${params.title}\n\n${params.body}\n\nAcesse: ${fullUrl}`,
         }),
       });

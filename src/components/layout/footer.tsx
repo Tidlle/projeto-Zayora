@@ -94,7 +94,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} Zayora Intermediação Digital. Todos os
             direitos reservados. Encarregado de Dados (DPO):{" "}
-            <span className="text-fg-muted">privacidade@zayora.com</span>
+            <span className="text-fg-muted">privacidade@zayorapass.com.br</span>
           </p>
           {!livePayments && (
             <p>Ambiente de demonstração — pagamentos em modo simulado.</p>
