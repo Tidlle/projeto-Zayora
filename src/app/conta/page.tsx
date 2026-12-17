@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, ExternalLink } from "lucide-react";
+import { AlertTriangle, BadgeCheck } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { ProfileForm } from "./profile-form";
 import { PrivacyControls } from "./privacy-controls";
@@ -10,8 +10,15 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Perfil" };
 
-export default async function ProfilePage() {
-  const user = await requireUser();
+export default async function ProfilePage(props: PageProps<"/conta">) {
+  const [user, params] = await Promise.all([
+    requireUser(),
+    props.searchParams,
+  ]);
+
+  const missingSecurityKyc =
+    !user.selfieUrl || !user.zipCode || !user.street || !user.city || !user.state;
+  const forceCompleteNotice = params.completar === "1" || missingSecurityKyc;
 
   return (
     <div className="space-y-8">
@@ -28,13 +35,22 @@ export default async function ProfilePage() {
             </Badge>
           )}
         </div>
-        <Link
-          href={`/u/${user.id}`}
-          className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand)] hover:underline"
-        >
-          Ver meu perfil público <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-        </Link>
       </div>
+
+      {forceCompleteNotice && (
+        <div className="flex max-w-lg items-start gap-2.5 rounded-xl border border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-4 py-3 text-sm text-fg">
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--warning)]"
+            aria-hidden
+          />
+          <div>
+            <p className="font-medium">Complete seu cadastro de segurança</p>
+            <p className="mt-0.5 text-xs text-fg-muted">
+              Preencha seu endereço completo e envie sua verificação facial abaixo para manter sua conta regularizada.
+            </p>
+          </div>
+        </div>
+      )}
 
       <ProfileForm
         user={{
@@ -44,6 +60,14 @@ export default async function ProfilePage() {
           phone: user.phone,
           pixKey: user.pixKey,
           bio: user.bio,
+          selfieUrl: user.selfieUrl,
+          zipCode: user.zipCode,
+          street: user.street,
+          number: user.number,
+          complement: user.complement,
+          neighborhood: user.neighborhood,
+          city: user.city,
+          state: user.state,
         }}
       />
 

@@ -138,8 +138,16 @@ export async function GET(request: Request) {
       role: user.role as Role,
     });
 
-    const target =
-      saved.next && saved.next.startsWith("/") && !saved.next.startsWith("//")
+    const needsProfileCompletion =
+      !user.selfieUrl ||
+      !user.zipCode ||
+      !user.street ||
+      !user.city ||
+      !user.state;
+
+    const target = needsProfileCompletion
+      ? "/conta?completar=1"
+      : saved.next && saved.next.startsWith("/") && !saved.next.startsWith("//")
         ? saved.next
         : "/conta/compras";
     return NextResponse.redirect(`${base}${target}`);

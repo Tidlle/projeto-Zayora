@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/primitives";
 import { formatCPF, formatPhone } from "@/lib/validation";
+import { AddressAndSelfieFields } from "@/components/auth/address-and-selfie-fields";
 import { updateProfile, type AccountState } from "./actions";
 
 export function ProfileForm({
@@ -16,6 +17,14 @@ export function ProfileForm({
     phone: string | null;
     pixKey: string | null;
     bio: string | null;
+    selfieUrl: string | null;
+    zipCode: string | null;
+    street: string | null;
+    number: string | null;
+    complement: string | null;
+    neighborhood: string | null;
+    city: string | null;
+    state: string | null;
   };
 }) {
   const [state, action, pending] = useActionState<AccountState, FormData>(
@@ -83,6 +92,19 @@ export function ProfileForm({
           placeholder="Uma linha sobre você ajuda a passar confiança nas negociações."
         />
       </Field>
+
+      <AddressAndSelfieFields
+        initialAddress={{
+          zipCode: user.zipCode,
+          street: user.street,
+          number: user.number,
+          complement: user.complement,
+          neighborhood: user.neighborhood,
+          city: user.city,
+          state: user.state,
+        }}
+        existingSelfieUrl={user.selfieUrl}
+      />
 
       {state?.error && (
         <p className="text-sm text-[color:var(--danger)]">{state.error}</p>

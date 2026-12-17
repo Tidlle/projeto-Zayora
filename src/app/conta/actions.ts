@@ -24,6 +24,7 @@ import {
   onlyDigits,
   validatePixKeyAgainstUser,
 } from "@/lib/validation";
+import { isImage, saveUpload } from "@/lib/uploads";
 
 export type AccountState = { error?: string; success?: string } | undefined;
 
@@ -260,6 +261,20 @@ export async function updateProfile(
       phone: z.string().trim().optional(),
       pixKey: z.string().trim().max(120).optional(),
       bio: z.string().trim().max(300).optional(),
+      zipCode: z
+        .string()
+        .transform((v) => v.replace(/\D/g, ""))
+        .refine((v) => v.length === 8, "Informe um CEP válido com 8 dígitos."),
+      street: z.string().trim().min(3, "Informe o endereço (rua/avenida)."),
+      number: z.string().trim().min(1, "Informe o número do endereço."),
+      complement: z.string().trim().optional(),
+      neighborhood: z.string().trim().min(2, "Informe o bairro."),
+      city: z.string().trim().min(2, "Informe a cidade."),
+      state: z
+        .string()
+        .trim()
+        .toUpperCase()
+        .length(2, "Informe a UF com 2 letras."),
     })
     .safeParse({
       name: formData.get("name"),
@@ -267,9 +282,31 @@ export async function updateProfile(
       phone: formData.get("phone") || undefined,
       pixKey: formData.get("pixKey") || undefined,
       bio: formData.get("bio") || undefined,
+      zipCode: formData.get("zipCode"),
+      street: formData.get("street"),
+      number: formData.get("number"),
+      complement: formData.get("complement") || undefined,
+      neighborhood: formData.get("neighborhood"),
+      city: formData.get("city"),
+      state: formData.get("state"),
     });
 
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  let selfieUrl = user.selfieUrl;
+  const selfieFile = formData.get("selfie");
+  if (selfieFile instanceof File && selfieFile.size > 0) {
+    if (!isImage(selfieFile)) {
+      return { error: "A foto facial precisa ser PNG, JPG ou WebP." };
+    }
+    const uploaded = await saveUpload(selfieFile, "selfies");
+    if (!uploaded.ok) return { error: uploaded.error };
+    selfieUrl = uploaded.url;
+  } else if (!selfieUrl) {
+    return {
+      error: "Envie ou capture sua foto facial para completar seu cadastro.",
+    };
+  }
 
   let cpfDigits = user.document;
   if (parsed.data.document) {
@@ -325,6 +362,14 @@ export async function updateProfile(
       phone: phoneDigits,
       pixKey: normalizedPix,
       bio: parsed.data.bio ?? null,
+      zipCode: parsed.data.zipCode,
+      street: parsed.data.street,
+      number: parsed.data.number,
+      complement: parsed.data.complement || null,
+      neighborhood: parsed.data.neighborhood,
+      city: parsed.data.city,
+      state: parsed.data.state,
+      selfieUrl,
       verified,
     },
   });
